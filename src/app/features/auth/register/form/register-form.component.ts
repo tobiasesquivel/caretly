@@ -171,6 +171,12 @@ export class RegisterFormComponent implements OnInit {
           const imagen: File = this.formControlImagenEspecialista.value;
           const especialidades: string[] =
             this.obtenerEspecialidadesSeleccionadas();
+          
+          // Validar que haya al menos una especialidad seleccionada
+          if (especialidades.length === 0) {
+            throw new Error('Debe seleccionar al menos una especialidad');
+          }
+          
           const especialistaDTO: Omit<EspecialistaDTO, 'id'> =
             await this.registroUsuarioService.registrarEspecialista(
               especialista,
@@ -185,7 +191,12 @@ export class RegisterFormComponent implements OnInit {
       this.mostrarModalResultado = true;
     } catch (error: any) {
       console.error('Error al registrar usuario:', error);
-      this.mensajeModalResultado = 'Error al enviar la solicitud. Por favor, intente nuevamente.';
+      // Mostrar mensaje de error más específico
+      if (error.message && error.message.includes('especialidad')) {
+        this.mensajeModalResultado = error.message;
+      } else {
+        this.mensajeModalResultado = 'Error al enviar la solicitud. Por favor, intente nuevamente.';
+      }
       this.mostrarModalResultado = true;
     }
   }

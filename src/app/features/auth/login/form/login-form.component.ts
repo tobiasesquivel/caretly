@@ -48,14 +48,15 @@ export class LoginFormComponent implements OnInit {
       clave: "123456",
       tipo: 'paciente',
       nombre: "Paciente 2",
-      imagenUrl: "/assets/paciente.jpg"
+      imagenUrl: "/pacientes/GeronimoBenavides/mhv2fm9vjsjz.jpg"
     },
     {
       email: "kyssycontact@gmail.com",
       clave: "123456",
       tipo: 'paciente',
       nombre: "Paciente 3",
-      imagenUrl: "/assets/paciente.jpg"
+      imagenUrl: "/especialistas/CirujanoSplinter/mhv2crcgv91r.jpg"
+
     },
     {
       email: "tobias-esquivel@hotmail.com",
@@ -65,11 +66,11 @@ export class LoginFormComponent implements OnInit {
       imagenUrl: "/especialistas/TobiasEspecialista/mhlhwum25kpa.jpg"
     },
     {
-      email: "especialista2@example.com",
+      email: "goxavi4952@etramay.com",
       clave: "123456",
       tipo: 'especialista',
       nombre: "Especialista 2",
-      imagenUrl: "/assets/doctor.jpg"
+      imagenUrl: "especialistas/PersonaRandom/mhv3ftqu5syh.jpg"
     },
     {
       email: "tobias21esquivel@gmail.com",
@@ -139,7 +140,7 @@ export class LoginFormComponent implements OnInit {
       const especialista = await this.espsecisliasService.obtenerPorEmail(email);
       return especialista;
     } catch (error: any) {
-      
+
       return null;
     }
   }
@@ -162,15 +163,15 @@ export class LoginFormComponent implements OnInit {
     try {
       const usuario = await this.supabaseService.logIn(email, clave);
       await this.usuarioService.setRol(usuario.id);
-      
+
 
       const usuarioDTO = await this.usuarioService.getById(usuario.id);
-      
+
 
       const paciente = await this.pacientesService.obtenerPorIdusuario(usuario.id);
       const especialista = await this.espsecisliasService.obtenerPorIdUsuario(usuario.id);
       const administrador = await this.administradoresService.obtenerPorIdUsuario(usuario.id);
-      
+
       if (especialista !== null) {
         if (!especialista.habilitado) {
           await this.supabaseService.logOut();
