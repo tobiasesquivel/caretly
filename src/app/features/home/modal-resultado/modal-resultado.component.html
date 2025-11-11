@@ -1,0 +1,32 @@
+@if(visible) {
+    <!-- Overlay -->
+    <div class="fixed inset-0 bg-gray-900/10 backdrop-blur-md z-50 flex items-center justify-center p-4" appClickOutside (clickOutside)="onClose()">
+        <!-- Modal -->
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-8" (click)="$event.stopPropagation()">
+            <!-- Mensaje de éxito -->
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ mensaje }}</h2>
+            </div>
+
+            <!-- Animación del checkmark -->
+            <div class="flex justify-center mb-6">
+                <div class="checkmark-container">
+                    <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                        <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+                        <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Botón de cerrar -->
+            <div class="flex justify-center">
+                <button
+                    (click)="onClose()"
+                    class="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors duration-200"
+                >
+                    Aceptar
+                </button>
+            </div>
+        </div>
+    </div>
+}

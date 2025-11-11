@@ -1,0 +1,88 @@
+<div class="min-h-screen py-8 px-4">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 bg-clip-text text-transparent mb-2">
+                Solicitar Turno
+            </h1>
+            <p class="text-gray-600 text-sm">Completa los pasos para agendar tu cita médica</p>
+        </div>
+
+        <!-- Contenido -->
+        <div class="space-y-6">
+            @if(cargando) {
+                <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-12 border border-white/20">
+                    <app-spinner-carga mensaje="Cargando información..." tamano="mediano"></app-spinner-carga>
+                </div>
+            } @else {
+                @if(!paciente && esAdministrador) {
+                <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-6 border border-white/20">
+                    <app-seleccionar-paciente (pacienteSeleccionado)="OnPacienteSeleccionado($event)"></app-seleccionar-paciente>
+                </div>
+            }
+
+            @if(paciente || pacienteSeleccionado){
+                <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-6 border border-white/20">
+                    <app-seleccionar-especialista (profesionalSeleccionado)="OnProfesionalSeleccionado($event)"></app-seleccionar-especialista>
+                </div>
+            
+                @if(profesionalSeleccionado){
+                    <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-6 border border-white/20">
+                        <app-seleccionar-especialidad 
+                            (especialidadSeleccionada)="OnEspecialidadSeleccionada($event)" 
+                            [especialista]="profesional">
+                        </app-seleccionar-especialidad>
+                    </div>
+
+                    @if(especialidadSeleccionada && especialidad && paciente){
+                        <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-6 border border-white/20">
+                            <app-seleccionar-fecha 
+                                [especialista]="profesional" 
+                                [especialidad]="especialidad"
+                                [paciente]="paciente"
+                                (turnoPreparado)="OnTurnoPreparado($event)"
+                                (fechaCambiada)="OnFechaCambiada()">
+                            </app-seleccionar-fecha>
+                        </div>
+
+                        @if(fechaSeleccionada){
+                            <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl shadow-xl p-8 border-2 border-blue-200">
+                                <div class="text-center">
+                                    <div class="mb-6">
+                                        <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full mb-4 shadow-lg">
+                                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-gray-900 mb-2">¡Turno listo para confirmar!</h3>
+                                        <p class="text-gray-600 text-sm">Revisa los detalles y confirma tu cita médica</p>
+                                    </div>
+                                    <button 
+                                        (click)="registrarTurno()" 
+                                        [disabled]="!turnoPreparado"
+                                        class="group relative w-full max-w-md mx-auto overflow-hidden bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold py-4 px-8 rounded-xl shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-105 disabled:hover:scale-100 disabled:cursor-not-allowed focus:outline-none focus:ring-4 focus:ring-blue-300 focus:ring-offset-2">
+                                        <span class="relative z-10 flex items-center justify-center space-x-2">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                            <span>Confirmar turno</span>
+                                        </span>
+                                        <div class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                }
+            }
+            }
+        </div>
+    </div>
+
+    <!-- Modal de resultado -->
+    <app-modal-resultado 
+        [visible]="mostrarModalResultado"
+        [mensaje]="mensajeModalResultado"
+        (cerrarModal)="cerrarModalResultado()">
+    </app-modal-resultado>
+</div>

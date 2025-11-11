@@ -1,0 +1,49 @@
+<div class="w-full max-w-2xl bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-8 border border-white/20 mx-auto">
+  <div class="text-center mb-8">
+    <h2 class="text-3xl font-bold bg-gradient-to-r from-cyan-600 to-teal-600 bg-clip-text text-transparent mb-2">
+      Registro de Administrador
+    </h2>
+    <p class="text-gray-600 text-sm">Completa los datos para crear un nuevo administrador</p>
+  </div>
+
+  <form [formGroup]="form" class="space-y-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <app-input-form textoLabel="Nombre" type="text" name="nombre"></app-input-form>
+      <app-input-form textoLabel="Apellido" type="text" name="apellido"></app-input-form>
+      <app-input-form textoLabel="Edad" type="number" name="edad"></app-input-form>
+      <app-input-form textoLabel="DNI" type="number" name="dni"></app-input-form>
+      <app-input-form textoLabel="Email" type="email" name="email"></app-input-form>
+      <app-input-form textoLabel="Contraseña" type="password" name="clave"></app-input-form>
+    </div>
+
+    <div>
+      <label class="block text-sm font-semibold text-gray-700 mb-3">Imagen de perfil *</label>
+      <input type="file" (change)="onImagenSeleccionada($event)" class="block w-full text-sm text-gray-600 border-2 border-gray-200 rounded-xl cursor-pointer focus:border-cyan-500 focus:ring-2 focus:ring-cyan-200 focus:outline-none transition-all duration-200
+               file:mr-4 file:py-2.5 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold
+               file:bg-gradient-to-r file:from-cyan-500 file:to-teal-500 file:text-white hover:file:from-cyan-600 hover:file:to-teal-600 transition" />
+      @if(form.get('imagen')?.touched && form.get('imagen')?.invalid) {
+      <div class="mt-2 bg-red-50 border-l-4 border-red-500 p-3 rounded-lg">
+        <small class="text-red-700 text-sm block">Campo requerido (solo JPG/PNG)</small>
+      </div>
+      }
+    </div>
+
+    <div>
+      <ngx-recaptcha2 [siteKey]="'6LebdgIsAAAAAFlOZWqjl4JBkYDx7--MlB-gg0OY'" [useGlobalDomain]="false"
+        formControlName="reCaptcha"></ngx-recaptcha2>
+    </div>
+    <div class="pt-4">
+      <button type="button" [disabled]="!form.valid" (click)="registrarAdministrador()"
+        class="group relative w-full overflow-hidden bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 disabled:from-gray-400 disabled:to-gray-500 text-white font-semibold py-4 px-6 rounded-xl shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:outline-none focus:ring-4 focus:ring-cyan-300 focus:ring-offset-2">
+        <span class="relative z-10 flex items-center justify-center space-x-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+          </svg>
+          <span>Crear administrador</span>
+        </span>
+        <div class="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+      </button>
+    </div>
+
+  </form>
+</div>

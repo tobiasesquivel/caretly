@@ -1,0 +1,31 @@
+<div class="w-full max-w-6xl mx-auto">
+  <!-- Botones de selección -->
+  <div class="flex justify-center gap-4 mb-8">
+    <label class="cursor-pointer group">
+      <input type="radio" name="opciones" value="lista" [(ngModel)]="opcionSeleccionada" class="peer hidden" />
+      <span
+        class="px-6 py-3 rounded-xl border-2 border-gray-200 text-gray-700 peer-checked:bg-gradient-to-r peer-checked:from-blue-600 peer-checked:to-cyan-600 peer-checked:text-white peer-checked:border-transparent transition-all duration-200 font-semibold shadow-md hover:shadow-lg peer-checked:shadow-xl">
+        Lista de usuarios
+      </span>
+    </label>
+
+    <label class="cursor-pointer group">
+      <input type="radio" name="opciones" value="nuevo" [(ngModel)]="opcionSeleccionada" class="peer hidden" />
+      <span
+        class="px-6 py-3 rounded-xl border-2 border-gray-200 text-gray-700 peer-checked:bg-gradient-to-r peer-checked:from-cyan-600 peer-checked:to-teal-600 peer-checked:text-white peer-checked:border-transparent transition-all duration-200 font-semibold shadow-md hover:shadow-lg peer-checked:shadow-xl">
+        Crear nuevo usuario
+      </span>
+    </label>
+  </div>
+
+  <!-- Contenido dinámico -->
+  <div class="mt-8">
+    @if (opcionSeleccionada === 'lista') {
+    <app-lista-usuarios></app-lista-usuarios>
+    }
+
+    @if (opcionSeleccionada === 'nuevo') {
+    <app-crear-usuarios></app-crear-usuarios>
+    }
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<div [class]="this.clases" [formGroup]="this.parentForm">
+  <label [for]="name" 
+    [ngClass]="{'text-red-500': this.mostrarErrores}"
+    class="block text-sm font-semibold text-gray-700 mb-2">
+    {{textoLabel}}
+    @if(this.esRequired){ 
+      <span class="text-red-500">*</span>
+    }
+  </label>
+
+  <div class="relative">
+    @if(type === 'email') {
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+        </svg>
+      </div>
+    }
+    @if(type === 'password') {
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+        </svg>
+      </div>
+    }
+    @if(type === 'text') {
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+        </svg>
+      </div>
+    }
+    @if(type === 'number') {
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path>
+        </svg>
+      </div>
+    }
+    <input 
+      [formControlName]="name" 
+      [required]='required' 
+      [type]="type" 
+      [name]="name"
+      [placeholder]="placeholder"
+      [ngClass]="{
+        'pl-10': type === 'email' || type === 'password' || type === 'text' || type === 'number',
+        'border-red-300': this.mostrarErrores,
+        'border-blue-500': !this.mostrarErrores && this.control.touched && this.control.valid,
+        'border-gray-200': !this.mostrarErrores && (!this.control.touched || !this.control.valid)
+      }"
+      class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none transition-all duration-200 bg-white/50 backdrop-blur-sm placeholder:text-gray-400">
+  </div>
+
+  @if(this.mostrarErrores){
+    <div class="mt-2 space-y-1">
+      @if(this.tieneError("required")){
+        <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-lg">
+          <small class="text-red-700 text-sm block">Campo requerido.</small>
+        </div>
+      }
+
+      @if(this.tieneError("minlength")){
+        <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-lg">
+          <small class="text-red-700 text-sm block">Longitud mínima requerida.</small>
+        </div>
+      }
+
+      @if(this.tieneError("email")){
+        <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-lg">
+          <small class="text-red-700 text-sm block">Ingrese un email válido.</small>
+        </div>
+      }
+
+      @if(this.tieneError("")){
+        <div class="bg-red-50 border-l-4 border-red-500 p-3 rounded-lg">
+          <small class="text-red-700 text-sm block">Longitud mínima requerida.</small>
+        </div>
+      }
+    </div>
+  }
+</div>

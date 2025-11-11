@@ -1,0 +1,138 @@
+<div class="min-h-screen py-8 px-4">
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 bg-clip-text text-transparent mb-2">
+            Administración de Turnos
+        </h1>
+        <p class="text-gray-600 text-sm">Gestión de todos los turnos de la clínica</p>
+    </div>
+
+    <!-- Filtro -->
+    <div class="max-w-6xl mx-auto mb-8">
+        <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-6 border border-white/20">
+            <label for="filtro-turnos-admin" class="block text-sm font-semibold text-gray-700 mb-3">
+                Filtrar turnos
+            </label>
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <input 
+                    type="text" 
+                    id="filtro-turnos-admin"
+                    placeholder="Buscar por especialidad, especialista o paciente..." 
+                    [(ngModel)]="terminoBusqueda"
+                    (input)="aplicarFiltro()"
+                    class="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none transition-all duration-200 bg-white/50 backdrop-blur-sm placeholder:text-gray-400 text-gray-700"
+                >
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de cancelación de turno -->
+    <app-cancelar-turno-modal
+        [idTurno]="idTurno"
+        [viisible]="mostrarModalCancelarTurno"
+        (cerrarModal)="cerrarModalCancelarTurno()"
+        (turnoCancelado)="onTurnoCancelado()"
+    ></app-cancelar-turno-modal>
+
+    <!-- Lista de turnos -->
+    <div class="max-w-6xl mx-auto space-y-6">
+        @if(cargando) {
+            <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-12 border border-white/20">
+                <app-spinner-carga mensaje="Cargando turnos..." tamano="mediano"></app-spinner-carga>
+            </div>
+        } @else {
+            @for(turno of (turnos$ | async); track turno.idTurno) {
+            <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-6 border border-white/20 hover:shadow-2xl transition-all duration-300">
+                <!-- Sección superior: Información del turno -->
+                <div class="flex items-start justify-between mb-5 pb-5 border-b border-gray-200">
+                    <div class="flex-1">
+                        <!-- Especialidad -->
+                        <div class="flex items-center mb-3">
+                            <div class="p-2 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-lg mr-3">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </div>
+                            <h5 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                                {{ turno.nombreEspecialidad }}
+                            </h5>
+                        </div>
+                        <!-- Especialista -->
+                        <div class="flex items-center mb-2 ml-11">
+                            <svg class="w-4 h-4 text-gray-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            <p class="text-sm font-medium text-gray-700">Dr. {{ turno.nombreEspecialista }}</p>
+                        </div>
+                        <!-- Paciente -->
+                        <div class="flex items-center ml-11">
+                            <svg class="w-4 h-4 text-gray-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                            </svg>
+                            <p class="text-sm font-medium text-gray-700">{{ turno.nombrePaciente }}</p>
+                        </div>
+                    </div>
+                    <!-- Estado -->
+                    <span class="px-4 py-2 rounded-full text-white text-xs font-bold shadow-lg {{ turno.estado | colorEstado }}">
+                        {{ turno.estado | titlecase }}
+                    </span>
+                </div>
+
+                <!-- Sección inferior: Fecha, Hora y Botón -->
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-6">
+                        <!-- Fecha -->
+                        <div class="flex items-center bg-gray-50 px-4 py-2 rounded-xl">
+                            <div class="p-1.5 bg-blue-100 rounded-lg mr-3">
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-900 font-semibold">{{ turno.fecha | formatoFecha:'completo' }}</span>
+                        </div>
+                        <!-- Hora -->
+                        <div class="flex items-center bg-gray-50 px-4 py-2 rounded-xl">
+                            <div class="p-1.5 bg-cyan-100 rounded-lg mr-3">
+                                <svg class="w-4 h-4 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-gray-900 font-semibold">{{ turno.horaInicio | formatoHora }}</span>
+                        </div>
+                    </div>
+                    <!-- Botón Cancelar -->
+                    @if(puedeCancelarTurno(turno.estado)) {
+                        <button 
+                            class="group flex items-center px-4 py-2.5 bg-gradient-to-r from-red-500 to-rose-500 hover:from-red-600 hover:to-rose-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transform transition-all duration-300 hover:scale-105"
+                            (click)="cancelarTurno(turno.idTurno)"
+                        >
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            Cancelar turno
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+        @empty {
+            <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-12 text-center border border-white/20">
+                <div class="flex flex-col items-center">
+                    <div class="p-4 bg-gray-100 rounded-full mb-4">
+                        <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-600 text-lg font-medium">No se encontraron turnos</p>
+                    <p class="text-gray-500 text-sm mt-2">Los turnos aparecerán aquí cuando se registren</p>
+                </div>
+            </div>
+            }
+        }
+    </div>
+</div>

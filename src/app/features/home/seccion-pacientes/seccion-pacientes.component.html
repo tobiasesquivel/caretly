@@ -1,0 +1,271 @@
+<div class="min-h-screen py-8 px-4">
+  @if(cargando) {
+    <div class="max-w-6xl mx-auto">
+      <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-12 border border-white/20">
+        <app-spinner-carga mensaje="Cargando pacientes..." tamano="mediano"></app-spinner-carga>
+      </div>
+    </div>
+  } @else {
+    @if(!pacienteSeleccionado) {
+      <!-- Vista de lista de pacientes -->
+      <div class="max-w-6xl mx-auto">
+      <!-- Header -->
+      <div class="text-center mb-8">
+        <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 bg-clip-text text-transparent mb-2">
+          Pacientes Atendidos
+        </h1>
+        <p class="text-gray-600 text-sm">Selecciona un paciente para ver sus historias clínicas</p>
+      </div>
+
+      <!-- Filtro -->
+      <div class="mb-8">
+        <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-6 border border-white/20">
+          <label for="filtro-pacientes" class="block text-sm font-semibold text-gray-700 mb-3">
+            Buscar paciente
+          </label>
+          <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+              <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </div>
+            <input 
+              type="text" 
+              id="filtro-pacientes"
+              placeholder="Buscar por nombre o DNI..."
+              [(ngModel)]="terminoBusqueda"
+              class="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none transition-all duration-200 bg-white/50 backdrop-blur-sm placeholder:text-gray-400 text-gray-700"
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de pacientes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        @for(paciente of getPacientesFiltrados(); track paciente.paciente.id) {
+          <div 
+            class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl border border-white/20 hover:shadow-2xl transition-all duration-300 cursor-pointer overflow-hidden flex flex-col hover:scale-[1.02]"
+            (click)="seleccionarPaciente(paciente)"
+          >
+            <!-- Header de la card -->
+            <div class="p-6 border-b border-gray-200 bg-gradient-to-br from-blue-50/50 to-cyan-50/50">
+              <div class="flex items-center space-x-4 mb-4">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg ring-4 ring-blue-100">
+                  {{ paciente.usuario.nombre.charAt(0).toUpperCase() }}{{ paciente.usuario.apellido.charAt(0).toUpperCase() }}
+                </div>
+                <div class="flex-1">
+                  <h3 class="text-xl font-bold text-gray-900 mb-1">
+                    {{ paciente.usuario.nombre }} {{ paciente.usuario.apellido }}
+                  </h3>
+                  <p class="text-sm text-gray-600 flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+                    </svg>
+                    DNI: {{ paciente.usuario.dni }}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center text-sm">
+                <div class="flex items-center bg-white/80 rounded-lg px-3 py-1.5">
+                  <svg class="w-4 h-4 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                  </svg>
+                  <span class="text-gray-700 font-semibold">
+                    {{ paciente.historiasClinicas.length }} 
+                    {{ paciente.historiasClinicas.length === 1 ? 'historia clínica' : 'historias clínicas' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Últimos 3 turnos -->
+            <div class="p-6 flex-1">
+              <h4 class="text-sm font-bold text-gray-800 mb-4 flex items-center">
+                <svg class="w-4 h-4 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+                Últimos 3 turnos
+              </h4>
+              @if(paciente.ultimosTurnos.length > 0) {
+                <div class="space-y-3">
+                  @for(turnoInfo of paciente.ultimosTurnos; track turnoInfo.turno.id) {
+                    <div class="bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl p-4 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200">
+                      <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                          <div class="flex items-center mb-2">
+                            <div class="p-1.5 bg-blue-100 rounded-lg mr-2">
+                              <svg class="w-3 h-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                              </svg>
+                            </div>
+                            <p class="text-sm font-bold text-gray-900">
+                              {{ turnoInfo.especialidad | titlecase }}
+                            </p>
+                          </div>
+                          <p class="text-xs text-gray-600 mb-2 flex items-center">
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            {{ formatearFechaHora(turnoInfo.turno.fecha, turnoInfo.turno.hora_inicio) }}
+                          </p>
+                          <p class="text-xs text-gray-500">
+                            Estado: 
+                            <span [class]="getEstadoClass(turnoInfo.turno.estado)" class="px-2 py-0.5 rounded-full text-xs font-semibold">
+                              {{ turnoInfo.turno.estado | titlecase }}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="bg-gray-50 rounded-xl p-4 text-center border-2 border-dashed border-gray-300">
+                  <p class="text-sm text-gray-500 italic">No hay turnos registrados</p>
+                </div>
+              }
+            </div>
+
+            <!-- Footer con botón -->
+            <div class="p-4 bg-gradient-to-r from-blue-50/50 to-cyan-50/50 border-t border-gray-200">
+              <div class="flex items-center justify-end text-blue-600 hover:text-blue-700 font-semibold group transition-colors duration-200">
+                <span class="text-sm mr-2">Ver historias clínicas</span>
+                <svg class="w-5 h-5 transform group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+        }
+        @empty {
+          <div class="col-span-full bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-12 text-center border border-white/20">
+            <div class="flex flex-col items-center">
+              <div class="p-4 bg-gray-100 rounded-full mb-4">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+              </div>
+              <p class="text-gray-600 text-lg font-medium">
+                @if(terminoBusqueda.trim()) {
+                  No se encontraron pacientes con ese criterio de búsqueda
+                } @else {
+                  No hay pacientes atendidos aún
+                }
+              </p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+    } @else {
+    <!-- Vista de historias clínicas del paciente seleccionado -->
+    <div class="max-w-6xl mx-auto">
+      <!-- Header -->
+      <div class="mb-8">
+        <button 
+          (click)="volverALista()"
+          class="mb-6 group flex items-center px-4 py-2 bg-white/90 backdrop-blur-lg rounded-xl shadow-md hover:shadow-lg text-blue-600 hover:text-blue-700 font-semibold transition-all duration-200 border border-blue-200 hover:border-blue-300"
+        >
+          <svg class="w-5 h-5 mr-2 transform group-hover:-translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          Volver a la lista
+        </button>
+        <div class="text-center mb-8">
+          <h1 class="text-4xl font-bold bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 bg-clip-text text-transparent mb-2">
+            Historias Clínicas
+          </h1>
+          <p class="text-gray-600 text-sm">
+            {{ pacienteSeleccionado.usuario.nombre }} {{ pacienteSeleccionado.usuario.apellido }} - DNI: {{ pacienteSeleccionado.usuario.dni }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Lista de historias clínicas -->
+      <div class="space-y-6">
+        @for(historia of pacienteSeleccionado.historiasClinicas; track historia.id) {
+          <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-8 border border-white/20 hover:shadow-2xl transition-all duration-300">
+            <!-- Fecha de la historia clínica -->
+            <div class="mb-6 pb-6 border-b border-gray-200">
+              <div class="flex items-center">
+                <div class="p-2 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-lg mr-3">
+                  <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                  </svg>
+                </div>
+                <h3 class="text-xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                  Historia Clínica del {{ formatearFecha(historia.fecha) }}
+                </h3>
+              </div>
+            </div>
+
+            <!-- Datos Fijos -->
+            <div class="mb-8">
+              <h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Datos Fijos
+              </h4>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl p-4 border-2 border-blue-200 shadow-md hover:shadow-lg transition-all duration-200">
+                  <p class="text-sm text-gray-600 mb-1 font-medium">Altura</p>
+                  <p class="text-xl font-bold text-gray-900">{{ historia.altura }} cm</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border-2 border-blue-200 shadow-md hover:shadow-lg transition-all duration-200">
+                  <p class="text-sm text-gray-600 mb-1 font-medium">Peso</p>
+                  <p class="text-xl font-bold text-gray-900">{{ historia.peso }} kg</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border-2 border-blue-200 shadow-md hover:shadow-lg transition-all duration-200">
+                  <p class="text-sm text-gray-600 mb-1 font-medium">Temperatura</p>
+                  <p class="text-xl font-bold text-gray-900">{{ historia.temperatura }} °C</p>
+                </div>
+                <div class="bg-white rounded-xl p-4 border-2 border-blue-200 shadow-md hover:shadow-lg transition-all duration-200">
+                  <p class="text-sm text-gray-600 mb-1 font-medium">Presión</p>
+                  <p class="text-xl font-bold text-gray-900">{{ historia.presion }}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Datos Dinámicos -->
+            @if(historia.datosDinamicos.length > 0) {
+              <div>
+                <h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                  <svg class="w-5 h-5 mr-2 text-cyan-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+                  </svg>
+                  Datos Dinámicos
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  @for(dato of historia.datosDinamicos; track dato.id) {
+                    <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border-2 border-blue-200 shadow-md hover:shadow-lg transition-all duration-200">
+                      <p class="text-sm text-blue-600 font-semibold mb-2">{{ dato.clave }}</p>
+                      <p class="text-lg font-bold text-gray-900">{{ dato.valor }}</p>
+                    </div>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="bg-gray-50 rounded-xl p-6 text-center border-2 border-dashed border-gray-300">
+                <p class="text-sm text-gray-500 italic">No hay datos dinámicos registrados para esta historia clínica</p>
+              </div>
+            }
+          </div>
+        }
+        @empty {
+          <div class="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-12 text-center border border-white/20">
+            <div class="flex flex-col items-center">
+              <div class="p-4 bg-gray-100 rounded-full mb-4">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+              </div>
+              <p class="text-gray-600 text-lg font-medium">No hay historias clínicas registradas para este paciente</p>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+    }
+  }
+</div>

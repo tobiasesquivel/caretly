@@ -1,0 +1,63 @@
+<div class="w-full">
+  <h3 class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent mb-6">
+    Seleccionar profesional
+  </h3>
+
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
+    @for(profesional of profesionales$ | async; track profesional.id) {
+      <div 
+        class="group flex flex-col items-center gap-4 cursor-pointer transition-all duration-300"
+        (click)="OnProfesionalSeleccionado(profesional)"
+      >
+        <div class="relative">
+          <div 
+            class="absolute inset-0 bg-gradient-to-br from-blue-400/30 to-cyan-400/30 rounded-full blur-xl transition-all duration-300"
+            [class.opacity-0]="profesionalSeleccionadoId !== profesional.id"
+            [class.opacity-100]="profesionalSeleccionadoId === profesional.id"
+          ></div>
+          <button 
+            class="relative w-28 h-28 rounded-full bg-white p-0 cursor-pointer overflow-hidden transition-all duration-300 shadow-lg"
+            [class.border-4]="profesionalSeleccionadoId === profesional.id"
+            [class.border-2]="profesionalSeleccionadoId !== profesional.id"
+            [class.border-blue-500]="profesionalSeleccionadoId === profesional.id"
+            [class.border-gray-300]="profesionalSeleccionadoId !== profesional.id"
+            [class.shadow-xl]="profesionalSeleccionadoId === profesional.id"
+            [class.shadow-blue-200]="profesionalSeleccionadoId === profesional.id"
+            [class.hover:border-blue-400]="profesionalSeleccionadoId !== profesional.id"
+            [class.hover:shadow-xl]="profesionalSeleccionadoId !== profesional.id"
+            [class.hover:scale-110]="profesionalSeleccionadoId !== profesional.id"
+            [class.scale-105]="profesionalSeleccionadoId === profesional.id"
+            [class.active:scale-95]="profesionalSeleccionadoId !== profesional.id"
+          >
+            <img 
+              [src]="profesional.imagenUrl" 
+              alt="Imagen del profesional" 
+              class="w-full h-full object-cover block" 
+              onerror="this.src='/assets/doctor.jpg'"
+            />
+          </button>
+          @if(profesionalSeleccionadoId === profesional.id) {
+            <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full border-2 border-white flex items-center justify-center shadow-lg">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </div>
+          }
+        </div>
+        <h4 
+          class="m-0 text-sm font-bold text-center transition-colors duration-200"
+          [class.text-blue-600]="profesionalSeleccionadoId === profesional.id"
+          [class.text-gray-800]="profesionalSeleccionadoId !== profesional.id"
+          [class.group-hover:text-blue-600]="profesionalSeleccionadoId !== profesional.id"
+        >
+          {{ profesional.nombre }} {{ profesional.apellido }}
+        </h4>
+      </div>
+    }
+    @empty {
+      <div class="col-span-full bg-white/90 backdrop-blur-lg rounded-xl p-8 text-center border-2 border-dashed border-gray-300">
+        <p class="text-gray-500 font-medium">No hay profesionales disponibles</p>
+      </div>
+    }
+  </div>
+</div>
