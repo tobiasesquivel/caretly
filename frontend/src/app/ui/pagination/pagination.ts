@@ -25,7 +25,9 @@ type Direction = 'previous' | 'next';
         [attr.aria-label]="'common.pagination' | t"
       >
         <p class="tabular text-[13px] text-ink-2" aria-live="polite">
-          {{ 'common.pageRange' | t: range() }}
+          @if (list().items().length) {
+            {{ 'common.pageRange' | t: range() }}
+          }
         </p>
         <div class="flex gap-2">
           <button
@@ -58,7 +60,7 @@ type Direction = 'previous' | 'next';
     }
   `,
   imports: [Button, Icon, TranslatePipe],
-  host: { class: 'block' },
+  host: { class: 'block', '[class.hidden]': '!visible()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Pagination {

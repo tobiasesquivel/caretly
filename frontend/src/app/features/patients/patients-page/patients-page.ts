@@ -93,8 +93,8 @@ import { PatientsApi } from '../patients-api';
           </a>
         }
       </div>
-      <app-pagination class="mt-6" [list]="list" [anchor]="top" />
     }
+    <app-pagination class="mt-6" [list]="list" [anchor]="top" />
   `,
   imports: [
     Avatar,

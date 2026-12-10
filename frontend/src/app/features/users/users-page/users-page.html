@@ -125,8 +125,8 @@
       </div>
     }
   </div>
-  <app-pagination class="mt-6" [list]="list" [anchor]="top" />
 }
+<app-pagination class="mt-6" [list]="list" [anchor]="top" />
 
 <app-create-user-sheet [(open)]="createOpen" (created)="onCreated()" />
 <app-user-sheet [user]="detail()" [(open)]="detailOpen" />
