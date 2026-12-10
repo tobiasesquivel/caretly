@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import {
   FormField,
   applyWhen,
@@ -66,8 +66,8 @@ export class CreateUserSheet {
     { value: 'specialist', label: this.i18n.t('roles.specialist') },
     { value: 'admin', label: this.i18n.t('roles.admin') },
   ]);
-  protected readonly specialties = rxResource({ stream: () => this.#catalog.specialties() });
-  protected readonly insurances = rxResource({ stream: () => this.#catalog.insurances() });
+  protected readonly specialties = loader({ stream: () => this.#catalog.specialties() });
+  protected readonly insurances = loader({ stream: () => this.#catalog.insurances() });
   protected readonly model = signal(blank());
   protected readonly form = form(this.model, (p) => {
     required(p.firstName, { message: 'validation.required' });

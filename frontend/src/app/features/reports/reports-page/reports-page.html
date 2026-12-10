@@ -96,7 +96,7 @@
         #byStatusChart
         [points]="statusPoints()"
         [caption]="'reports.total' | t"
-        [colors]="['var(--success)', 'var(--brand)', 'var(--warning)', '#94A3B8', 'var(--danger)']"
+        [colors]="statusColors()"
       />
     } @else {
       <div class="skeleton h-48 w-full rounded-2xl"></div>

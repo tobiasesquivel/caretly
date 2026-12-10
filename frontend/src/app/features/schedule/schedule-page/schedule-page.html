@@ -49,9 +49,21 @@
                 class="enter flex flex-wrap items-center gap-2 rounded-[14px] bg-sunken p-2"
                 animate.leave="item-leave"
               >
-                <app-time-select [value]="item.w.starts" [min]="d.hours?.opens ?? '00:00'" [max]="d.hours?.closes ?? '23:45'" (valueChange)="setWindow(item.index, { starts: $event })" [label]="'schedule.from' | t" />
+                <app-time-select
+                  [value]="item.w.starts"
+                  [min]="d.hours?.opens ?? '00:00'"
+                  [max]="d.hours?.closes ?? '23:45'"
+                  (valueChange)="setWindow(item.index, { starts: $event })"
+                  [label]="'schedule.from' | t"
+                />
                 <span class="text-ink-3">–</span>
-                <app-time-select [value]="item.w.ends" [min]="d.hours?.opens ?? '00:00'" [max]="d.hours?.closes ?? '23:45'" (valueChange)="setWindow(item.index, { ends: $event })" [label]="'schedule.to' | t" />
+                <app-time-select
+                  [value]="item.w.ends"
+                  [min]="d.hours?.opens ?? '00:00'"
+                  [max]="d.hours?.closes ?? '23:45'"
+                  (valueChange)="setWindow(item.index, { ends: $event })"
+                  [label]="'schedule.to' | t"
+                />
                 @if (offerings().length > 1) {
                   <select
                     class="input h-10 min-w-0 flex-1 bg-surface"

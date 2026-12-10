@@ -44,8 +44,10 @@ export function pagedList<T extends Identified, P>(options: {
     return value && value.key === key() ? value : null;
   });
 
+  const firstPage = computed(() => (first.hasValue() ? first.value() : undefined));
+
   const items = computed(() => {
-    const base = [...(first.value()?.items ?? []), ...(current()?.items ?? [])];
+    const base = [...(firstPage()?.items ?? []), ...(current()?.items ?? [])];
     const patches = overrides();
     return base.map((item) => {
       const patch = patches.get(item.id);
@@ -58,7 +60,7 @@ export function pagedList<T extends Identified, P>(options: {
 
   const nextCursor = computed(() => {
     const more = current();
-    return more ? more.cursor : (first.value()?.nextCursor ?? null);
+    return more ? more.cursor : (firstPage()?.nextCursor ?? null);
   });
 
   return {

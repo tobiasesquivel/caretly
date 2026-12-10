@@ -47,7 +47,7 @@ import { buildReportPdf } from './report-pdf';
     </section>
   `,
   imports: [Icon, Spinner, Tooltip, TranslatePipe],
-  host: { class: 'block' },
+  host: { class: 'block min-w-0' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportCard {

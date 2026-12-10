@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { RouterLink } from '@angular/router';
 import { Clinic } from '../../../core/clinic/clinic';
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
@@ -27,7 +27,7 @@ export class HistoryPage {
   protected readonly session = inject(Session);
   readonly id = input<string>();
 
-  protected readonly history = rxResource({
+  protected readonly history = loader({
     params: () => ({ id: this.id() ?? null }),
     stream: ({ params }) => this.#api.history(params.id),
   });

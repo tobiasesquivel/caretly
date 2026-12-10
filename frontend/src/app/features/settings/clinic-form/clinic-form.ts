@@ -7,7 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { FormField, form, max, min, pattern, required, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { Clinic } from '../../../core/clinic/clinic';
@@ -83,7 +83,7 @@ export class ClinicForm {
   readonly #toaster = inject(Toaster);
   protected readonly i18n = inject(I18n);
 
-  protected readonly remote = rxResource({ stream: () => this.#api.clinic() });
+  protected readonly remote = loader({ stream: () => this.#api.clinic() });
   protected readonly loaded = signal(false);
   protected readonly model = signal<ClinicSettings>(EMPTY);
   protected readonly saved = signal('');
@@ -91,10 +91,14 @@ export class ClinicForm {
   protected readonly logoBusy = signal(false);
   protected readonly swatches = SWATCHES;
   protected readonly rules = RULES;
-  protected readonly zones =
-    typeof Intl.supportedValuesOf === 'function'
-      ? Intl.supportedValuesOf('timeZone')
-      : ['America/Argentina/Buenos_Aires'];
+  readonly #supportedZones =
+    typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  protected readonly zones = computed(() => {
+    const current = this.model().timeZone;
+    return this.#supportedZones.includes(current)
+      ? this.#supportedZones
+      : [...this.#supportedZones, current].sort();
+  });
   protected readonly languages: SegmentOption[] = LANGUAGES.map((l) => ({
     value: l.code,
     label: l.label,

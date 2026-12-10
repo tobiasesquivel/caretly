@@ -60,6 +60,13 @@ export const es = {
     cancelled: 'Cancelado',
     rejected: 'Rechazado',
   },
+  statusPlural: {
+    pending: 'Pendientes',
+    accepted: 'Confirmados',
+    completed: 'Realizados',
+    cancelled: 'Cancelados',
+    rejected: 'Rechazados',
+  },
   accountStatus: {
     pendingVerification: 'Sin verificar',
     pendingApproval: 'Por aprobar',
@@ -370,7 +377,7 @@ export const es = {
     patientsBySpecialty: 'Pacientes por especialidad',
     specialistsBySpecialty: 'Profesionales por especialidad',
     survey: 'Encuestas de satisfacción',
-    responses: '{count} respuesta|{count} respuestas',
+    responsesLabel: 'Respuestas',
     averageOverall: 'Promedio general',
     averageRecommend: 'Recomendación',
     recentComments: 'Comentarios recientes',

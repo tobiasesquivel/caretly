@@ -88,7 +88,7 @@
   </p>
 </div>
 
-@if (demo.value()?.length) {
+@if (clinic.settings()?.demoEnabled && (demo.isLoading() || demo.value()?.length)) {
   <section class="card appear mt-4 p-5 sm:p-6" style="transition-delay: 80ms">
     <div class="flex items-center gap-2">
       <app-icon name="sparkles" [size]="18" class="text-brand" />
@@ -96,7 +96,16 @@
     </div>
     <p class="mt-1 text-[13px] text-ink-2">{{ 'auth.quickAccessHint' | t }}</p>
     <div class="mt-4 grid grid-cols-3 gap-2">
-      @for (account of demo.value(); track account.email; let i = $index) {
+      @if (demo.isLoading()) {
+        @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+          <span class="flex flex-col items-center gap-1.5 p-2.5" aria-hidden="true">
+            <span class="skeleton size-12 rounded-full"></span>
+            <span class="skeleton mt-0.5 h-3.5 w-14"></span>
+            <span class="skeleton h-3 w-16"></span>
+          </span>
+        }
+      }
+      @for (account of demo.value() ?? []; track account.email; let i = $index) {
         <button
           type="button"
           (click)="quick(account)"

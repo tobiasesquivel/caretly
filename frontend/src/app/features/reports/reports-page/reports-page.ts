@@ -6,7 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { HttpClient } from '@angular/common/http';
 import { Clinic } from '../../../core/clinic/clinic';
 import { I18n } from '../../../core/i18n/i18n';
@@ -26,6 +26,14 @@ import { Range, ReportsApi } from '../reports-api';
 import { SurveyCard } from '../survey-card/survey-card';
 
 type Preset = '7' | '30' | '90' | 'custom';
+
+const STATUS_COLORS: Record<string, string> = {
+  pending: 'var(--warning)',
+  accepted: 'var(--brand)',
+  completed: 'var(--success)',
+  cancelled: 'var(--ink-3)',
+  rejected: 'var(--danger)',
+};
 
 @Component({
   selector: 'app-reports-page',
@@ -84,10 +92,10 @@ export class ReportsPage {
   protected readonly requested = this.#points('requested-by-specialist');
   protected readonly completed = this.#points('completed-by-specialist');
   protected readonly patients = this.#points('patients-by-specialty');
-  protected readonly specialists = rxResource({
+  protected readonly specialists = loader({
     stream: () => this.#http.get<ChartPoint[]>('/api/v1/reports/specialists-by-specialty'),
   });
-  protected readonly survey = rxResource({
+  protected readonly survey = loader({
     params: () => this.range(),
     stream: ({ params }) => this.#api.survey(params),
   });
@@ -97,6 +105,9 @@ export class ReportsPage {
       label: this.i18n.t('status.' + p.label),
       value: p.value,
     })),
+  );
+  protected readonly statusColors = computed(() =>
+    (this.byStatus.value() ?? []).map((p) => STATUS_COLORS[p.label] ?? 'var(--ink-3)'),
   );
   protected readonly totalAppointments = computed(() => this.#sum(this.byDay.value()));
   protected readonly totalVisits = computed(() => this.#sum(this.visits.value()));
@@ -114,14 +125,14 @@ export class ReportsPage {
   }
 
   #points(kind: string) {
-    return rxResource({
+    return loader({
       params: () => this.range(),
       stream: ({ params }) => this.#api.points(kind, params),
     });
   }
 
   #days(kind: string) {
-    return rxResource({
+    return loader({
       params: () => this.range(),
       stream: ({ params }) => this.#api.days(kind, params),
     });

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import {
   FormField,
   form,
@@ -40,7 +40,7 @@ export class CompleteForm {
   readonly confirmed = output<Omit<CompleteBody, 'version'>>();
   readonly back = output<void>();
 
-  protected readonly fields = rxResource({ stream: () => this.#api.recordFields() });
+  protected readonly fields = loader({ stream: () => this.#api.recordFields() });
   protected readonly model = signal<Vitals>({
     review: '',
     heightCm: 170,

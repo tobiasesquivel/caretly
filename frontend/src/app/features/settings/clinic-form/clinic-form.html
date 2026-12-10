@@ -75,7 +75,7 @@
           <button
             type="button"
             (click)="setColor(color)"
-            class="relative size-9 rounded-full transition-transform active:scale-90"
+            class="grid size-9 place-items-center rounded-full transition-transform active:scale-90"
             style="
               transition-timing-function: var(--ease-spring-bouncy);
               transition-duration: var(--duration-bouncy);
@@ -86,7 +86,7 @@
             [attr.aria-pressed]="model().brandColor === color"
           >
             @if (model().brandColor === color) {
-              <app-icon name="check" [size]="16" class="pop absolute inset-0 m-auto text-white" />
+              <app-icon name="check" [size]="16" class="pop text-white" />
             }
           </button>
         }
@@ -181,7 +181,7 @@
           [value]="model().timeZone"
           (change)="model.set({ ...model(), timeZone: $any($event.target).value })"
         >
-          @for (zone of zones; track zone) {
+          @for (zone of zones(); track zone) {
             <option [value]="zone" [selected]="zone === model().timeZone">
               {{ zone.replaceAll('_', ' ') }}
             </option>
@@ -212,9 +212,17 @@
               class="flex flex-1 items-center justify-end gap-2 transition-opacity"
               [class.opacity-35]="!d.hours.isOpen"
             >
-              <app-time-select [value]="d.hours.opens" [disabled]="!d.hours.isOpen" (valueChange)="setDay(d.day, { opens: $event })" />
+              <app-time-select
+                [value]="d.hours.opens"
+                [disabled]="!d.hours.isOpen"
+                (valueChange)="setDay(d.day, { opens: $event })"
+              />
               <span class="text-ink-3">–</span>
-              <app-time-select [value]="d.hours.closes" [disabled]="!d.hours.isOpen" (valueChange)="setDay(d.day, { closes: $event })" />
+              <app-time-select
+                [value]="d.hours.closes"
+                [disabled]="!d.hours.isOpen"
+                (valueChange)="setDay(d.day, { closes: $event })"
+              />
             </span>
           </li>
         }

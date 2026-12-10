@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import {
   FormField,
   applyWhen,
@@ -59,8 +59,8 @@ export class RegisterPage {
   readonly rol = input<RoleChoice>();
 
   protected readonly today = new Date().toISOString().slice(0, 10);
-  protected readonly specialties = rxResource({ stream: () => this.#catalog.specialties() });
-  protected readonly insurances = rxResource({ stream: () => this.#catalog.insurances() });
+  protected readonly specialties = loader({ stream: () => this.#catalog.specialties() });
+  protected readonly insurances = loader({ stream: () => this.#catalog.insurances() });
 
   protected readonly isPatient = computed(() => this.rol() === 'paciente');
   protected readonly closed = computed(() => {
