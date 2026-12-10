@@ -3,7 +3,6 @@ import {
   Component,
   ElementRef,
   afterRenderEffect,
-  inject,
   input,
   model,
   signal,
@@ -21,7 +20,6 @@ import { SegmentOption } from './segment-option';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Segmented<T extends string = string> {
-  readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly options = input.required<readonly SegmentOption<T>[]>();
   readonly value = model.required<T>();
   readonly label = input('');
@@ -52,10 +50,8 @@ export class Segmented<T extends string = string> {
         if (current.x !== next.x || current.width !== next.width || current.ready !== next.ready) {
           this.pill.set(next);
         }
-        if (
-          button.scrollIntoView &&
-          this.#host.nativeElement.scrollWidth > this.#host.nativeElement.clientWidth
-        ) {
+        const scroller = button.parentElement;
+        if (button.scrollIntoView && scroller && scroller.scrollWidth > scroller.clientWidth) {
           button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
         }
       },

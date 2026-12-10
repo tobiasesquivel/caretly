@@ -29,8 +29,14 @@ export class TimeSelect {
   protected readonly options = computed(() => {
     const toMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
     const list: string[] = [];
-    for (let m = toMinutes(this.min()); m <= Math.min(toMinutes(this.max()), 23 * 60 + 59); m += this.step()) {
-      list.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+    for (
+      let m = toMinutes(this.min());
+      m <= Math.min(toMinutes(this.max()), 23 * 60 + 59);
+      m += this.step()
+    ) {
+      list.push(
+        `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`,
+      );
     }
     if (!list.includes(this.value())) {
       list.push(this.value());

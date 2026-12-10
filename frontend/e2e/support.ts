@@ -11,10 +11,14 @@ export async function signIn(page: Page, email: string, password = 'Demo1234'): 
 export async function latestCode(to: string): Promise<string> {
   const mailpit = process.env['MAILPIT_URL'] ?? 'http://localhost:8025';
   for (let attempt = 0; attempt < 30; attempt++) {
-    const response = await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent('to:' + to)}`);
+    const response = await fetch(
+      `${mailpit}/api/v1/search?query=${encodeURIComponent('to:' + to)}`,
+    );
     const body = (await response.json()) as { messages: { ID: string }[] };
     if (body.messages?.length) {
-      const message = await (await fetch(`${mailpit}/api/v1/message/${body.messages[0].ID}`)).json();
+      const message = await (
+        await fetch(`${mailpit}/api/v1/message/${body.messages[0].ID}`)
+      ).json();
       const match = /(\d{6})/.exec(message.Text as string);
       if (match) return match[1];
     }

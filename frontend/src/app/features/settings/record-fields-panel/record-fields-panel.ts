@@ -16,7 +16,7 @@ import { SettingsApi } from '../settings-api';
 @Component({
   selector: 'app-record-fields-panel',
   template: `
-    <div class="grid gap-4 lg:grid-cols-[1fr_380px]">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_380px]">
       <section class="card p-5 sm:p-6">
         <p class="mb-4 text-[14px] text-ink-2">{{ 'settings.recordFieldsHint' | t }}</p>
         <ul class="divide-y divide-line">

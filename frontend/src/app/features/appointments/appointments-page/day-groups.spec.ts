@@ -22,7 +22,11 @@ describe('groupByDay', () => {
     const now = new Date();
     const later = new Date(now.getTime() + 5 * 86_400_000);
     const groups = groupByDay(
-      [{ startsAt: now.toISOString() }, { startsAt: new Date(now.getTime() + 86_400_000).toISOString() }, { startsAt: later.toISOString() }],
+      [
+        { startsAt: now.toISOString() },
+        { startsAt: new Date(now.getTime() + 86_400_000).toISOString() },
+        { startsAt: later.toISOString() },
+      ],
       'UTC',
       'es-AR',
       labels,

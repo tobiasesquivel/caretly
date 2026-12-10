@@ -32,7 +32,7 @@ import { PatientsApi } from '../patients-api';
     </label>
 
     @if (list.loading() && list.items().length === 0) {
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         @for (n of [1, 2, 3, 4, 5, 6]; track n) {
           <div class="card h-[188px] p-5">
             <div class="flex gap-3">
@@ -55,7 +55,10 @@ import { PatientsApi } from '../patients-api';
         />
       </div>
     } @else {
-      <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" [class.opacity-60]="list.loading()">
+      <div
+        class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        [class.opacity-60]="list.loading()"
+      >
         @for (p of list.items(); track p.id; let i = $index) {
           <a
             [routerLink]="['/app/pacientes', p.id]"

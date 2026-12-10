@@ -1,7 +1,7 @@
 <app-page-header [heading]="'profile.title' | t" [subheading]="'profile.subtitle' | t" />
 
 @if (!profile()) {
-  <div class="grid gap-4 lg:grid-cols-[320px_1fr]">
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
     <div class="card h-72 p-6">
       <div class="skeleton mx-auto size-24 rounded-full"></div>
       <div class="skeleton mx-auto mt-5 h-5 w-40"></div>
@@ -14,7 +14,7 @@
   </div>
 } @else {
   @let p = profile()!;
-  <div class="grid items-start gap-4 lg:grid-cols-[320px_1fr]">
+  <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[320px_1fr]">
     <aside class="space-y-4">
       <section class="card blur-in p-6 text-center">
         <div class="flex justify-center gap-6">
@@ -51,7 +51,7 @@
       <section class="card p-5 sm:p-6">
         <h2 class="title mb-5">{{ 'profile.personal' | t }}</h2>
         <form (submit)="savePersonal($event)" novalidate>
-          <div class="grid gap-x-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
             <app-field [label]="'auth.firstName' | t" for="p-first" [control]="form.firstName"
               ><input id="p-first" class="input" [formField]="form.firstName"
             /></app-field>
@@ -131,7 +131,7 @@
       <section class="card p-5 sm:p-6">
         <h2 class="title mb-5">{{ 'profile.security' | t }}</h2>
         <form (submit)="changePassword($event)" novalidate>
-          <div class="grid gap-x-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
             <app-field
               [label]="'profile.currentPassword' | t"
               for="pw-current"

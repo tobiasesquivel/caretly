@@ -33,8 +33,10 @@ import { Range, ReportsApi } from '../reports-api';
                 {{ e.occurredAt | localDate: 'dateTime' }}
               </td>
               <td class="px-2 py-2.5">
-                <span class="block font-medium">{{ e.fullName ?? '—' }}</span
-                ><span class="block text-[12px] text-ink-3">{{ e.email }}</span>
+                <span class="block font-medium">{{ e.fullName ?? '—' }}</span><span
+                  class="block text-[12px] text-ink-3"
+                  >{{ e.email }}</span
+                >
               </td>
               <td class="px-2 py-2.5 text-ink-2">{{ e.role ? ('roles.' + e.role | t) : '—' }}</td>
               <td class="px-2 py-2.5">

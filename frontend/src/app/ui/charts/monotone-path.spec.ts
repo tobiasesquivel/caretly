@@ -1,7 +1,10 @@
 import { monotonePath } from './monotone-path';
 
 function controlYs(path: string): number[] {
-  return [...path.matchAll(/C ([\d.-]+) ([\d.-]+), ([\d.-]+) ([\d.-]+),/g)].flatMap((m) => [Number(m[2]), Number(m[4])]);
+  return [...path.matchAll(/C ([\d.-]+) ([\d.-]+), ([\d.-]+) ([\d.-]+),/g)].flatMap((m) => [
+    Number(m[2]),
+    Number(m[4]),
+  ]);
 }
 
 describe('monotonePath', () => {
