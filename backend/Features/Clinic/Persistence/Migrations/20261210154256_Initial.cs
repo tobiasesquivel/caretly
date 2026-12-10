@@ -30,6 +30,7 @@ namespace Clinica.Features.Clinic.Persistence.Migrations
                     website = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     time_zone = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     default_language = table.Column<string>(type: "character varying(2)", maxLength: 2, nullable: false),
+                    opening_hours = table.Column<string>(type: "jsonb", nullable: false),
                     min_appointment_minutes = table.Column<int>(type: "integer", nullable: false),
                     booking_window_days = table.Column<int>(type: "integer", nullable: false),
                     cancellation_notice_hours = table.Column<int>(type: "integer", nullable: false),
@@ -38,8 +39,7 @@ namespace Clinica.Features.Clinic.Persistence.Migrations
                     require_email_verification = table.Column<bool>(type: "boolean", nullable: false),
                     require_specialist_approval = table.Column<bool>(type: "boolean", nullable: false),
                     captcha_enabled = table.Column<bool>(type: "boolean", nullable: false),
-                    version = table.Column<int>(type: "integer", nullable: false),
-                    opening_hours = table.Column<string>(type: "jsonb", nullable: true)
+                    version = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {

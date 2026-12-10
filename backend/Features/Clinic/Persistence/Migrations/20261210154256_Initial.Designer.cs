@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Clinica.Features.Clinic.Persistence.Migrations
 {
     [DbContext(typeof(ClinicDbContext))]
-    [Migration("20261210145149_Initial")]
+    [Migration("20261210154256_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -88,6 +88,11 @@ namespace Clinica.Features.Clinic.Persistence.Migrations
                         .HasColumnType("character varying(80)")
                         .HasColumnName("name");
 
+                    b.Property<string>("OpeningHours")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("opening_hours");
+
                     b.Property<string>("Phone")
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
@@ -126,39 +131,6 @@ namespace Clinica.Features.Clinic.Persistence.Migrations
                         .HasName("pk_settings");
 
                     b.ToTable("settings", "clinic");
-                });
-
-            modelBuilder.Entity("Clinica.Features.Clinic.Domain.ClinicSettings", b =>
-                {
-                    b.OwnsMany("Clinica.Features.Clinic.Contracts.OpeningDay", "OpeningHours", b1 =>
-                        {
-                            b1.Property<int>("ClinicSettingsId");
-
-                            b1.Property<int>("__synthesizedOrdinal")
-                                .ValueGeneratedOnAdd();
-
-                            b1.Property<TimeOnly>("Closes");
-
-                            b1.Property<int>("Day");
-
-                            b1.Property<bool>("IsOpen");
-
-                            b1.Property<TimeOnly>("Opens");
-
-                            b1.HasKey("ClinicSettingsId", "__synthesizedOrdinal");
-
-                            b1.ToTable("settings", "clinic");
-
-                            b1
-                                .ToJson("opening_hours")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ClinicSettingsId")
-                                .HasConstraintName("fk_settings_settings_clinic_settings_id");
-                        });
-
-                    b.Navigation("OpeningHours");
                 });
 #pragma warning restore 612, 618
         }

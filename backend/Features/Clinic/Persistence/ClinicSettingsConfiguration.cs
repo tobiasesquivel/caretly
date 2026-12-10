@@ -18,6 +18,6 @@ internal sealed class ClinicSettingsConfiguration : IEntityTypeConfiguration<Cli
         builder.Property(x => x.Website).HasMaxLength(200);
         builder.Property(x => x.TimeZone).HasMaxLength(64);
         builder.Property(x => x.DefaultLanguage).HasMaxLength(2);
-        builder.OwnsMany(x => x.OpeningHours, hours => hours.ToJson());
+        builder.Property(x => x.OpeningHours).HasJsonConversion();
     }
 }
