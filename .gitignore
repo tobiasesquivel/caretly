@@ -1,42 +1,30 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# .NET
+bin/
+obj/
+*.user
+TestResults/
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
+# Node / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+test-results/
+playwright-report/
 
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
+# Entorno
+.env
+*.local.json
+!.claude/settings.local.json.example
 
-# IDEs and editors
+# Evidencia local de verificación
+artifacts/
+
+# Editores y sistema
 .idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
+.vs/
 .vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
 !.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
 .DS_Store
 Thumbs.db
+*Zone.Identifier

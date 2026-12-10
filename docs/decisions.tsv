@@ -1,0 +1,23 @@
+fecha	área	decisión	porqué
+2026-12-09	producto	El producto se llama "Plataforma Integral de Gestión Médica"; la clínica por defecto se llama "Clínica Online" y se renombra desde configuración.	El nombre de la clínica es dato de cada cliente, no del código.
+2026-12-09	backend	Sin Wolverine, mediator ni bus: el endpoint inyecta el handler.	ADR-0001. Un salto menos para leer cada caso de uso.
+2026-12-09	backend	El registro clínico vive dentro del turno (Scheduling), no en una feature aparte.	Finalizar un turno y guardar su registro es una sola regla de negocio y una sola transacción.
+2026-12-09	backend	Los turnos guardan copia de nombres de paciente, especialista y especialidad; el evento PersonRenamed las actualiza.	Búsqueda por texto e informes sin cruzar features ni hacer N+1.
+2026-12-09	backend	El estado de la cuenta (Identity) es la única fuente de verdad de la aprobación de especialistas.	Un solo lugar decide quién puede entrar.
+2026-12-09	backend	El registro es un multipart en Identity que llama a Directory y Files en la misma transacción.	Todo o nada: no quedan cuentas sin persona ni imágenes huérfanas.
+2026-12-09	producto	El admin puede cancelar turnos pendientes o aceptados.	En una clínica real recepción cancela por el paciente (llamó por teléfono, se enfermó el médico).
+2026-12-09	backend	allowedActions de cada turno se calcula en el servidor.	El frontend no duplica reglas de transición; muestra lo que el servidor permite.
+2026-12-09	backend	Imágenes en PostgreSQL (bytea, máximo 2 MB, tipo validado por bytes).	La clínica respalda una sola cosa. El volumen de imágenes de perfil es chico.
+2026-12-09	backend	Cuentas propias con PasswordHasher de ASP.NET Core en vez de ASP.NET Identity completo.	Identity trae tablas de roles, claims y logins externos que no usamos; una cuenta tiene un solo rol.
+2026-12-09	backend	Búsqueda de turnos con columna search_text normalizada en la app (minúsculas, sin acentos) e índice trigram.	unaccent no es inmutable y no sirve en columnas generadas; normalizar en la app es simple y testeable.
+2026-12-09	backend	Excel del lado del servidor con ClosedXML.	Un solo formato correcto para informes y usuarios, con tipos de celda reales.
+2026-12-09	frontend	PDF del lado del cliente con jsPDF.	El PDF de historia clínica usa la marca de la clínica que el frontend ya tiene y no carga al servidor.
+2026-12-09	frontend	Gráficos SVG propios en vez de una librería.	Peso cero, siguen el tema claro/oscuro y se animan como el resto (ADR-0004).
+2026-12-09	backend	Captcha propio: una suma o resta firmada con DataProtection y vencimiento de 5 minutos.	Sin servicio externo ni cookies de terceros; se puede apagar desde configuración.
+2026-12-09	backend	Código de verificación de 6 dígitos por email en vez de link.	Se tipea en la misma pestaña donde se registró; el link abre otra pestaña y pierde el contexto.
+2026-12-09	backend	Zona horaria de la clínica configurable (IANA), por defecto America/Argentina/Buenos_Aires; todo se guarda en UTC.	Clínicas en distintos países sin cambiar código; los cambios de horario de verano no corren turnos.
+2026-12-09	frontend	i18n en tiempo de ejecución con signals (es, en, pt) en vez de @angular/localize.	Cambiar de idioma sin recargar ni compilar un bundle por idioma.
+2026-12-09	diseño	Blanco primero con azul clínico #0A6CF1 y celeste #0EA5E9 de acento; tema oscuro opcional.	Pedido de Tobi: sensación de clínica real. El azul transmite confianza y limpieza.
+2026-12-09	diseño	Curvas de resorte generadas con tools/springs.mjs como linear() de CSS.	Movimiento físico sin librería de animación; los valores se regeneran con un comando.
+2026-12-10	producto	Los accesos rápidos del ingreso existen solo con Demo:Enabled=true.	En una clínica real mostrar cuentas con contraseña sería una falla de seguridad.
+2026-12-10	backend	Sin tabla de auditoría genérica; los ingresos quedan en login_events y los turnos guardan quién y cuándo en cada cambio de estado.	Cubre lo que una clínica pregunta (quién canceló, quién entró) sin un interceptor que guarde cada cambio.
