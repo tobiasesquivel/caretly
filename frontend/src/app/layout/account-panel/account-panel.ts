@@ -35,10 +35,6 @@ export class AccountPanel {
     label: l.code.toUpperCase(),
   }));
 
-  protected setTheme(mode: ThemeMode): void {
-    this.theme.set(mode);
-  }
-
   protected setLanguage(language: Language): void {
     this.i18n.use(language);
     this.session.update({ language });

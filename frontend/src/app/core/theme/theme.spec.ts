@@ -88,6 +88,32 @@ describe('Theme', () => {
     expect(root.dataset['theme']).toBe('light');
   });
 
+  it('reveals the new theme in a circle from the chosen option to the farthest corner', async () => {
+    withViewTransitions();
+    const animate = vi.fn();
+    root.animate = animate;
+    vi.stubGlobal('innerWidth', 1000);
+    vi.stubGlobal('innerHeight', 700);
+    const option = document.createElement('button');
+    document.body.append(option);
+    option.getBoundingClientRect = () => DOMRect.fromRect({ x: 180, y: 80, width: 40, height: 40 });
+    const theme = TestBed.inject(Theme);
+    TestBed.tick();
+
+    theme.set('dark', option);
+    TestBed.tick();
+    await transitions[0].ready;
+    await Promise.resolve();
+
+    expect(root.dataset['themeSwitch']).toBe('reveal');
+    expect(animate).toHaveBeenCalledWith(
+      { clipPath: ['circle(0px at 200px 100px)', 'circle(1000px at 200px 100px)'] },
+      expect.objectContaining({ pseudoElement: '::view-transition-new(root)' }),
+    );
+    option.remove();
+    delete (root as { animate?: unknown }).animate;
+  });
+
   it('does nothing when the resolved theme is already applied', () => {
     withViewTransitions();
     const theme = TestBed.inject(Theme);
