@@ -39,7 +39,7 @@ Un producto para clínicas: turnos, agenda de profesionales, historia clínica, 
 4. **Una feature solo usa el `Contracts/` de otra.** Nunca su base, su `Domain` ni sus slices. Detalle en [docs/architecture.md](docs/architecture.md).
 5. **Sin comentarios en el código.** El porqué va en un ADR, en `docs/` o en el commit. Excepción: migraciones generadas.
 6. **Un archivo, un tipo.** En C# y en TypeScript. Un tipo auxiliar privado puede quedar en el archivo de quien lo usa.
-7. **Nada de layout shift ni spinners de página.** Las cargas usan skeletons con el tamaño final; las acciones usan UI optimista con reversión ([DESIGN.md](DESIGN.md), "Estados").
+7. **Nada de layout shift ni spinners de página.** Las cargas usan skeletons con el tamaño final; las acciones usan UI optimista con reversión ([DESIGN.md](DESIGN.md), "Estados y UX").
 8. **Sin N+1.** Una lista hace una consulta para su página y, si muestra datos de otra feature, una llamada en lote a su contrato. Los tests de integración lo vigilan.
 9. **Toda decisión de diseño se anota** en `docs/decisions.tsv` con fecha, decisión y porqué.
 10. **Commits y PRs llevan solo la autoría de Tobi.** Sin trailers `Co-Authored-By` ni líneas "Generated with".

@@ -9,8 +9,8 @@ Navegador ──► Angular (nginx en producción, ng serve en desarrollo)
                  │  /api/v1/*  (cookie de sesión + header X-XSRF-TOKEN)
                  ▼
           ASP.NET Core 10 (un proceso: Hosts/Monolith)
-           ├─ Identity        cuentas, sesiones, verificación, contraseñas, ingresos, captcha
-           ├─ Directory       personas, especialidades, prestaciones, obras sociales
+           ├─ Identity        cuentas y datos de la persona, sesiones, verificación, contraseñas, ingresos, usuarios
+           ├─ Catalog         especialidades, prestaciones de cada especialista, obras sociales
            ├─ Clinic          configuración de la clínica
            ├─ Scheduling      agendas, horarios libres, turnos, registros clínicos, encuestas, informes de turnos
            ├─ Notifications   cola de emails y su envío
@@ -38,26 +38,39 @@ backend/
 │   ├── Contracts/               lo único público: la puerta y sus datos
 │   ├── Domain/                  entidades con invariantes, sin EF ni ASP.NET
 │   ├── Persistence/             DbContext, configuraciones de EF y Migrations/
-│   ├── Access/                  permisos y reglas de acceso de la feature
-│   └── <Slice>/                 un caso de uso: Request, Command/Query, Validator, Handler, Endpoint
+│   ├── Access/                  piezas internas que usan varias slices (Identity: sesión, contraseñas, códigos)
+│   ├── Reactions/               IEventHandler<T> de eventos de otras features (Scheduling)
+│   ├── Demo/                    seeders de datos de demostración (solo con Demo:Enabled)
+│   └── <Slice>/                 un caso de uso o un recurso chico: Request, Validator, Handler, Endpoint(s), Response
 └── Tests/                       xUnit + Testcontainers (PostgreSQL real)
 ```
 
 - **Feature = módulo profundo.** Desde afuera se ve solo `Contracts/` (tipos `public`) y sus rutas HTTP. Todo lo demás es `internal`.
 - **Slice = caso de uso.** El endpoint adapta HTTP y llama al handler. El handler hace el caso completo y devuelve `ErrorOr<T>`. No hay servicios ni repositorios intermedios.
 - **El host descubre las features.** `AddFeatures` crea cada clase que implementa `IFeature` del ensamblado y `MapFeatures` mapea sus rutas. `Program.cs` no nombra features.
+- **Registro automático.** `AddFeatures` también registra como `scoped` toda clase de `Features/` cuyo nombre termina en `Handler`, todo `IEventHandler<T>` y todo `IDatabaseSeeder`. Una slice nueva no toca el `<Feature>Feature.cs` salvo para mapear su endpoint.
 
 ## Qué feature es dueña de qué dato
 
 | Feature | Schema | Tablas | Contrato (`Contracts/`) |
 |---|---|---|---|
-| Identity | `identity` | `accounts`, `sessions`, `verification_codes`, `login_events` | `IIdentityModule`: crear cuenta, leer cuentas en lote, cambiar estado |
-| Directory | `directory` | `people`, `specialties`, `specialist_specialties`, `insurances` | `IDirectoryModule`: crear persona, nombres en lote, prestación de un especialista, especialidades en lote. Evento `PersonRenamed` |
-| Clinic | `clinic` | `settings` | `IClinicModule`: reglas de la clínica |
-| Scheduling | `scheduling` | `schedules`, `appointments`, `record_fields` | `ISchedulingModule`: turnos activos de un especialista (para deshabilitarlo) |
-| Notifications | `notifications` | `email_messages` | `INotificationsModule`: encolar un email |
+| Identity | `identity` | `accounts` (cuenta + datos de la persona), `sessions`, `verification_codes`, `login_events` | `IIdentityModule`: personas en lote (`GetPeopleAsync`) y personas activas de un rol (`ListActiveAsync`), como `PersonSummary`. Eventos `PersonRenamed` y `AccountDisabled` |
+| Catalog | `catalog` | `specialties`, `specialist_specialties`, `insurances` | `ICatalogModule`: fijar las prestaciones de un especialista, leerlas en lote o de a una, nombres de obras sociales en lote, obras sociales activas |
+| Clinic | `clinic` | `settings` | `IClinicModule`: reglas de la clínica (`ClinicRules`) |
+| Scheduling | `scheduling` | `schedules`, `appointments`, `record_fields` | ninguno: nadie le pregunta nada. Atiende `PersonRenamed` y `AccountDisabled` |
+| Notifications | `notifications` | `email_messages` | `INotificationsModule`: encolar emails |
 | Files | `files` | `stored_files` | `IFilesModule`: guardar y borrar imágenes |
 | (plataforma) | `platform` | `idempotency_keys` | — |
+
+Quién usa la puerta de quién (medido con `grep` sobre `backend/Features`):
+
+| Puerta | La usan |
+|---|---|
+| `IIdentityModule` | Catalog, Scheduling |
+| `ICatalogModule` | Identity, Scheduling |
+| `IClinicModule` | Identity, Catalog, Scheduling, Notifications |
+| `IFilesModule` | Identity, Clinic |
+| `INotificationsModule` | Identity, Scheduling |
 
 Entre features no hay claves foráneas ni navegaciones: una entidad guarda solo el id de la otra.
 
@@ -69,6 +82,9 @@ Todas corren en el mismo proceso y la misma transacción, así que la regla es u
 - **Para mostrar** datos de otra feature (el email de cada usuario en la lista de usuarios), se piden en **un lote por página**: una llamada con todos los ids de la página, nunca una por fila.
 - **Para reaccionar** a un hecho de otra feature (alguien cambió su nombre), la feature dueña publica un evento de `Contracts/` con `IEventPublisher` y la otra lo atiende con `IEventHandler<T>`. El evento se entrega en el momento, dentro de la misma transacción: si el handler falla, todo vuelve atrás.
 - **Copias deliberadas:** un turno guarda una foto de los nombres de paciente, especialista y especialidad (`PatientName`, `SpecialistName`, `SpecialtyName`). Así la búsqueda por texto y los informes no cruzan features. El evento `PersonRenamed` mantiene las fotos al día.
+- **Eventos que existen hoy:**
+  - `PersonRenamed`: lo publica Identity cuando alguien cambia su nombre; Scheduling actualiza las fotos de nombre de sus turnos en tandas de 500.
+  - `AccountDisabled`: lo publica Identity cuando un admin deshabilita una cuenta; Scheduling cancela los turnos futuros pendientes o aceptados de esa persona y avisa por email a la otra parte.
 
 ## Transacción y conexión
 
@@ -79,7 +95,7 @@ Todas corren en el mismo proceso y la misma transacción, así que la regla es u
 
 ## Altas idempotentes
 
-Todo `POST` que crea un recurso acepta el header `Idempotency-Key` (un UUID que genera el frontend por intento). La primera respuesta se guarda en `platform.idempotency_keys` dentro de la misma transacción; un reintento con la misma clave recibe la misma respuesta con `Idempotent-Replayed: true`. Así un doble clic o un reintento por red no crea dos turnos.
+Todo `POST` que crea un recurso acepta el header `Idempotency-Key` (un UUID que genera el frontend por intento). La primera respuesta se guarda en `platform.idempotency_keys` dentro de la misma transacción; un reintento con la misma clave recibe la misma respuesta con `Idempotent-Replayed: true`. Así un doble clic o un reintento por red no crea dos turnos. `IdempotencyJanitor` (un `BackgroundService`) borra cada hora las claves de más de un día.
 
 ## Listas
 
@@ -90,7 +106,7 @@ Todo `POST` que crea un recurso acepta el header `Idempotency-Key` (un UUID que 
 ## Sesión y seguridad
 
 - La sesión es una cookie `HttpOnly`, `Secure`, `SameSite=Lax` (`clinica.session`). El ticket vive en `identity.sessions`: cerrar sesión, deshabilitar una cuenta o cambiar la contraseña la invalida en el servidor.
-- Antiforgery: `GET /api/v1/auth/csrf` deja la cookie `XSRF-TOKEN`; Angular la devuelve en `X-XSRF-TOKEN` en cada escritura.
+- Antiforgery por doble envío (`CsrfMiddleware`): cualquier `GET` a `/api` deja la cookie `XSRF-TOKEN` si falta (también `GET /api/v1/auth/csrf`, que no hace otra cosa). Angular la devuelve en `X-XSRF-TOKEN` en cada escritura; si no coinciden, `403 Csrf.Invalid`.
 - Autorización por rol con políticas (`Policies.Admin`, `Policies.Specialist`, `Policies.Patient`, `Policies.Staff`) y, dentro del handler, chequeo de dueño (un paciente solo ve sus turnos).
 - Rate limiting por IP en ingreso, registro, verificación y recuperación de contraseña.
 - Cabeceras de seguridad (CSP, `X-Content-Type-Options`, `Referrer-Policy`) en toda respuesta.
@@ -118,7 +134,8 @@ frontend/src/
 ├── styles.css                    Tailwind v4: tokens del tema (@theme), claro/oscuro, movimiento
 ├── app/
 │   ├── app.ts / app.config.ts / app.routes.ts
-│   ├── core/                     transversal: http, errores, i18n, tema, marca de la clínica, movimiento
+│   ├── core/                     transversal: session (sesión y guards), http, i18n, theme, clinic (marca), catalog,
+│   │                             profile, files, format, motion, toast
 │   ├── ui/                       sistema de diseño: componentes de presentación reutilizables
 │   ├── layout/                   el marco de la app: barra lateral, barra inferior móvil, encabezado
 │   └── features/<feature>/
@@ -128,4 +145,20 @@ frontend/src/
 │       └── <componente>/         un componente por carpeta, .ts + .html
 ```
 
-Features del frontend: `auth` (bienvenida, ingreso, registro, verificación, contraseña), `dashboard`, `appointments` (listas y acciones), `booking` (pedir turno), `schedule` (agenda del especialista), `patients` (pacientes del especialista e historia clínica), `users` (gestión de usuarios), `reports` (informes), `settings` (configuración de la clínica, especialidades, obras sociales y campos clínicos) y `profile` (mi perfil).
+Features del frontend y su ruta (las rutas están en español porque son lo que ve el usuario en la barra de direcciones):
+
+| Feature | Ruta | Quién |
+|---|---|---|
+| `auth` | `/` (bienvenida), `/ingresar`, `/registro`, `/verificar`, `/recuperar`, `/restablecer`, `/cuenta-en-revision` | sin sesión |
+| `dashboard` | `/app` | todos |
+| `appointments` | `/app/turnos` | todos |
+| `booking` | `/app/pedir-turno` | paciente, admin |
+| `schedule` | `/app/agenda` | especialista |
+| `patients` | `/app/pacientes`, `/app/pacientes/:id` (historia clínica) | especialista; admin entra a `:id` desde Usuarios |
+| `patients` | `/app/mi-historia` | paciente |
+| `users` | `/app/usuarios` | admin |
+| `reports` | `/app/informes` | admin |
+| `settings` | `/app/configuracion` (clínica, especialidades, obras sociales, campos clínicos) | admin |
+| `profile` | `/app/perfil` | todos |
+
+Los guards por rol viven en `app.routes.ts` (`roleGuard`, `signedInGuard`, `guestGuard` de `core/session`). Un `*.routes.ts` de feature no lleva guards.

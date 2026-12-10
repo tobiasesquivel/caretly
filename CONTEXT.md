@@ -6,14 +6,14 @@ Cada término de la clínica, su nombre en código y lo que significa. El códig
 
 | Término | En código | Qué es |
 |---|---|---|
-| Cuenta | `Account` | Credenciales para entrar: email, contraseña, rol y estado. La guarda Identity. |
+| Cuenta | `Account` | Quién entra y quién es: email, contraseña, rol, estado, idioma y los datos de la persona. La guarda Identity. |
 | Rol | `Role` | `Patient`, `Specialist` o `Admin`. Una cuenta tiene un solo rol. |
 | Estado de cuenta | `AccountStatus` | `PendingVerification` (falta confirmar el email), `PendingApproval` (especialista esperando que un admin lo habilite), `Active` o `Disabled`. |
 | Sesión | `Session` | Una entrada abierta. Vive en el servidor; el navegador solo tiene la cookie. Se abre (`open`), se restaura (`restore`) y se cierra (`close`). |
 | Código de verificación | `VerificationCode` | Seis dígitos que llegan por email para confirmar la cuenta o cambiar la contraseña. Vence a los 15 minutos. |
 | Captcha | `Captcha` | Desafío propio (una cuenta simple firmada por el servidor) que piden el registro y la reserva de turnos si la clínica lo tiene activo. |
 | Ingreso | `LoginEvent` | Registro de cada intento de entrar: quién, cuándo, desde dónde y si salió bien. Alimenta el informe "log de ingresos". |
-| Persona | `Person` | Los datos de quien usa el sistema: nombre, apellido, DNI, fecha de nacimiento, imágenes. Tiene el mismo id que su cuenta. La guarda Directory. |
+| Persona | `PersonSummary` | Los datos de quien usa el sistema: nombre, apellido, DNI, fecha de nacimiento, teléfono, imágenes, obra social y bio. Viven en la misma fila que la cuenta (Identity); otras features los leen en lote como `PersonSummary`. |
 | Paciente | `Patient` | Persona con rol `Patient`. Tiene obra social y dos imágenes de perfil. |
 | Especialista | `Specialist` | Profesional de la salud. Ofrece una o más especialidades y tiene agenda. |
 | Administrador | `Admin` | Gestiona usuarios, turnos, informes y la configuración de la clínica. |
@@ -23,7 +23,7 @@ Cada término de la clínica, su nombre en código y lo que significa. El códig
 | Término | En código | Qué es |
 |---|---|---|
 | Especialidad | `Specialty` | Rama médica (Cardiología, Pediatría). Tiene duración de turno por defecto e ícono. |
-| Prestación | `SpecialistSpecialty` | Que un especialista atiende una especialidad, con su duración de turno propia (mínimo la de la clínica). |
+| Prestación | `SpecialistOffering` | Que un especialista atiende una especialidad, con su duración de turno propia (mínimo la de la clínica, máximo 240 minutos). En los contratos viaja como `OfferingInfo`. La guarda Catalog, junto con especialidades y obras sociales. |
 | Obra social | `Insurance` | Cobertura de salud del paciente. "Particular" es la que significa sin cobertura. |
 
 ## Agenda y turnos
@@ -41,14 +41,14 @@ Cada término de la clínica, su nombre en código y lo que significa. El códig
 | Campo clínico | `RecordField` | Un campo extra del registro clínico que define el admin: texto, número, rango 0 a 100 o sí/no. |
 | Historia clínica | `ClinicalHistory` | Todos los registros clínicos de un paciente, en orden. No es una tabla: es la lectura de sus turnos realizados. |
 | Calificación | `Rating` | Estrellas (1 a 5) y comentario del paciente sobre la atención. Una por turno realizado. |
-| Encuesta | `Survey` | Encuesta de satisfacción del paciente: estrellas, una opción, varias opciones, un rango y un texto. Una por turno realizado con reseña. |
+| Encuesta | `SurveyAnswers` | Encuesta de satisfacción del paciente: estrellas, una opción, varias opciones, un rango y un texto. Una por turno realizado con reseña. |
 
 ## Clínica
 
 | Término | En código | Qué es |
 |---|---|---|
 | Configuración de la clínica | `ClinicSettings` | Nombre, logo, color de marca, contacto, horario de atención, zona horaria, idioma por defecto y reglas (duración mínima de turno, días para reservar, anticipación para cancelar, qué registros se permiten, captcha). Una sola fila. |
-| Horario de atención | `OpeningHours` | Para cada día de la semana: cerrado, o hora de apertura y de cierre. Ninguna franja de agenda puede salir de él. |
+| Horario de atención | `OpeningDay` (lista de 7) | Para cada día de la semana: cerrado, o hora de apertura y de cierre. Ninguna franja de agenda puede salir de él. |
 | Ventana de reserva | `BookingWindowDays` | Cuántos días hacia adelante se puede pedir un turno. Por defecto 15. |
 
 ## Otros

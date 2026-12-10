@@ -35,7 +35,7 @@ Una carpeta por caso de uso dentro de su feature: `Features/Scheduling/BookAppoi
 - Un `DbContext` por feature, hereda `ModuleDbContext`, con su schema (`HasDefaultSchema`) y su tabla de historial de migraciones en ese schema.
 - Nombres en `snake_case` (EFCore.NamingConventions).
 - Entidad editable: implementa `IVersioned` (`Version` como token de concurrencia, lo incrementa `ModuleDbContext` al guardar).
-- Migraciones: `dotnet ef migrations add <Nombre> --project backend/Hosts/Monolith --context <Feature>DbContext --output-dir Features/<Feature>/Persistence/Migrations`.
+- Migraciones: `node tools/add-migration.mjs <Nombre> [<Feature> ...]`. Genera la migración de cada contexto (o solo de las features nombradas) en `Features/<Feature>/Persistence/Migrations/`. Detalle en [development.md](development.md#migraciones).
 
 ### Tests
 
@@ -62,7 +62,7 @@ Una carpeta por caso de uso dentro de su feature: `Features/Scheduling/BookAppoi
 
 - Standalone, `ChangeDetectionStrategy.OnPush`, zoneless.
 - Estado con signals: privados (`#state = signal(...)`) y expuestos con `computed` o `asReadonly()`.
-- Datos remotos con `resource`/`httpResource` o servicios con signals. Ningún `subscribe` sin `takeUntilDestroyed`.
+- Datos remotos con `loader()` de `core/http/loader.ts` (envuelve `rxResource`: si el pedido falla, `value()` da `undefined` en vez de tirar una excepción) o servicios con signals. Ningún `subscribe` sin `takeUntilDestroyed`.
 - Formularios con Signal Forms (`@angular/forms/signals`).
 - Control flow nuevo (`@if`, `@for` con `track`, `@switch`, `@defer`).
 - `inject()` en vez de constructor.

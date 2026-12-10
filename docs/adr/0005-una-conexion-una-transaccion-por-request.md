@@ -4,7 +4,7 @@ Estado: Aceptado (2026-12-09)
 
 ## Contexto
 
-Cada feature tiene su `DbContext` y su schema ([ADR-0002](0002-vertical-slices-y-modulos-profundos.md)). Un caso como "registrar un especialista" escribe en Identity, Directory, Files y Notifications. Sin bus ([ADR-0001](0001-monolito-modular-sin-bus.md)), necesitamos que eso sea todo o nada.
+Cada feature tiene su `DbContext` y su schema ([ADR-0002](0002-vertical-slices-y-modulos-profundos.md)). Un caso como "registrar un especialista" escribe en Identity, Catalog, Files y Notifications. Sin bus ([ADR-0001](0001-monolito-modular-sin-bus.md)), necesitamos que eso sea todo o nada.
 
 ## Decisión
 
