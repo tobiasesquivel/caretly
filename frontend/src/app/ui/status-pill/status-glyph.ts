@@ -8,6 +8,7 @@ const looks: Record<string, { glyph: Glyph; tone: string }> = {
   completed: { glyph: 'done', tone: 'text-success' },
   cancelled: { glyph: 'stopped', tone: 'text-ink-3' },
   rejected: { glyph: 'refused', tone: 'text-danger' },
+  noShow: { glyph: 'refused', tone: 'text-danger' },
   active: { glyph: 'done', tone: 'text-success' },
   disabled: { glyph: 'stopped', tone: 'text-ink-3' },
   pendingApproval: { glyph: 'waiting', tone: 'text-warning' },

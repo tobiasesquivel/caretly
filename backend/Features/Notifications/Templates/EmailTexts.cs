@@ -39,8 +39,20 @@ internal static class EmailTexts
             (EmailTemplate.AppointmentCancelled, "pt") => ("Consulta cancelada", "Consulta cancelada", "A consulta de {specialty} com {other} foi cancelada. Motivo: {reason}", "{when}"),
             (EmailTemplate.AppointmentCancelled, _) => ("Turno cancelado", "Turno cancelado", "El turno de {specialty} con {other} fue cancelado. Motivo: {reason}", "{when}"),
 
+            (EmailTemplate.AppointmentReminder, "en") => ("Reminder: your {specialty} appointment", "See you soon", "You have a {specialty} appointment with {specialist}. Confirm that you are coming, or cancel it if you cannot make it so another patient can use the time.", "{when}"),
+            (EmailTemplate.AppointmentReminder, "pt") => ("Lembrete: sua consulta de {specialty}", "Até breve", "Você tem uma consulta de {specialty} com {specialist}. Confirme que vai comparecer, ou cancele se não puder, para que outro paciente use o horário.", "{when}"),
+            (EmailTemplate.AppointmentReminder, _) => ("Recordatorio: tu turno de {specialty}", "Te esperamos", "Tenés turno de {specialty} con {specialist}. Confirmá que vas a venir, o cancelalo si no podés, así otro paciente usa ese horario.", "{when}"),
+
             _ => throw new ArgumentOutOfRangeException(nameof(template)),
         };
+
+    public static string? ActionLabel(EmailTemplate template, string language) => (template, language) switch
+    {
+        (EmailTemplate.AppointmentReminder, "en") => "Confirm or cancel",
+        (EmailTemplate.AppointmentReminder, "pt") => "Confirmar ou cancelar",
+        (EmailTemplate.AppointmentReminder, _) => "Confirmar o cancelar",
+        _ => null,
+    };
 
     public static string Footer(string language) => language switch
     {

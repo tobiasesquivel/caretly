@@ -37,6 +37,7 @@ internal sealed class ClinicModule(ClinicDbContext db, IMemoryCache cache) : ICl
         s.MinAppointmentMinutes,
         s.BookingWindowDays,
         s.CancellationNoticeHours,
+        s.ReminderHours,
         s.AllowPatientRegistration,
         s.AllowSpecialistRegistration,
         s.RequireEmailVerification,

@@ -9,4 +9,7 @@ internal enum AppointmentAction
     Rate,
     Survey,
     ViewReview,
+    Confirm,
+    CheckIn,
+    NoShow,
 }

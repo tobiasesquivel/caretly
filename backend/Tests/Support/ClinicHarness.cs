@@ -33,6 +33,9 @@ public sealed class ClinicHarness(ClinicaFixture fixture)
 
     public ApiClient NewClient() => new(Factory);
 
+    public async Task<List<string>> SubjectsToAsync(string email) =>
+        [.. (await EmailOutbox.MessagesToAsync(ConnectionString, email, TestContext.Current.CancellationToken)).Select(m => m.Subject)];
+
     public async Task<ApiClient> LoginAsync(string email, string password)
     {
         var client = NewClient();
@@ -53,6 +56,7 @@ public sealed class ClinicHarness(ClinicaFixture fixture)
         clinic["allowPatientRegistration"] = true;
         clinic["allowSpecialistRegistration"] = true;
         clinic["cancellationNoticeHours"] = 24;
+        clinic["reminderHours"] = 24;
         clinic["bookingWindowDays"] = 15;
         clinic["minAppointmentMinutes"] = 30;
         clinic["openingHours"] = new JsonArray(Enumerable.Range(0, 7).Select(day => (JsonNode)new JsonObject

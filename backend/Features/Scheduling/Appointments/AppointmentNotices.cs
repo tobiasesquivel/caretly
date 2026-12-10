@@ -6,7 +6,7 @@ using Clinica.Features.Scheduling.Domain;
 
 namespace Clinica.Features.Scheduling.Appointments;
 
-internal sealed class AppointmentNotices(IIdentityModule identity, IClinicModule clinic, INotificationsModule notifications)
+internal sealed class AppointmentNotices(IIdentityModule identity, IClinicModule clinic, INotificationsModule notifications, IConfiguration configuration)
 {
     public async Task SendAsync(IReadOnlyList<(Appointment Appointment, Guid To, EmailTemplate Template, string? Reason)> notices, CancellationToken cancellationToken)
     {
@@ -18,6 +18,7 @@ internal sealed class AppointmentNotices(IIdentityModule identity, IClinicModule
         var people = await identity.GetPeopleAsync([.. notices.Select(n => n.To).Distinct()], cancellationToken);
         var rules = await clinic.GetRulesAsync(cancellationToken);
         var emails = new List<EmailRequest>();
+        var publicUrl = configuration["PublicUrl"]?.TrimEnd('/');
         foreach (var (appointment, to, template, reason) in notices)
         {
             if (!people.TryGetValue(to, out var person) || person.Status != AccountStatus.Active)
@@ -40,6 +41,7 @@ internal sealed class AppointmentNotices(IIdentityModule identity, IClinicModule
                 ["other"] = to == appointment.PatientId ? appointment.SpecialistName : appointment.PatientName,
                 ["when"] = culture.TextInfo.ToTitleCase(when[..1]) + when[1..],
                 ["reason"] = reason ?? string.Empty,
+                ["actionUrl"] = publicUrl is null ? string.Empty : $"{publicUrl}/app/turnos?turno={appointment.Id}",
             }));
         }
 

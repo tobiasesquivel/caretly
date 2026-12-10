@@ -33,6 +33,7 @@ const STATUS_COLORS: Record<string, string> = {
   completed: 'var(--success)',
   cancelled: 'var(--ink-3)',
   rejected: 'var(--danger)',
+  noShow: 'var(--warning)',
 };
 
 @Component({

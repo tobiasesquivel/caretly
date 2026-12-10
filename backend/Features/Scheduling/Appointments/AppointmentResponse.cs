@@ -16,6 +16,8 @@ internal sealed record AppointmentResponse(
     RecordResponse? Record,
     Rating? Rating,
     SurveyAnswers? Survey,
+    DateTimeOffset? ConfirmedAt,
+    DateTimeOffset? ArrivedAt,
     DateTimeOffset CreatedAt,
     int Version,
     IReadOnlyList<AppointmentAction> AllowedActions);

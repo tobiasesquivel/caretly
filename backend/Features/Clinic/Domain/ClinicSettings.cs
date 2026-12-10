@@ -36,6 +36,8 @@ internal sealed class ClinicSettings : IVersioned
 
     public int CancellationNoticeHours { get; set; } = 24;
 
+    public int ReminderHours { get; set; } = 24;
+
     public bool AllowPatientRegistration { get; set; } = true;
 
     public bool AllowSpecialistRegistration { get; set; } = true;

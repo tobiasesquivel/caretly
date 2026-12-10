@@ -35,6 +35,10 @@ namespace Clinica.Features.Scheduling.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("accepted_at");
 
+                    b.Property<DateTimeOffset?>("ArrivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrived_at");
+
                     b.Property<string>("Cancellation")
                         .HasColumnType("jsonb")
                         .HasColumnName("cancellation");
@@ -42,6 +46,10 @@ namespace Clinica.Features.Scheduling.Persistence.Migrations
                     b.Property<DateTimeOffset?>("CompletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("completed_at");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -54,6 +62,10 @@ namespace Clinica.Features.Scheduling.Persistence.Migrations
                     b.Property<DateTimeOffset>("EndsAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ends_at");
+
+                    b.Property<DateTimeOffset?>("NoShowAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("no_show_at");
 
                     b.Property<Guid>("PatientId")
                         .HasColumnType("uuid")
@@ -76,6 +88,10 @@ namespace Clinica.Features.Scheduling.Persistence.Migrations
                     b.Property<string>("Rejection")
                         .HasColumnType("jsonb")
                         .HasColumnName("rejection");
+
+                    b.Property<DateTimeOffset?>("ReminderSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reminder_sent_at");
 
                     b.Property<string>("Review")
                         .HasMaxLength(4000)

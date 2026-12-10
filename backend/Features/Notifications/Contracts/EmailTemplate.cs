@@ -10,4 +10,5 @@ public enum EmailTemplate
     AppointmentAccepted,
     AppointmentRejected,
     AppointmentCancelled,
+    AppointmentReminder,
 }

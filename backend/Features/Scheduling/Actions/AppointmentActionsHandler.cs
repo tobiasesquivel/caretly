@@ -56,6 +56,27 @@ internal sealed class AppointmentActionsHandler(
             return Array.Empty<Notice>();
         }, cancellationToken);
 
+    public Task<ErrorOr<AppointmentResponse>> ConfirmAsync(Guid id, VersionRequest request, CancellationToken cancellationToken) =>
+        RunAsync(id, request.Version, AppointmentAction.Confirm, a =>
+        {
+            a.Confirm(time.GetUtcNow());
+            return Task.FromResult<ErrorOr<Notice[]>>(Array.Empty<Notice>());
+        }, cancellationToken);
+
+    public Task<ErrorOr<AppointmentResponse>> CheckInAsync(Guid id, VersionRequest request, CancellationToken cancellationToken) =>
+        RunAsync(id, request.Version, AppointmentAction.CheckIn, a =>
+        {
+            a.CheckIn(time.GetUtcNow());
+            return Task.FromResult<ErrorOr<Notice[]>>(Array.Empty<Notice>());
+        }, cancellationToken);
+
+    public Task<ErrorOr<AppointmentResponse>> NoShowAsync(Guid id, VersionRequest request, CancellationToken cancellationToken) =>
+        RunAsync(id, request.Version, AppointmentAction.NoShow, a =>
+        {
+            a.MarkNoShow(time.GetUtcNow());
+            return Task.FromResult<ErrorOr<Notice[]>>(Array.Empty<Notice>());
+        }, cancellationToken);
+
     public Task<ErrorOr<AppointmentResponse>> RateAsync(Guid id, RatingRequest request, CancellationToken cancellationToken) =>
         RunAsync(id, request.Version, AppointmentAction.Rate, a =>
         {

@@ -32,6 +32,7 @@ public sealed class ClinicaFactory : WebApplicationFactory<Program>
             ["Bootstrap:AdminEmail"] = ClinicHarness.AdminEmail,
             ["Bootstrap:AdminPassword"] = ClinicHarness.AdminPassword,
             ["Notifications:DispatcherEnabled"] = "false",
+            ["Scheduling:RemindersEnabled"] = "false",
             ["RateLimiting:AuthPerMinute"] = "100000",
         }));
 

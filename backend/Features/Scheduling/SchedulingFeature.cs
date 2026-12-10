@@ -4,6 +4,7 @@ using Clinica.Features.Scheduling.Booking;
 using Clinica.Features.Scheduling.Patients;
 using Clinica.Features.Scheduling.Persistence;
 using Clinica.Features.Scheduling.RecordFields;
+using Clinica.Features.Scheduling.Reminders;
 using Clinica.Features.Scheduling.Reports;
 using Clinica.Features.Scheduling.Schedules;
 using Clinica.Features.Scheduling.Slots;
@@ -18,6 +19,11 @@ internal sealed class SchedulingFeature : IFeature
         services.AddScoped<AppointmentReader>();
         services.AddScoped<AppointmentNotices>();
         services.AddScoped<SlotFinder>();
+        services.AddScoped<AppointmentReminders>();
+        if (configuration.GetValue("Scheduling:RemindersEnabled", true))
+        {
+            services.AddHostedService<ReminderWorker>();
+        }
     }
 
     public void MapEndpoints(IEndpointRouteBuilder app)

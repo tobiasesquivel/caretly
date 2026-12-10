@@ -95,6 +95,10 @@ namespace Clinica.Features.Clinic.Persistence.Migrations
                         .HasColumnType("character varying(40)")
                         .HasColumnName("phone");
 
+                    b.Property<int>("ReminderHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("reminder_hours");
+
                     b.Property<bool>("RequireEmailVerification")
                         .HasColumnType("boolean")
                         .HasColumnName("require_email_verification");

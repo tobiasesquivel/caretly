@@ -23,14 +23,14 @@ import { PageHeader } from '../../../ui/page-header/page-header';
 import { Pagination } from '../../../ui/pagination/pagination';
 import { SegmentOption } from '../../../ui/segmented/segment-option';
 import { Segmented } from '../../../ui/segmented/segmented';
-import { Appointment } from '../api/appointment';
+import { Appointment, AppointmentStatus } from '../api/appointment';
 import { AppointmentsApi } from '../api/appointments-api';
 import { AppointmentRow } from '../appointment-row/appointment-row';
 import { AppointmentSheet } from '../appointment-sheet/appointment-sheet';
 import { groupByDay } from './day-groups';
 
 type View = 'upcoming' | 'past' | 'all';
-type StatusFilter = 'all' | 'pending' | 'accepted' | 'completed' | 'cancelled' | 'rejected';
+type StatusFilter = 'all' | AppointmentStatus;
 
 @Component({
   selector: 'app-appointments-page',
@@ -89,10 +89,12 @@ export class AppointmentsPage {
   ]);
   protected readonly statuses = computed<SegmentOption<StatusFilter>[]>(() => [
     { value: 'all', label: this.i18n.t('appointments.allStatuses') },
-    ...(['pending', 'accepted', 'completed', 'cancelled', 'rejected'] as const).map((s) => ({
-      value: s,
-      label: this.i18n.t('status.' + s),
-    })),
+    ...(['pending', 'accepted', 'completed', 'cancelled', 'rejected', 'noShow'] as const).map(
+      (s) => ({
+        value: s,
+        label: this.i18n.t('status.' + s),
+      }),
+    ),
   ]);
   protected readonly subtitle = computed(
     () => `appointments.${this.session.role() ?? 'patient'}Subtitle`,

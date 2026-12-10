@@ -82,7 +82,7 @@ Los datos de la persona (nombre, DNI, nacimiento, teléfono, imágenes, obra soc
 | `PUT /clinic/logo` | admin | multipart `file` | `200 ClinicResponse` |
 | `DELETE /clinic/logo` | admin | — | `200 ClinicResponse` |
 
-`ClinicResponse`: `{ name, tagline, logoUrl, brandColor ("#0A6CF1"), address, phone, email, website, timeZone, defaultLanguage, openingHours: [{ day, isOpen, opens, closes }] (7 filas), minAppointmentMinutes, bookingWindowDays, cancellationNoticeHours, allowPatientRegistration, allowSpecialistRegistration, requireEmailVerification, requireSpecialistApproval, captchaEnabled, demoEnabled, version }`.
+`ClinicResponse`: `{ name, tagline, logoUrl, brandColor ("#0A6CF1"), address, phone, email, website, timeZone, defaultLanguage, openingHours: [{ day, isOpen, opens, closes }] (7 filas), minAppointmentMinutes, bookingWindowDays, cancellationNoticeHours, reminderHours, allowPatientRegistration, allowSpecialistRegistration, requireEmailVerification, requireSpecialistApproval, captchaEnabled, demoEnabled, version }`.
 
 ## Scheduling (`Features/Scheduling`)
 
@@ -99,6 +99,9 @@ Los datos de la persona (nombre, DNI, nacimiento, teléfono, imágenes, obra soc
 | `POST /appointments/{id}/reject` | especialista | `{ reason, version }` | `AppointmentResponse` |
 | `POST /appointments/{id}/cancel` | paciente, especialista o admin | `{ reason, version }` | `AppointmentResponse`; `400 Appointment.TooLateToCancel` |
 | `POST /appointments/{id}/complete` | especialista | `{ review, record, version }` | `AppointmentResponse`; `400 Appointment.NotStartedYet` |
+| `POST /appointments/{id}/confirm` | paciente | `{ version }` | `AppointmentResponse` (con `confirmedAt`) |
+| `POST /appointments/{id}/check-in` | especialista del turno o admin | `{ version }` | `AppointmentResponse` (con `arrivedAt`) |
+| `POST /appointments/{id}/no-show` | especialista del turno o admin | `{ version }` | `AppointmentResponse` (estado `noShow`) |
 | `POST /appointments/{id}/rating` | paciente | `{ stars, comment, version }` | `AppointmentResponse` |
 | `POST /appointments/{id}/survey` | paciente | `{ survey, version }` | `AppointmentResponse` |
 | `GET /patients` | especialista | `?q=&cursor=&limit=` | `Page<PatientSummaryResponse>` |
@@ -119,19 +122,24 @@ Reglas de transición (el servidor las aplica y las refleja en `allowedActions`)
 | `cancel` | el especialista del turno | `pending` |
 | `cancel` | admin | `pending` o `accepted` |
 | `complete` | el especialista del turno | `accepted`, desde la hora de inicio |
+| `confirm` | el paciente del turno | `pending` o `accepted`, antes de la hora de inicio, si no confirmó todavía |
+| `checkIn` | el especialista del turno o admin | `pending` o `accepted`, desde 2 h antes del inicio hasta 2 h después del fin, si no llegó todavía |
+| `noShow` | el especialista del turno o admin | `pending` o `accepted`, desde la hora de inicio, si no se registró la llegada |
 | `rate` | el paciente del turno | `completed`, sin calificación |
 | `survey` | el paciente del turno | `completed` con reseña, sin encuesta |
 | `viewReview` | quien ve el turno | cuando hay reseña, motivo de cancelación o de rechazo |
 
 - `ScheduleResponse`: `{ windows: [{ id, day, starts, ends, specialtyId }], timeOff: [{ id, from, to, note }], version }`.
 - `SlotsResponse`: `{ specialistId, specialtyId, minutes, days: [{ date, slots: [{ startsAt, available }] }] }`. Cubre desde hoy hasta `bookingWindowDays`; un día sin franjas no aparece.
-- `AppointmentResponse`: `{ id, status, startsAt, endsAt, specialty: { id, name, icon }, specialist: { id, fullName, avatarUrl }, patient: { id, fullName, avatarUrl }, cancellation: { reason, by, at } | null, rejection: { reason, at } | null, review, record: ClinicalRecordResponse | null, rating: { stars, comment, at } | null, survey: SurveyResponse | null, createdAt, version, allowedActions: string[] }`.
+- `AppointmentResponse`: `{ id, status, startsAt, endsAt, specialty: { id, name, icon }, specialist: { id, fullName, avatarUrl }, patient: { id, fullName, avatarUrl }, cancellation: { reason, by, at } | null, rejection: { reason, at } | null, review, record: ClinicalRecordResponse | null, rating: { stars, comment, at } | null, survey: SurveyResponse | null, confirmedAt, arrivedAt, createdAt, version, allowedActions: string[] }`. `status` es `pending`, `accepted`, `completed`, `cancelled`, `rejected` o `noShow`. `confirmedAt` es cuándo el paciente confirmó que viene y `arrivedAt` cuándo la recepción registró su llegada; los dos son `null` si no pasó.
 - `ClinicalRecordResponse` (y el `record` del cuerpo de `complete`): `{ heightCm, weightKg, temperatureC, bloodPressure ("120/80"), extras: [{ key, value }] (máximo 3), fields: [{ fieldId, label, kind, unit, value }] }`. En el cuerpo, `fields` lleva solo `{ fieldId, value }`; `value` es texto, número o booleano según `kind`.
 - `SurveyResponse` (y el `survey` del cuerpo): `{ overall (1 a 5), punctuality ("early" | "onTime" | "late"), highlights (subconjunto de "kindness", "clarity", "cleanliness", "facilities", "punctuality"), recommendScore (0 a 10), comment }`.
-- `AppointmentSummaryResponse`: `{ counts: { pending, accepted, completed, cancelled, rejected }, next: AppointmentResponse | null, needsAttention: number }`. `needsAttention` es, para el paciente, turnos realizados sin calificar; para el especialista, turnos pendientes de aceptar; para el admin, turnos pendientes de toda la clínica.
+- `AppointmentSummaryResponse`: `{ counts: { pending, accepted, completed, cancelled, rejected, noShow }, next: AppointmentResponse | null, needsAttention: number }`. `needsAttention` es, para el paciente, turnos realizados sin calificar; para el especialista, turnos pendientes de aceptar; para el admin, turnos pendientes de toda la clínica.
 - `PatientSummaryResponse`: `{ id, fullName, avatarUrl, visits, lastVisitAt, recent: [{ appointmentId, startsAt, specialtyName }] (hasta 3) }`.
 - `ClinicalHistoryResponse`: `{ patient: { id, fullName, avatarUrl, nationalId, birthDate, insurance (nombre o null), insuranceNumber }, entries: [{ appointmentId, startsAt, specialty: { id, name, icon }, specialist: { id, fullName, avatarUrl }, review, record }] }`.
 - `RecordFieldResponse`: `{ id, label, kind ("text" | "number" | "range" | "boolean"), min, max, unit, isActive, order, version }`.
+
+**Recordatorio de turno.** Un proceso en segundo plano revisa cada minuto los turnos `pending` o `accepted` que empiezan dentro de las próximas `reminderHours` horas (configuración de la clínica; `0` lo apaga) y le manda al paciente un email con un botón que abre el turno (`{PublicUrl}/app/turnos?turno={id}`) para confirmar o cancelar. Sale una sola vez por turno, no sale si el paciente ya confirmó y no sale para turnos pedidos cuando ya faltaba menos que `reminderHours` (el email de turno pedido alcanza).
 
 Informes (`kind`): `appointments-by-specialty`, `appointments-by-status`, `requested-by-specialist`, `completed-by-specialist`, `patients-by-specialty` responden `ChartPoint[]`; `appointments-by-day` y `visits` responden `[{ date, value }]`; `survey` responde `{ responses, averageOverall, averageRecommend, overall: ChartPoint[], punctuality: ChartPoint[], highlights: ChartPoint[], comments: [{ at, comment, specialistName }] }`. `from` y `to` son fechas locales; por defecto los últimos 30 días.
 
