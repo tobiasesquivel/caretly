@@ -39,7 +39,7 @@ import { SurveyReport } from '../reports-api';
           </p>
         </div>
       </div>
-      <div class="mt-6 grid gap-6 lg:grid-cols-2">
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <app-donut-chart #donut [points]="overall()" [caption]="'reports.averageOverall' | t" />
         <div class="space-y-6">
           <app-bar-chart [points]="punctuality()" color="var(--sky)" />
@@ -48,7 +48,7 @@ import { SurveyReport } from '../reports-api';
       </div>
       @if (r.comments.length) {
         <h3 class="eyebrow mt-6 mb-2">{{ 'reports.recentComments' | t }}</h3>
-        <ul class="grid gap-2 sm:grid-cols-2">
+        <ul class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           @for (c of r.comments.slice(0, 6); track c.at) {
             <li class="rounded-2xl bg-sunken p-3.5 text-[14px]">
               <app-stars [value]="c.overall" [readonly]="true" [size]="13" />

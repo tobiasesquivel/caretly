@@ -4,7 +4,7 @@
       <h1 class="title-large">{{ 'auth.registerTitle' | t }}</h1>
       <p class="mt-2 text-ink-2">{{ 'auth.registerSubtitle' | t }}</p>
     </div>
-    <div class="mt-8 grid gap-3 sm:grid-cols-2">
+    <div class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
       <a
         routerLink="/registro"
         [queryParams]="{ rol: 'paciente' }"
@@ -107,7 +107,7 @@
 
         <section class="mt-8">
           <h2 class="eyebrow mb-3">{{ 'auth.personalData' | t }}</h2>
-          <div class="grid gap-x-4 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <app-field [label]="'auth.firstName' | t" for="r-first" [control]="form.firstName">
               <input
                 id="r-first"
@@ -166,7 +166,7 @@
 
         @if (isPatient()) {
           <section class="mt-4">
-            <div class="grid gap-x-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
               <app-field
                 [label]="'auth.insurance' | t"
                 for="r-insurance"
@@ -282,7 +282,7 @@
 
         <section class="mt-4">
           <h2 class="eyebrow mb-3">{{ 'auth.account' | t }}</h2>
-          <div class="grid gap-x-4 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <app-field
               [label]="'auth.email' | t"
               for="r-email"

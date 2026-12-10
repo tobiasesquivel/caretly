@@ -17,7 +17,13 @@ test('an admin changes the brand color and the app follows it', async ({ page })
   await page.getByRole('button', { name: '#0F766E' }).click();
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Cambios guardados')).toBeVisible();
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand').trim().toUpperCase())).toBe('#0F766E');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--brand').trim().toUpperCase(),
+      ),
+    )
+    .toBe('#0F766E');
   await page.getByRole('button', { name: '#0A6CF1' }).click();
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Cambios guardados').first()).toBeVisible();

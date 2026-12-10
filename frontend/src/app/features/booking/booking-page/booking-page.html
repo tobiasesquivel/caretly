@@ -101,7 +101,10 @@
                 class="grid size-11 place-items-center rounded-2xl bg-brand-soft text-brand transition-transform duration-300 group-hover:scale-105"
                 ><app-icon [name]="s.icon" [size]="22"
               /></span>
-              <span class="mt-auto block text-[15px] leading-snug font-semibold">{{ s.name }}</span>
+              <span
+                class="mt-auto block max-w-full text-[15px] leading-snug font-semibold hyphens-auto"
+                >{{ s.name }}</span
+              >
               <span class="block text-[12.5px] text-ink-3">{{
                 'booking.specialistsCount' | t: { count: s.specialistCount }
               }}</span>
@@ -113,7 +116,7 @@
       @case ('specialist') {
         <h2 class="title mb-4">{{ 'booking.chooseSpecialist' | t }}</h2>
         @if (specialists.isLoading()) {
-          <div class="grid gap-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             @for (n of [1, 2]; track n) {
               <div class="card flex gap-4 p-5">
                 <div class="skeleton size-16 rounded-full"></div>
@@ -129,7 +132,7 @@
             <app-empty-state icon="stethoscope" [heading]="'booking.noSpecialists' | t" />
           </div>
         } @else {
-          <div class="grid gap-3 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             @for (sp of specialists.value() ?? []; track sp.id; let i = $index) {
               <button
                 type="button"

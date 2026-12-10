@@ -36,7 +36,7 @@ const ICONS = [
         <app-icon name="plus" [size]="18" />{{ 'settings.addSpecialty' | t }}
       </button>
     </div>
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
       @if (list.isLoading() && !list.value()) {
         @for (n of [1, 2, 3, 4, 5, 6]; track n) {
           <div class="card h-[104px] p-4">
