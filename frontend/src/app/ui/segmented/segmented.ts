@@ -1,12 +1,16 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
+  afterNextRender,
   afterRenderEffect,
+  inject,
   input,
   model,
   signal,
   untracked,
+  viewChild,
   viewChildren,
 } from '@angular/core';
 import { Icon } from '../icon/icon';
@@ -27,6 +31,8 @@ export class Segmented<T extends string = string> {
   readonly stretch = input(false);
 
   protected readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('option');
+  protected readonly group = viewChild.required<ElementRef<HTMLElement>>('group');
+  readonly #groupWidth = signal(0);
   protected readonly pill = signal<{ x: number; width: number; ready: boolean }>({
     x: 0,
     width: 0,
@@ -34,8 +40,20 @@ export class Segmented<T extends string = string> {
   });
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') {
+        return;
+      }
+      const observer = new ResizeObserver(([entry]) =>
+        this.#groupWidth.set(entry.contentRect.width),
+      );
+      observer.observe(this.group().nativeElement);
+      destroyRef.onDestroy(() => observer.disconnect());
+    });
     afterRenderEffect({
       read: () => {
+        this.#groupWidth();
         const index = this.options().findIndex((o) => o.value === this.value());
         const button = this.buttons()[index]?.nativeElement;
         if (!button) {
