@@ -94,14 +94,8 @@ export class CreateUserSheet {
     );
   });
   protected readonly avatar = signal<File | null>(null);
-  protected readonly second = signal<File | null>(null);
-  protected readonly attempted = signal(false);
   protected readonly pending = signal(false);
   protected readonly error = signal<string | null>(null);
-  protected readonly imagesMissing = computed(
-    () =>
-      (this.role() !== 'admin' && !this.avatar()) || (this.role() === 'patient' && !this.second()),
-  );
 
   constructor() {
     effect(() => {
@@ -109,8 +103,6 @@ export class CreateUserSheet {
         untracked(() => {
           this.model.set(blank());
           this.avatar.set(null);
-          this.second.set(null);
-          this.attempted.set(false);
           this.error.set(null);
           this.form().reset();
         });
@@ -120,11 +112,6 @@ export class CreateUserSheet {
 
   protected async onSubmit(event: Event): Promise<void> {
     event.preventDefault();
-    this.attempted.set(true);
-    if (this.imagesMissing()) {
-      this.form().markAsTouched();
-      return;
-    }
     await submit(this.form, async () => {
       this.pending.set(true);
       this.error.set(null);
@@ -140,7 +127,6 @@ export class CreateUserSheet {
       data.set('language', this.i18n.language());
       if (this.role() === 'patient') {
         data.set('insuranceId', m.insuranceId);
-        data.set('secondImage', this.second()!);
       }
       if (this.role() === 'specialist') {
         data.set('specialties', JSON.stringify([{ specialtyId: m.specialtyId }]));

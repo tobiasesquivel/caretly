@@ -46,9 +46,9 @@ Cada clínica la adapta desde la propia app: nombre, logo, color, horarios, regl
 - Registro con código de verificación por email
 - Pedido de turno por pasos: especialidad, profesional, día y horario libre
 - Cancelación con la anticipación que define la clínica
-- Calificación y encuesta de satisfacción después de cada consulta
+- Calificación de la atención después de cada consulta
 - Historia clínica completa, descargable en PDF
-- Perfil con obra social e imágenes
+- Perfil con obra social y foto opcional
 
 </td>
 <td width="33%" valign="top">
@@ -57,7 +57,7 @@ Cada clínica la adapta desde la propia app: nombre, logo, color, horarios, regl
 
 - Agenda semanal por especialidad, con ausencias (vacaciones, congresos)
 - Aceptar, rechazar o cancelar turnos pedidos
-- Finalizar la consulta con reseña y registro clínico: signos vitales, datos libres y campos propios de la clínica
+- Finalizar la consulta con un resumen y, si la clínica los define, sus propios campos clínicos
 - Lista de pacientes atendidos con su historia clínica
 - Duración de turno propia por especialidad
 
@@ -237,7 +237,7 @@ Decisiones que sostienen la calidad del producto:
 
 - **Sin carreras.** Un turno tomado dos veces choca contra un índice único; toda edición lleva versión (concurrencia optimista); todo alta acepta `Idempotency-Key`, así un doble clic no crea dos turnos.
 - **Sin N+1.** Cada lista hace una consulta por página y pide los datos de otras features en lote. Un test de integración cuenta las consultas SQL.
-- **Todo o nada.** Una conexión y una transacción por request, compartidas por todas las features. Registrar un especialista escribe cuenta, prestaciones, imágenes y email, o no escribe nada.
+- **Todo o nada.** Una conexión y una transacción por request, compartidas por todas las features. Registrar un especialista escribe cuenta, prestaciones, foto y email, o no escribe nada.
 - **Sesión en el servidor.** Cookie `HttpOnly` con ticket en la base: cerrar sesión, deshabilitar una cuenta o cambiar la clave la corta al instante.
 - **Frontend moderno.** Angular zoneless con signals y Signal Forms, Tailwind v4, View Transitions y curvas de resorte propias, con `prefers-reduced-motion` respetado.
 

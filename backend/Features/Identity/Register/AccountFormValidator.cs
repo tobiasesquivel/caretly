@@ -28,8 +28,6 @@ internal sealed class AccountFormValidator : AbstractValidator<AccountForm>
             .Must(BeValidSpecialties)
             .When(x => x.Role == "specialist")
             .WithMessage("Choose at least one specialty.");
-        RuleFor(x => x.Avatar).NotNull().When(x => x.Role != "admin").WithMessage("Add a profile photo.");
-        RuleFor(x => x.SecondImage).NotNull().When(x => x.Role == "patient").WithMessage("Add a second photo.");
     }
 
     public static IReadOnlyList<SpecialtyChoice> ParseSpecialties(string? json)

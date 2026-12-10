@@ -80,7 +80,6 @@ export class ProfilePage {
     maxLength(p.bio, 500);
   });
   protected readonly savingPersonal = signal(false);
-  protected readonly imageBusy = signal<string | null>(null);
 
   protected readonly passwordModel = signal({ current: '', next: '' });
   protected readonly passwordForm = form(this.passwordModel, (p) => {
@@ -113,18 +112,15 @@ export class ProfilePage {
     });
   }
 
-  protected async replaceImage(slot: 'avatar' | 'second', file: File | null): Promise<void> {
+  protected async replaceAvatar(file: File | null): Promise<void> {
     if (!file) return;
-    this.imageBusy.set(slot);
     try {
-      const updated = await firstValueFrom(this.#api.image(slot, file));
+      const updated = await firstValueFrom(this.#api.avatar(file));
       this.profile.set(updated);
-      if (slot === 'avatar') this.session.update({ avatarUrl: updated.avatarUrl });
+      this.session.update({ avatarUrl: updated.avatarUrl });
       this.#toaster.success(this.i18n.t('common.saved'));
     } catch (error) {
       this.#fail(error);
-    } finally {
-      this.imageBusy.set(null);
     }
   }
 

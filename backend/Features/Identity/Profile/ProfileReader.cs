@@ -25,7 +25,6 @@ internal sealed class ProfileReader(ICatalogModule catalog, IClinicModule clinic
             age,
             a.Phone,
             FileUrl.For(a.AvatarFileId),
-            FileUrl.For(a.SecondImageFileId),
             a.InsuranceId is { } id && insurance is not null && insurance.TryGetValue(id, out var name) ? new InsuranceRef(id, name) : null,
             a.InsuranceNumber,
             a.Bio,

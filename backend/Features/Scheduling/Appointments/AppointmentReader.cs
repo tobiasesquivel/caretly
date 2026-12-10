@@ -38,7 +38,6 @@ internal sealed class AppointmentReader(IIdentityModule identity, IClinicModule 
         a.Rejection,
         a.Review,
         RecordResponse.From(a.Record),
-        a.Rating,
         a.Survey,
         a.ConfirmedAt,
         a.ArrivedAt,

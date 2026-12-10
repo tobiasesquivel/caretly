@@ -66,14 +66,6 @@ export class AppointmentsApi {
     return this.#http.post<Appointment>(`${base}/${a.id}/no-show`, { version: a.version });
   }
 
-  rate(a: Appointment, stars: number, comment: string | null) {
-    return this.#http.post<Appointment>(`${base}/${a.id}/rating`, {
-      stars,
-      comment,
-      version: a.version,
-    });
-  }
-
   survey(a: Appointment, survey: Omit<Survey, 'at'>) {
     return this.#http.post<Appointment>(`${base}/${a.id}/survey`, { survey, version: a.version });
   }
@@ -83,7 +75,6 @@ export class AppointmentsApi {
     specialtyId: string;
     startsAt: string;
     patientId?: string | null;
-    captcha?: { token: string; answer: string } | null;
   }) {
     return this.#http.post<Appointment>(base, body, idempotent());
   }

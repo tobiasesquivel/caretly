@@ -12,7 +12,7 @@ Prefijo de todas las rutas: `/api/v1`. Backend y frontend cumplen este archivo i
 - **Altas idempotentes:** todo `POST` que crea algo acepta `Idempotency-Key: <uuid>`. Un reintento con la misma clave devuelve la misma respuesta y `Idempotent-Replayed: true`.
 - **Ediciones:** llevan `version` en el cuerpo. Si no coincide con la guardada: `409` con code `<Entidad>.Conflict`. Toda respuesta de un recurso editable trae su `version`.
 - **Exportar:** los informes y la lista de usuarios aceptan `?format=xlsx` y responden un Excel.
-- **Captcha:** donde se pide, va como `captcha: { "token": "...", "answer": "12" }` (o los campos `captchaToken` y `captchaAnswer` en un formulario multipart). Si la clínica lo tiene apagado, se ignora.
+- **Captcha:** solo lo pide el registro, en los campos `captchaToken` y `captchaAnswer` del formulario multipart. Si la clínica lo tiene apagado, se ignora.
 
 ## Identity (`Features/Identity`)
 
@@ -34,7 +34,7 @@ Prefijo de todas las rutas: `/api/v1`. Backend y frontend cumplen este archivo i
 | `GET /auth/demo-accounts` | cualquiera | — | `200 DemoAccountResponse[]`; `404 Demo.Disabled` si la demo está apagada |
 | `GET /people/me` | con sesión | — | `ProfileResponse` |
 | `PUT /people/me` | con sesión | `{ firstName, lastName, phone, birthDate, insuranceId, insuranceNumber, bio, version }` | `ProfileResponse`; `409 Account.Conflict` |
-| `PUT /people/me/images/{slot}` | con sesión | multipart `file`; `slot` = `avatar` o `second` | `ProfileResponse`; `400 Account.InvalidSlot` |
+| `PUT /people/me/avatar` | con sesión | multipart `file` | `ProfileResponse` |
 | `GET /users` | admin | `?role=&status=&q=&cursor=&limit=&format=` | `Page<UserRowResponse>` o Excel |
 | `GET /users/{id}` | admin | — | `ProfileResponse` |
 | `POST /users` | admin | multipart como el registro, con `role` que acepta `admin` y sin captcha | `201 UserRowResponse` (cuenta activa y verificada) |
@@ -43,11 +43,11 @@ Prefijo de todas las rutas: `/api/v1`. Backend y frontend cumplen este archivo i
 
 Los datos de la persona (nombre, DNI, nacimiento, teléfono, imágenes, obra social, bio) viven en la cuenta, dentro de Identity. Por eso el perfil y la lista de usuarios son rutas de Identity.
 
-**Registro (multipart):** `role` (`patient` o `specialist`), `firstName`, `lastName`, `nationalId` (7 a 9 dígitos), `birthDate`, `email`, `password` (mínimo 8, con letra y número), `phone` (opcional), `language`, `captchaToken`, `captchaAnswer`, `avatar` (imagen, obligatoria). Paciente: `insuranceId`, `insuranceNumber` (opcional) y `secondImage` (obligatoria). Especialista: `specialties` (JSON `[{ "specialtyId": "..." }]` o `[{ "name": "Nueva" }]` para sumar una que no está), `bio` (opcional). Errores propios: `409 Auth.EmailTaken`, `409 Auth.NationalIdTaken`, `403 Auth.RegistrationClosed` (la clínica cerró el registro de ese rol), `400 Captcha.Invalid`, `400 Account.ImageRequired`.
+**Registro (multipart):** `role` (`patient` o `specialist`), `firstName`, `lastName`, `nationalId` (7 a 9 dígitos), `birthDate`, `email`, `password` (mínimo 8, con letra y número), `phone` (opcional), `language`, `captchaToken`, `captchaAnswer`, `avatar` (imagen, opcional). Paciente: `insuranceId` e `insuranceNumber` (opcional). Especialista: `specialties` (JSON `[{ "specialtyId": "..." }]` o `[{ "name": "Nueva" }]` para sumar una que no está), `bio` (opcional). Errores propios: `409 Auth.EmailTaken`, `409 Auth.NationalIdTaken`, `403 Auth.RegistrationClosed` (la clínica cerró el registro de ese rol), `400 Captcha.Invalid`.
 
 - `RegistrationResponse`: `{ status: "active" | "pendingVerification" | "pendingApproval", email, me: MeResponse | null }`. Con `active` la sesión queda abierta.
 - `MeResponse`: `{ id, email, role, status, language, firstName, lastName, fullName, avatarUrl }`.
-- `ProfileResponse`: `{ id, role, status, email, firstName, lastName, fullName, nationalId, birthDate, age, phone, avatarUrl, secondImageUrl, insurance: { id, name } | null, insuranceNumber, bio, specialties: [{ specialtyId, name, icon, minutes }], createdAt, lastLoginAt, version }`.
+- `ProfileResponse`: `{ id, role, status, email, firstName, lastName, fullName, nationalId, birthDate, age, phone, avatarUrl, insurance: { id, name } | null, insuranceNumber, bio, specialties: [{ specialtyId, name, icon, minutes }], createdAt, lastLoginAt, version }`.
 - `UserRowResponse`: `{ id, role, status, fullName, email, nationalId, avatarUrl, createdAt, lastLoginAt, specialties: string[], insurance: string | null }`.
 - `DemoAccountResponse`: `{ email, password, role, fullName, avatarUrl }`.
 - `LoginEventResponse`: `{ id, occurredAt, email, fullName, role, succeeded, failureCode, ipAddress, userAgent }`. `fullName` y `role` son `null` si el email no existe; `failureCode` es el código del error (`Auth.InvalidCredentials`, `Auth.Locked`…) o `null` si entró.
@@ -91,18 +91,17 @@ Los datos de la persona (nombre, DNI, nacimiento, teléfono, imágenes, obra soc
 | `GET /schedules/me` | especialista | — | `ScheduleResponse` |
 | `PUT /schedules/me` | especialista | `{ windows: [{ day, starts, ends, specialtyId }], timeOff: [{ from, to, note }], version }` | `200 ScheduleResponse`; `400 Schedule.OutsideOpeningHours`, `Schedule.Overlap`, `Schedule.SpecialtyNotOffered` |
 | `GET /specialists/{id}/slots` | con sesión | `?specialtyId=` | `SlotsResponse` |
-| `POST /appointments` | paciente o admin | `{ specialistId, specialtyId, startsAt, patientId (solo admin), captcha }` | `201 AppointmentResponse`; `409 Appointment.SlotTaken` (otro lo tomó) o `Appointment.PatientBusy` (el paciente ya tiene turno a esa hora); `400 Appointment.SlotUnavailable`, `Appointment.SpecialtyNotOffered` o `Appointment.PatientRequired` (admin sin `patientId`) |
+| `POST /appointments` | paciente o admin | `{ specialistId, specialtyId, startsAt, patientId (solo admin) }` | `201 AppointmentResponse`; `409 Appointment.SlotTaken` (otro lo tomó) o `Appointment.PatientBusy` (el paciente ya tiene turno a esa hora); `400 Appointment.SlotUnavailable`, `Appointment.SpecialtyNotOffered` o `Appointment.PatientRequired` (admin sin `patientId`) |
 | `GET /appointments` | con sesión | `?view=upcoming\|past\|all&status=&specialtyId=&specialistId=&patientId=&q=&cursor=&limit=` | `Page<AppointmentResponse>` |
 | `GET /appointments/summary` | con sesión | — | `AppointmentSummaryResponse` |
 | `GET /appointments/{id}` | con sesión | — | `AppointmentResponse` |
 | `POST /appointments/{id}/accept` | especialista | `{ version }` | `AppointmentResponse` |
 | `POST /appointments/{id}/reject` | especialista | `{ reason, version }` | `AppointmentResponse` |
 | `POST /appointments/{id}/cancel` | paciente, especialista o admin | `{ reason, version }` | `AppointmentResponse`; `400 Appointment.TooLateToCancel` |
-| `POST /appointments/{id}/complete` | especialista | `{ review, record, version }` | `AppointmentResponse`; `400 Appointment.NotStartedYet` |
+| `POST /appointments/{id}/complete` | especialista | `{ review, record?, version }` | `AppointmentResponse`; `400 Appointment.NotStartedYet` |
 | `POST /appointments/{id}/confirm` | paciente | `{ version }` | `AppointmentResponse` (con `confirmedAt`) |
 | `POST /appointments/{id}/check-in` | especialista del turno o admin | `{ version }` | `AppointmentResponse` (con `arrivedAt`) |
 | `POST /appointments/{id}/no-show` | especialista del turno o admin | `{ version }` | `AppointmentResponse` (estado `noShow`) |
-| `POST /appointments/{id}/rating` | paciente | `{ stars, comment, version }` | `AppointmentResponse` |
 | `POST /appointments/{id}/survey` | paciente | `{ survey, version }` | `AppointmentResponse` |
 | `GET /patients` | especialista | `?q=&cursor=&limit=` | `Page<PatientSummaryResponse>` |
 | `GET /patients/me/history` | paciente | — | `ClinicalHistoryResponse` |
@@ -125,16 +124,16 @@ Reglas de transición (el servidor las aplica y las refleja en `allowedActions`)
 | `confirm` | el paciente del turno | `pending` o `accepted`, antes de la hora de inicio, si no confirmó todavía |
 | `checkIn` | el especialista del turno o admin | `pending` o `accepted`, desde 2 h antes del inicio hasta 2 h después del fin, si no llegó todavía |
 | `noShow` | el especialista del turno o admin | `pending` o `accepted`, desde la hora de inicio, si no se registró la llegada |
-| `rate` | el paciente del turno | `completed`, sin calificación |
-| `survey` | el paciente del turno | `completed` con reseña, sin encuesta |
-| `viewReview` | quien ve el turno | cuando hay reseña, motivo de cancelación o de rechazo |
+| `survey` | el paciente del turno | `completed`, sin encuesta |
+| `viewReview` | quien ve el turno | cuando hay resumen de la consulta, motivo de cancelación o de rechazo |
 
 - `ScheduleResponse`: `{ windows: [{ id, day, starts, ends, specialtyId }], timeOff: [{ id, from, to, note }], version }`.
 - `SlotsResponse`: `{ specialistId, specialtyId, minutes, days: [{ date, slots: [{ startsAt, available }] }] }`. Cubre desde hoy hasta `bookingWindowDays`; un día sin franjas no aparece.
-- `AppointmentResponse`: `{ id, status, startsAt, endsAt, specialty: { id, name, icon }, specialist: { id, fullName, avatarUrl }, patient: { id, fullName, avatarUrl }, cancellation: { reason, by, at } | null, rejection: { reason, at } | null, review, record: ClinicalRecordResponse | null, rating: { stars, comment, at } | null, survey: SurveyResponse | null, confirmedAt, arrivedAt, createdAt, version, allowedActions: string[] }`. `status` es `pending`, `accepted`, `completed`, `cancelled`, `rejected` o `noShow`. `confirmedAt` es cuándo el paciente confirmó que viene y `arrivedAt` cuándo la recepción registró su llegada; los dos son `null` si no pasó.
-- `ClinicalRecordResponse` (y el `record` del cuerpo de `complete`): `{ heightCm, weightKg, temperatureC, bloodPressure ("120/80"), extras: [{ key, value }] (máximo 3), fields: [{ fieldId, label, kind, unit, value }] }`. En el cuerpo, `fields` lleva solo `{ fieldId, value }`; `value` es texto, número o booleano según `kind`.
-- `SurveyResponse` (y el `survey` del cuerpo): `{ overall (1 a 5), punctuality ("early" | "onTime" | "late"), highlights (subconjunto de "kindness", "clarity", "cleanliness", "facilities", "punctuality"), recommendScore (0 a 10), comment }`.
-- `AppointmentSummaryResponse`: `{ counts: { pending, accepted, completed, cancelled, rejected, noShow }, next: AppointmentResponse | null, needsAttention: number }`. `needsAttention` es, para el paciente, turnos realizados sin calificar; para el especialista, turnos pendientes de aceptar; para el admin, turnos pendientes de toda la clínica.
+- `AppointmentResponse`: `{ id, status, startsAt, endsAt, specialty: { id, name, icon }, specialist: { id, fullName, avatarUrl }, patient: { id, fullName, avatarUrl }, cancellation: { reason, by, at } | null, rejection: { reason, at } | null, review, record: ClinicalRecordResponse | null, survey: SurveyResponse | null, confirmedAt, arrivedAt, createdAt, version, allowedActions: string[] }`. `status` es `pending`, `accepted`, `completed`, `cancelled`, `rejected` o `noShow`. `confirmedAt` es cuándo el paciente confirmó que viene y `arrivedAt` cuándo la recepción registró su llegada; los dos son `null` si no pasó.
+- `review` es el resumen de la consulta que escribe el especialista (10 a 4000 caracteres).
+- `ClinicalRecordResponse` (y el `record` opcional del cuerpo de `complete`): `{ fields: [{ fieldId, label, kind, unit, value }] }`, con los campos clínicos que definió la clínica. En el cuerpo, `fields` lleva solo `{ fieldId, value }`; `value` es texto, número o booleano según `kind`. Un valor fuera de rango o de otro tipo responde `400 Record.InvalidField`. Si no se carga ningún campo, `record` es `null`.
+- `SurveyResponse` (y el `survey` del cuerpo) es la calificación de la atención, una por turno realizado: `{ overall (1 a 5), punctuality ("early" | "onTime" | "late"), highlights (subconjunto de "kindness", "clarity", "cleanliness", "facilities", "punctuality"), recommendScore (0 a 10), comment }`.
+- `AppointmentSummaryResponse`: `{ counts: { pending, accepted, completed, cancelled, rejected, noShow }, next: AppointmentResponse | null, needsAttention: number }`. `needsAttention` es, para el paciente, turnos realizados sin encuesta; para el especialista, turnos pendientes de aceptar; para el admin, turnos pendientes de toda la clínica.
 - `PatientSummaryResponse`: `{ id, fullName, avatarUrl, visits, lastVisitAt, recent: [{ appointmentId, startsAt, specialtyName }] (hasta 3) }`.
 - `ClinicalHistoryResponse`: `{ patient: { id, fullName, avatarUrl, nationalId, birthDate, insurance (nombre o null), insuranceNumber }, entries: [{ appointmentId, startsAt, specialty: { id, name, icon }, specialist: { id, fullName, avatarUrl }, review, record }] }`.
 - `RecordFieldResponse`: `{ id, label, kind ("text" | "number" | "range" | "boolean"), min, max, unit, isActive, order, version }`.

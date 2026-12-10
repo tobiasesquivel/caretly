@@ -80,13 +80,12 @@ public sealed class ClinicHarness(ClinicaFixture fixture)
         return new Person(Guid.Parse(body["me"]!["id"]!.GetValue<string>()), email, client);
     }
 
-    public async Task<JsonNode> RegisterPatientAsync(ApiClient client, string email, Guid insuranceId, string? lastName = null)
+    public async Task<JsonNode> RegisterPatientAsync(ApiClient client, string email, Guid insuranceId, string? lastName = null, bool withPhoto = true)
     {
         var id = NextId();
-        var form = CommonForm("patient", id, email, lastName ?? $"Paciente{id}");
+        var form = CommonForm("patient", id, email, lastName ?? $"Paciente{id}", withPhoto);
         form.Add(new StringContent(insuranceId.ToString()), "insuranceId");
         form.Add(new StringContent($"OS-{id}"), "insuranceNumber");
-        form.Add(Png(), "secondImage", "second.png");
         using var response = await client.PostFormAsync("/api/v1/auth/register", form);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         return await response.ReadJsonAsync();
@@ -186,7 +185,7 @@ public sealed class ClinicHarness(ClinicaFixture fixture)
 
     public static string NewSpecialistEmail() => $"especialista{NextId()}@clinica-test.com";
 
-    private static MultipartFormDataContent CommonForm(string role, int id, string email, string lastName)
+    private static MultipartFormDataContent CommonForm(string role, int id, string email, string lastName, bool withPhoto = true)
     {
         var form = new MultipartFormDataContent
         {
@@ -199,7 +198,11 @@ public sealed class ClinicHarness(ClinicaFixture fixture)
             { new StringContent(Password), "password" },
             { new StringContent("es"), "language" },
         };
-        form.Add(Png(), "avatar", "avatar.png");
+        if (withPhoto)
+        {
+            form.Add(Png(), "avatar", "avatar.png");
+        }
+
         return form;
     }
 

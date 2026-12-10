@@ -14,7 +14,6 @@ internal sealed record AppointmentResponse(
     Rejection? Rejection,
     string? Review,
     RecordResponse? Record,
-    Rating? Rating,
     SurveyAnswers? Survey,
     DateTimeOffset? ConfirmedAt,
     DateTimeOffset? ArrivedAt,

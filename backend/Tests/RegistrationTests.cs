@@ -9,7 +9,7 @@ public sealed class RegistrationTests(ClinicaFixture fixture)
     private readonly ClinicHarness harness = new(fixture);
 
     [Fact]
-    public async Task Patient_registration_with_photos_opens_a_session_and_stores_the_avatar()
+    public async Task Patient_registration_with_a_photo_opens_a_session_and_stores_the_avatar()
     {
         await harness.StartAsync();
 
@@ -21,6 +21,19 @@ public sealed class RegistrationTests(ClinicaFixture fixture)
         Assert.Equal("patient", body["role"]!.GetValue<string>());
         Assert.Equal("active", body["status"]!.GetValue<string>());
         Assert.False(string.IsNullOrEmpty(body["avatarUrl"]?.GetValue<string>()));
+    }
+
+    [Fact]
+    public async Task Patient_registration_without_a_photo_opens_a_session_with_no_avatar()
+    {
+        var admin = await harness.StartAsync();
+        var insuranceId = await harness.FirstInsuranceIdAsync(admin);
+        using var client = harness.NewClient();
+
+        var registered = await harness.RegisterPatientAsync(client, ClinicHarness.NewPatientEmail(), insuranceId, withPhoto: false);
+
+        Assert.Equal("active", registered["status"]!.GetValue<string>());
+        Assert.Null(registered["me"]!["avatarUrl"]);
     }
 
     [Fact]

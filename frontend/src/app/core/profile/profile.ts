@@ -20,7 +20,6 @@ export interface Profile {
   age: number;
   phone: string | null;
   avatarUrl: string | null;
-  secondImageUrl: string | null;
   insurance: { id: string; name: string } | null;
   insuranceNumber: string | null;
   bio: string | null;

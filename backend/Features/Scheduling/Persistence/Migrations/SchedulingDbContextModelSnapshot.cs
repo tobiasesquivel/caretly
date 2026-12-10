@@ -77,10 +77,6 @@ namespace Clinica.Features.Scheduling.Persistence.Migrations
                         .HasColumnType("character varying(130)")
                         .HasColumnName("patient_name");
 
-                    b.Property<string>("Rating")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("rating");
-
                     b.Property<string>("Record")
                         .HasColumnType("jsonb")
                         .HasColumnName("record");

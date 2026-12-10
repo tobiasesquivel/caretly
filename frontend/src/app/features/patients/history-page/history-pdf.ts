@@ -8,10 +8,6 @@ interface PdfText {
   insurance: string;
   birthDate: string;
   review: string;
-  height: string;
-  weight: string;
-  temperature: string;
-  bloodPressure: string;
   empty: string;
   yes: string;
   no: string;
@@ -96,18 +92,15 @@ export async function buildHistoryPdf(
       entry.review ?? '',
       width - margin * 2 - 16,
     ) as string[];
-    const extras = [
-      ...(entry.record?.extras ?? []).map((e) => `${e.key}: ${e.value}`),
-      ...(entry.record?.fields ?? []).map(
-        (f) =>
-          `${f.label}: ${f.kind === 'boolean' ? (f.value ? text.yes : text.no) : `${f.value}${f.unit ? ' ' + f.unit : ''}`}`,
-      ),
-    ];
-    const extraLines = extras.length
-      ? (doc.splitTextToSize(extras.join('   ·   '), width - margin * 2 - 16) as string[])
+    const fields = (entry.record?.fields ?? []).map(
+      (f) =>
+        `${f.label}: ${f.kind === 'boolean' ? (f.value ? text.yes : text.no) : `${f.value}${f.unit ? ' ' + f.unit : ''}`}`,
+    );
+    const fieldLines = fields.length
+      ? (doc.splitTextToSize(fields.join('   ·   '), width - margin * 2 - 16) as string[])
       : [];
     const blockHeight =
-      44 + reviewLines.length * 13 + (entry.record ? 34 : 0) + extraLines.length * 12 + 18;
+      44 + reviewLines.length * 13 + (fieldLines.length ? 10 + fieldLines.length * 12 : 0) + 18;
     if (y + blockHeight > height - margin) {
       doc.addPage();
       y = margin;
@@ -134,25 +127,10 @@ export async function buildHistoryPdf(
     doc.setTextColor(56, 65, 82);
     doc.text(reviewLines, margin + 14, inner);
     inner += reviewLines.length * 13;
-    if (entry.record) {
-      const r = entry.record;
-      const cells = [
-        `${text.height}: ${r.heightCm} cm`,
-        `${text.weight}: ${r.weightKg} kg`,
-        `${text.temperature}: ${r.temperatureC} °C`,
-        `${text.bloodPressure}: ${r.bloodPressure}`,
-      ];
-      doc.setFont('helvetica', 'bold');
+    if (fieldLines.length) {
       doc.setFontSize(9.5);
-      doc.setTextColor(11, 18, 32);
-      const cellWidth = (width - margin * 2 - 28) / 4;
-      cells.forEach((cell, index) => doc.text(cell, margin + 14 + index * cellWidth, inner + 10));
-      inner += 24;
-      if (extraLines.length) {
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(86, 96, 116);
-        doc.text(extraLines, margin + 14, inner + 6);
-      }
+      doc.setTextColor(86, 96, 116);
+      doc.text(fieldLines, margin + 14, inner + 6);
     }
     y += blockHeight;
   }

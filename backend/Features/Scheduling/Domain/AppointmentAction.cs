@@ -6,7 +6,6 @@ internal enum AppointmentAction
     Reject,
     Cancel,
     Complete,
-    Rate,
     Survey,
     ViewReview,
     Confirm,

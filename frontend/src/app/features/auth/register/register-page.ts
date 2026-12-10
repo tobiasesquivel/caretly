@@ -115,7 +115,6 @@ export class RegisterPage {
   protected readonly newNames = signal<string[]>([]);
   protected readonly newName = signal('');
   protected readonly avatar = signal<File | null>(null);
-  protected readonly secondImage = signal<File | null>(null);
   protected readonly captcha = signal<CaptchaValue>({ token: '', answer: '' });
   protected readonly attempted = signal(false);
   protected readonly pending = signal(false);
@@ -124,9 +123,6 @@ export class RegisterPage {
 
   protected readonly specialtiesMissing = computed(
     () => !this.isPatient() && this.chosen().length + this.newNames().length === 0,
-  );
-  protected readonly imagesMissing = computed(
-    () => !this.avatar() || (this.isPatient() && !this.secondImage()),
   );
 
   protected toggle(id: string): void {
@@ -151,7 +147,7 @@ export class RegisterPage {
     event.preventDefault();
     this.attempted.set(true);
     this.error.set(null);
-    if (this.specialtiesMissing() || this.imagesMissing()) {
+    if (this.specialtiesMissing()) {
       this.form().markAsTouched();
       return;
     }
@@ -206,7 +202,6 @@ export class RegisterPage {
       if (m.insuranceNumber.trim()) {
         data.set('insuranceNumber', m.insuranceNumber.trim());
       }
-      data.set('secondImage', this.secondImage()!);
     } else {
       data.set(
         'specialties',
@@ -219,7 +214,10 @@ export class RegisterPage {
         data.set('bio', m.bio.trim());
       }
     }
-    data.set('avatar', this.avatar()!);
+    const avatar = this.avatar();
+    if (avatar && !this.isPatient()) {
+      data.set('avatar', avatar);
+    }
     if (this.clinic.settings()?.captchaEnabled) {
       data.set('captchaToken', this.captcha().token);
       data.set('captchaAnswer', this.captcha().answer);

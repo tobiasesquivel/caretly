@@ -15,7 +15,6 @@ internal sealed class BookAppointmentHandler(
     ICatalogModule catalog,
     IIdentityModule identity,
     IClinicModule clinic,
-    ICaptcha captcha,
     AppointmentReader reader,
     AppointmentNotices notices,
     ICurrentUser user,
@@ -30,11 +29,6 @@ internal sealed class BookAppointmentHandler(
         }
 
         var rules = await clinic.GetRulesAsync(cancellationToken);
-        if (user.Role == Role.Patient && rules.CaptchaEnabled && !captcha.Verify(request.Captcha?.Token, request.Captcha?.Answer))
-        {
-            return SchedulingErrors.CaptchaFailed;
-        }
-
         var people = await identity.GetPeopleAsync([patientId.Value, request.SpecialistId], cancellationToken);
         if (!people.TryGetValue(patientId.Value, out var patient) || patient.Role != Role.Patient || patient.Status != AccountStatus.Active
             || !people.TryGetValue(request.SpecialistId, out var specialist) || specialist.Role != Role.Specialist || specialist.Status != AccountStatus.Active)

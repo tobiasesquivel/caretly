@@ -293,9 +293,6 @@
               <dd class="text-right font-medium">{{ specialist()?.fullName }}</dd>
             </div>
           </dl>
-          @if (needsCaptcha()) {
-            <app-captcha class="mt-4" [(value)]="captcha" />
-          }
           <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button appButton variant="secondary" size="lg" (click)="back()">
               {{ 'common.back' | t }}

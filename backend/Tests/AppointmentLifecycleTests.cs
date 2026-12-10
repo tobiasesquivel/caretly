@@ -10,7 +10,7 @@ public sealed class AppointmentLifecycleTests(ClinicaFixture fixture)
     private readonly ClinicHarness harness = new(fixture);
 
     [Fact]
-    public async Task Appointment_runs_from_pending_to_completed_then_rated_and_surveyed()
+    public async Task Appointment_runs_from_pending_to_completed_then_rated()
     {
         var setup = await SetupAsync();
         var (specialist, patient, specialtyId, startsAt, booked) = setup;
@@ -29,23 +29,51 @@ public sealed class AppointmentLifecycleTests(ClinicaFixture fixture)
         harness.Clock.Set(startsAt.AddMinutes(5));
         var completed = await PostAsync(specialist.Client, id, "complete", CompletePayload(Version(accepted)));
         Assert.Equal("completed", completed["status"]!.GetValue<string>());
-        Assert.Equal("120/80", completed["record"]!["bloodPressure"]!.GetValue<string>());
+        Assert.Null(completed["record"]);
         var completedForPatient = await GetAsync(patient.Client, id);
-        Assert.Contains("rate", Actions(completedForPatient));
         Assert.Contains("survey", Actions(completedForPatient));
-
-        var rated = await PostAsync(patient.Client, id, "rating", new { stars = 4, comment = "Muy bien", version = Version(completed) });
-        Assert.Equal(4, rated["rating"]!["stars"]!.GetValue<int>());
-        Assert.DoesNotContain("rate", Actions(rated));
 
         var surveyed = await PostAsync(patient.Client, id, "survey", new
         {
             survey = new { overall = 5, punctuality = "onTime", highlights = new[] { "kindness" }, recommendScore = 9, comment = "Volvería" },
-            version = Version(rated),
+            version = Version(completed),
         });
         Assert.Equal(5, surveyed["survey"]!["overall"]!.GetValue<int>());
         Assert.DoesNotContain("survey", Actions(surveyed));
         Assert.Contains("viewReview", Actions(surveyed));
+    }
+
+    [Fact]
+    public async Task Completing_keeps_the_values_of_the_fields_the_clinic_defined()
+    {
+        var (specialist, _, _, startsAt, booked) = await SetupAsync();
+        var admin = await harness.LoginAsync(ClinicHarness.AdminEmail, ClinicHarness.AdminPassword);
+        using var created = await admin.PostJsonAsync("/api/v1/record-fields", new { label = "Saturación", kind = "number", min = 50, max = 100, unit = "%" });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var fieldId = (await created.ReadJsonAsync())["id"]!.GetValue<string>();
+        var id = booked["id"]!.GetValue<string>();
+        var accepted = await PostAsync(specialist.Client, id, "accept", new { version = Version(booked) });
+        harness.Clock.Set(startsAt.AddMinutes(5));
+
+        using var outOfRange = await specialist.Client.PostJsonAsync($"/api/v1/appointments/{id}/complete", new
+        {
+            review = "Consulta completa, sin novedades.",
+            record = new { fields = new[] { new { fieldId, value = 140 } } },
+            version = Version(accepted),
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, outOfRange.StatusCode);
+        Assert.Equal("Record.InvalidField", await outOfRange.ErrorCodeAsync());
+
+        var completed = await PostAsync(specialist.Client, id, "complete", new
+        {
+            review = "Consulta completa, sin novedades.",
+            record = new { fields = new[] { new { fieldId, value = 97 } } },
+            version = Version(accepted),
+        });
+
+        var field = completed["record"]!["fields"]![0]!;
+        Assert.Equal("Saturación", field["label"]!.GetValue<string>());
+        Assert.Equal(97, field["value"]!.GetValue<decimal>());
     }
 
     [Fact]
@@ -142,15 +170,7 @@ public sealed class AppointmentLifecycleTests(ClinicaFixture fixture)
     private static object CompletePayload(int version) => new
     {
         review = "Consulta completa, sin novedades.",
-        record = new
-        {
-            heightCm = 170,
-            weightKg = 70.5,
-            temperatureC = 36.6,
-            bloodPressure = "120/80",
-            extras = new[] { new { key = "Glucosa", value = "95" } },
-            fields = Array.Empty<object>(),
-        },
+        record = new { fields = Array.Empty<object>() },
         version,
     };
 }

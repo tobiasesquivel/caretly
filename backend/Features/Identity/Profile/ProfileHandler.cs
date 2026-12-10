@@ -45,27 +45,16 @@ internal sealed class ProfileHandler(
         return await reader.ReadAsync(account, cancellationToken);
     }
 
-    public async Task<ErrorOr<ProfileResponse>> ReplaceImageAsync(string slot, IFormFile file, CancellationToken cancellationToken)
+    public async Task<ErrorOr<ProfileResponse>> ReplaceAvatarAsync(IFormFile file, CancellationToken cancellationToken)
     {
         var account = await db.Accounts.FirstAsync(a => a.Id == user.Id, cancellationToken);
-        ImageSlot? parsed = slot switch
-        {
-            "avatar" => ImageSlot.Avatar,
-            "second" when account.Role == Role.Patient => ImageSlot.Second,
-            _ => null,
-        };
-        if (parsed is null)
-        {
-            return IdentityErrors.InvalidSlot;
-        }
-
         var saved = await files.SaveImageAsync(file, cancellationToken);
         if (saved.IsError)
         {
             return saved.Errors;
         }
 
-        var previous = account.ReplaceImage(parsed.Value, saved.Value);
+        var previous = account.ReplaceAvatar(saved.Value);
         await db.SaveChangesAsync(cancellationToken);
         await files.DeleteAsync(previous, cancellationToken);
         return await reader.ReadAsync(account, cancellationToken);

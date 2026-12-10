@@ -10,7 +10,6 @@ internal sealed record NewAccount(
     string Language,
     string? Phone = null,
     Guid? AvatarFileId = null,
-    Guid? SecondImageFileId = null,
     Guid? InsuranceId = null,
     string? InsuranceNumber = null,
     string? Bio = null,

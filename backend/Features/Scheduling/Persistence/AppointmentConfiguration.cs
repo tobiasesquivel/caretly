@@ -21,7 +21,6 @@ internal sealed class AppointmentConfiguration : IEntityTypeConfiguration<Appoin
         builder.Property(x => x.Cancellation).HasJsonConversion();
         builder.Property(x => x.Rejection).HasJsonConversion();
         builder.Property(x => x.Record).HasJsonConversion();
-        builder.Property(x => x.Rating).HasJsonConversion();
         builder.Property(x => x.Survey).HasJsonConversion();
         builder.HasIndex(x => new { x.SpecialistId, x.StartsAt }).HasDatabaseName(SpecialistSlotIndex).IsUnique().HasFilter(ActiveFilter);
         builder.HasIndex(x => new { x.PatientId, x.StartsAt }).HasDatabaseName(PatientSlotIndex).IsUnique().HasFilter(ActiveFilter);

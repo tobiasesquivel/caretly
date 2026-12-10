@@ -78,30 +78,17 @@
       </p>
     } @else {
       <form class="mt-7" (submit)="onSubmit($event)" novalidate>
-        <section>
-          <h2 class="eyebrow mb-4">{{ 'auth.photos' | t }}</h2>
-          <div class="flex flex-wrap gap-8">
+        @if (!isPatient()) {
+          <section class="mb-8">
             <app-image-picker
               [(value)]="avatar"
-              [label]="'auth.avatar' | t"
+              [label]="'auth.avatarOptional' | t"
               [name]="model().firstName + ' ' + model().lastName"
-              [invalid]="attempted() && !avatar()"
             />
-            @if (isPatient()) {
-              <app-image-picker
-                [(value)]="secondImage"
-                [label]="'auth.secondImage' | t"
-                [name]="model().firstName + ' ' + model().lastName"
-                [invalid]="attempted() && !secondImage()"
-              />
-            }
-          </div>
-          @if (attempted() && imagesMissing()) {
-            <p class="appear mt-2 text-[12.5px] text-danger">{{ 'validation.image' | t }}</p>
-          }
-        </section>
+          </section>
+        }
 
-        <section class="mt-8">
+        <section>
           <h2 class="eyebrow mb-3">{{ 'auth.personalData' | t }}</h2>
           <div class="grid grid-cols-1 gap-x-4 sm:grid-cols-2">
             <app-field [label]="'auth.firstName' | t" for="r-first" [control]="form.firstName">

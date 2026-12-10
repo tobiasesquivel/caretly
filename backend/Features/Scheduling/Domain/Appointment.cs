@@ -52,8 +52,6 @@ internal sealed class Appointment : IVersioned
 
     public ClinicalRecord? Record { get; private set; }
 
-    public Rating? Rating { get; private set; }
-
     public SurveyAnswers? Survey { get; private set; }
 
     public string SearchText { get; private set; } = string.Empty;
@@ -114,7 +112,7 @@ internal sealed class Appointment : IVersioned
         RefreshSearchText();
     }
 
-    public void Complete(string review, ClinicalRecord record, DateTimeOffset now)
+    public void Complete(string review, ClinicalRecord? record, DateTimeOffset now)
     {
         Status = AppointmentStatus.Completed;
         Review = review.Trim();
@@ -135,9 +133,6 @@ internal sealed class Appointment : IVersioned
     }
 
     public void MarkReminded(DateTimeOffset now) => ReminderSentAt = now;
-
-    public void Rate(int stars, string? comment, DateTimeOffset now) =>
-        Rating = new Rating(stars, string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(), now);
 
     public void AnswerSurvey(SurveyAnswers survey) => Survey = survey;
 

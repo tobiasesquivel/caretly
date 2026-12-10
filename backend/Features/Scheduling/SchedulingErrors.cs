@@ -13,7 +13,6 @@ internal static class SchedulingErrors
     public static readonly Error SpecialtyNotOffered = Error.Validation("Appointment.SpecialtyNotOffered", "The specialist does not offer that specialty.");
     public static readonly Error PersonUnavailable = Error.Validation("Appointment.PersonUnavailable", "The patient or the specialist is not available.");
     public static readonly Error PatientRequired = Error.Validation("Appointment.PatientRequired", "Choose the patient.");
-    public static readonly Error CaptchaFailed = Error.Validation("Captcha.Invalid", "The security answer is wrong. Try a new one.");
     public static readonly Error InvalidRecordField = Error.Validation("Record.InvalidField", "A clinical field has an invalid value.");
     public static readonly Error ScheduleConflict = Error.Conflict("Schedule.Conflict", "Your schedule changed in another window. Reload and try again.");
     public static readonly Error OutsideOpeningHours = Error.Validation("Schedule.OutsideOpeningHours", "A time range is outside the clinic opening hours.");

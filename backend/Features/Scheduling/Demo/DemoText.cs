@@ -11,7 +11,7 @@ internal static class DemoText
         "Primera consulta. Se realiza anamnesis completa y examen físico. Se solicitan estudios complementarios para completar la evaluación.",
         "Control posterior al tratamiento. Buena respuesta clínica. Se da el alta de este episodio con pautas de alarma.",
         "Consulta por dolor localizado. Se indica fisioterapia, antiinflamatorios por cinco días y control en dos semanas.",
-        "Chequeo preventivo. Presión arterial y peso adecuados. Se recomienda actividad física regular y control de laboratorio.",
+        "Chequeo preventivo sin hallazgos. Se recomienda actividad física regular y control anual.",
     ];
 
     public static readonly string[] CancelReasons =
@@ -30,7 +30,7 @@ internal static class DemoText
         "Por favor, pedí un turno de primera vez con la documentación completa.",
     ];
 
-    public static readonly string[] RatingComments =
+    public static readonly string[] SurveyComments =
     [
         "Muy buena atención, explicó todo con claridad.",
         "Puntual y amable.",
@@ -38,15 +38,5 @@ internal static class DemoText
         "Me sentí escuchado. Volvería sin dudas.",
         "Todo bien, aunque tuve que esperar un poco.",
         "Muy clara la explicación del tratamiento.",
-    ];
-
-    public static readonly (string Key, string Value)[] Extras =
-    [
-        ("Alergias", "Penicilina"),
-        ("Glucemia", "96 mg/dl"),
-        ("Saturación", "98 %"),
-        ("Medicación", "Ibuprofeno 400 mg"),
-        ("Antecedentes", "Hipertensión familiar"),
-        ("Vacunas", "Calendario completo"),
     ];
 }
