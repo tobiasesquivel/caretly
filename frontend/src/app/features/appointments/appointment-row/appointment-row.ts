@@ -22,8 +22,13 @@ import { Appointment } from '../api/appointment';
           appointment().startsAt | localDate: 'weekday'
         }}</span>
         <span class="tabular text-[17px] leading-tight font-semibold">{{
-          appointment().startsAt | localDate: 'time'
+          appointment().startsAt | localDate: 'clock'
         }}</span>
+        @if (appointment().startsAt | localDate: 'dayPeriod'; as period) {
+          <span class="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">{{
+            period
+          }}</span>
+        }
       </span>
       <span class="min-w-0 flex-1">
         <span class="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight">

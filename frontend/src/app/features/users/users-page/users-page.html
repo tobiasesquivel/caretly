@@ -69,11 +69,12 @@
             </span>
           </span>
           <span class="hidden w-36 shrink-0 text-right text-[12.5px] text-ink-3 md:block">
-            {{
-              user.lastLoginAt
-                ? ('users.lastLogin' | t: { date: (user.lastLoginAt | relativeTime) })
-                : ('users.never' | t)
-            }}
+            @if (user.lastLoginAt) {
+              <span class="block truncate">{{ 'users.lastLogin' | t }}</span>
+              <span class="block truncate text-ink-2">{{ user.lastLoginAt | relativeTime }}</span>
+            } @else {
+              {{ 'users.never' | t }}
+            }
           </span>
         </button>
         <app-status-pill kind="account" [status]="user.status" class="max-sm:hidden" />
