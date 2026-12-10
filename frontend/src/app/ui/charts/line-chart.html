@@ -1,0 +1,54 @@
+<div class="relative">
+  <svg
+    #svg
+    [attr.width]="width()"
+    [attr.height]="height"
+    [attr.viewBox]="'0 0 ' + width() + ' ' + height"
+    role="img"
+    [attr.aria-label]="label()"
+    class="block max-w-full touch-pan-y overflow-visible"
+    (pointermove)="onMove($event)"
+    (pointerleave)="hover.set(null)"
+  >
+    <defs>
+      <linearGradient [attr.id]="gradientId" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0%" [attr.stop-color]="color()" stop-opacity="0.22" />
+        <stop offset="100%" [attr.stop-color]="color()" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    @for (line of grid(); track line.y) {
+      <line [attr.x1]="28" [attr.x2]="width()" [attr.y1]="line.y" [attr.y2]="line.y" class="stroke-line" stroke-dasharray="3 4" />
+      <text x="0" [attr.y]="line.y + 4" class="tabular fill-ink-3 text-[11px]" font-family="inherit">{{ line.label }}</text>
+    }
+    @for (tick of ticks(); track tick.x) {
+      <text [attr.x]="tick.x" [attr.y]="height - 6" text-anchor="middle" class="fill-ink-3 text-[11px]" font-family="inherit">
+        {{ tick.label }}
+      </text>
+    }
+    <path [attr.d]="area()" [attr.fill]="'url(#' + gradientId + ')'" class="chart-fade" />
+    <path
+      [attr.d]="line()"
+      fill="none"
+      [style.stroke]="color()"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      pathLength="1"
+      class="chart-draw"
+    />
+    @if (tooltip(); as t) {
+      <line [attr.x1]="t.x" [attr.x2]="t.x" y1="12" [attr.y2]="height - 26" class="stroke-line-strong" />
+      <circle [attr.cx]="t.x" [attr.cy]="t.y" r="5" class="fill-surface" [style.stroke]="color()" stroke-width="2.5" />
+    }
+  </svg>
+  @if (tooltip(); as t) {
+    <div
+      class="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-xl bg-ink px-3 py-2 text-xs text-canvas shadow-raised"
+      [style.left.px]="t.x"
+      style="transition: left 120ms var(--ease-out-soft)"
+    >
+      <div class="font-medium opacity-70">{{ t.date }}</div>
+      <div class="tabular text-sm font-semibold">{{ t.point.value }}</div>
+    </div>
+  }
+</div>

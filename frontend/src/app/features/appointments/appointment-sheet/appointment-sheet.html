@@ -1,0 +1,152 @@
+<app-sheet [(open)]="open" [heading]="heading()" [width]="mode() === 'complete' ? 640 : 560">
+  @if (appointment(); as a) {
+    @switch (mode()) {
+      @case ('reject') {
+        <app-reason-form [confirmLabel]="'appointments.confirmReject' | t" (confirmed)="reject($event)" (back)="mode.set('detail')" />
+      }
+      @case ('cancel') {
+        <app-reason-form [confirmLabel]="'appointments.confirmCancel' | t" [notice]="cancelNotice()" (confirmed)="cancel($event)" (back)="mode.set('detail')" />
+      }
+      @case ('complete') {
+        <app-complete-form [pending]="pending()" (confirmed)="complete($event)" (back)="mode.set('detail')" />
+      }
+      @case ('rate') {
+        <app-rating-form [pending]="pending()" (confirmed)="rate($event)" (back)="mode.set('detail')" />
+      }
+      @case ('survey') {
+        <app-survey-form [pending]="pending()" (confirmed)="survey($event)" (back)="mode.set('detail')" />
+      }
+      @default {
+        <div class="appear">
+          <div class="flex items-start gap-4">
+            <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand">
+              <app-icon [name]="a.specialty.icon" [size]="26" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="text-[19px] leading-snug font-semibold tracking-tight">{{ a.startsAt | localDate: 'long' }}</p>
+              <p class="tabular mt-0.5 text-ink-2">
+                {{ a.startsAt | localDate: 'time' }} – {{ a.endsAt | localDate: 'time' }} · {{ 'common.minutes' | t: { count: durationMinutes() } }}
+              </p>
+              <app-status-pill class="mt-2" [status]="a.status" />
+            </div>
+          </div>
+
+          <div class="mt-5 divide-y divide-line rounded-2xl bg-sunken">
+            <div class="flex items-center gap-3 p-3.5">
+              <app-avatar [src]="a.specialist.avatarUrl" [name]="a.specialist.fullName" [size]="40" />
+              <div class="min-w-0">
+                <p class="text-[12px] text-ink-3">{{ 'appointments.specialist' | t }}</p>
+                <p class="truncate font-medium">{{ a.specialist.fullName }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3.5">
+              <app-avatar [src]="a.patient.avatarUrl" [name]="a.patient.fullName" [size]="40" />
+              <div class="min-w-0">
+                <p class="text-[12px] text-ink-3">{{ 'appointments.patient' | t }}</p>
+                <p class="truncate font-medium">{{ a.patient.fullName }}</p>
+              </div>
+            </div>
+          </div>
+
+          @if (a.cancellation; as c) {
+            <div class="mt-4 rounded-2xl bg-sunken p-4">
+              <p class="text-[13px] font-medium text-ink-2">{{ cancelledBy(a) }}</p>
+              <p class="mt-1">{{ c.reason }}</p>
+            </div>
+          }
+          @if (a.rejection; as r) {
+            <div class="mt-4 rounded-2xl bg-danger-soft p-4">
+              <p class="text-[13px] font-medium text-danger">{{ 'appointments.rejection' | t }}</p>
+              <p class="mt-1">{{ r.reason }}</p>
+            </div>
+          }
+
+          @if (a.review) {
+            <details class="disclosure mt-4 rounded-2xl ring-1 ring-line" [open]="!can().has('rate')">
+              <summary class="flex items-center justify-between gap-3 p-4 font-medium">
+                {{ 'appointments.review' | t }}
+                <app-icon name="chevron-right" [size]="18" class="chevron text-ink-3" />
+              </summary>
+              <div class="px-4 pb-4">
+                <p class="leading-relaxed whitespace-pre-line text-ink">{{ a.review }}</p>
+                @if (a.record; as rec) {
+                  <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    <div class="rounded-xl bg-sunken p-3"><p class="text-[12px] text-ink-3">{{ 'appointments.height' | t }}</p><p class="tabular font-semibold">{{ rec.heightCm }} cm</p></div>
+                    <div class="rounded-xl bg-sunken p-3"><p class="text-[12px] text-ink-3">{{ 'appointments.weight' | t }}</p><p class="tabular font-semibold">{{ rec.weightKg }} kg</p></div>
+                    <div class="rounded-xl bg-sunken p-3"><p class="text-[12px] text-ink-3">{{ 'appointments.temperature' | t }}</p><p class="tabular font-semibold">{{ rec.temperatureC }} °C</p></div>
+                    <div class="rounded-xl bg-sunken p-3"><p class="text-[12px] text-ink-3">{{ 'appointments.bloodPressure' | t }}</p><p class="tabular font-semibold">{{ rec.bloodPressure }}</p></div>
+                  </div>
+                  @if (rec.extras.length || rec.fields.length) {
+                    <dl class="mt-3 divide-y divide-line text-[14px]">
+                      @for (extra of rec.extras; track extra.key) {
+                        <div class="flex justify-between gap-4 py-2"><dt class="text-ink-2">{{ extra.key }}</dt><dd class="text-right font-medium">{{ extra.value }}</dd></div>
+                      }
+                      @for (field of rec.fields; track field.fieldId) {
+                        <div class="flex justify-between gap-4 py-2">
+                          <dt class="text-ink-2">{{ field.label }}</dt>
+                          <dd class="tabular text-right font-medium">
+                            @if (field.kind === 'boolean') {
+                              {{ (field.value ? 'common.yes' : 'common.no') | t }}
+                            } @else {
+                              {{ field.value }}{{ field.unit ? ' ' + field.unit : '' }}
+                            }
+                          </dd>
+                        </div>
+                      }
+                    </dl>
+                  }
+                }
+              </div>
+            </details>
+          }
+
+          @if (a.rating; as rating) {
+            <div class="mt-4 rounded-2xl ring-1 ring-line p-4">
+              <p class="text-[13px] font-medium text-ink-2">{{ (session.role() === 'patient' ? 'appointments.rating' : 'appointments.ratingOf') | t }}</p>
+              <app-stars class="mt-1.5" [value]="rating.stars" [readonly]="true" [size]="20" />
+              @if (rating.comment) {
+                <p class="mt-2 text-[14px] text-ink-2">“{{ rating.comment }}”</p>
+              }
+            </div>
+          }
+          @if (a.survey; as survey) {
+            <div class="mt-4 rounded-2xl ring-1 ring-line p-4 text-[14px]">
+              <p class="text-[13px] font-medium text-ink-2">{{ 'appointments.surveyTitle' | t }}</p>
+              <div class="mt-2 flex flex-wrap gap-1.5">
+                <span class="rounded-full bg-sunken px-2.5 py-1">{{ 'punctuality.' + survey.punctuality | t }}</span>
+                @for (h of survey.highlights; track h) {
+                  <span class="rounded-full bg-brand-soft px-2.5 py-1 text-brand-strong">{{ 'highlights.' + h | t }}</span>
+                }
+                <span class="tabular rounded-full bg-sunken px-2.5 py-1">NPS {{ survey.recommendScore }}/10</span>
+              </div>
+            </div>
+          }
+
+          @if (a.allowedActions.length) {
+            <div class="mt-6 flex flex-col gap-2 sm:flex-row-reverse sm:flex-wrap">
+              @if (can().has('accept')) {
+                <button appButton (click)="accept()"><app-icon name="check" [size]="18" />{{ 'appointments.accept' | t }}</button>
+              }
+              @if (can().has('complete')) {
+                <button appButton (click)="mode.set('complete')"><app-icon name="clipboard" [size]="18" />{{ 'appointments.complete' | t }}</button>
+              }
+              @if (can().has('rate')) {
+                <button appButton (click)="mode.set('rate')"><app-icon name="star" [size]="18" />{{ 'appointments.rate' | t }}</button>
+              }
+              @if (can().has('survey')) {
+                <button appButton variant="tinted" (click)="mode.set('survey')"><app-icon name="list" [size]="18" />{{ 'appointments.survey' | t }}</button>
+              }
+              @if (can().has('reject')) {
+                <button appButton variant="danger" (click)="mode.set('reject')">{{ 'appointments.reject' | t }}</button>
+              }
+              @if (can().has('cancel')) {
+                <button appButton variant="ghost" class="text-danger" (click)="mode.set('cancel')">{{ 'appointments.cancel' | t }}</button>
+              }
+            </div>
+          }
+          <p class="mt-5 text-center text-[12px] text-ink-3">{{ 'appointments.created' | t: { date: (a.createdAt | localDate: 'dateTime') } }}</p>
+        </div>
+      }
+    }
+  }
+</app-sheet>

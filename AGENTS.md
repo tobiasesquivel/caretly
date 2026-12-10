@@ -63,7 +63,7 @@ Desde la raíz del repo. La guía completa está en [docs/development.md](docs/d
 |---|---|
 | Base de datos y correo de desarrollo | `docker compose up -d db mailpit` |
 | Backend (puerto 8080) | `dotnet run --project backend/Hosts/Monolith` |
-| Frontend (puerto 4200) | `cd frontend && npm start` |
+| Frontend (puerto 4300) | `cd frontend && npm start` |
 | Todo en contenedores | `docker compose up --build -d` |
 | Verificación completa | `node tools/verify.mjs` |
 

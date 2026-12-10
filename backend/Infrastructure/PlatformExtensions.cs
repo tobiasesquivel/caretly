@@ -18,10 +18,9 @@ public static class PlatformExtensions
 
     public static IServiceCollection AddPlatform(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("Clinica")
-            ?? throw new InvalidOperationException("ConnectionStrings:Clinica is required.");
-
-        services.AddSingleton(_ => new NpgsqlDataSourceBuilder(connectionString).Build());
+        services.AddSingleton(sp => new NpgsqlDataSourceBuilder(
+            sp.GetRequiredService<IConfiguration>().GetConnectionString("Clinica")
+                ?? throw new InvalidOperationException("ConnectionStrings:Clinica is required.")).Build());
         services.AddScoped<DbSession>();
         services.AddModuleDbContext<PlatformDbContext>("platform");
         services.AddHostedService<IdempotencyJanitor>();

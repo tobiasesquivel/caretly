@@ -1,0 +1,215 @@
+@if (!rol()) {
+  <div class="appear mx-auto max-w-[520px]">
+    <div class="text-center">
+      <h1 class="title-large">{{ 'auth.registerTitle' | t }}</h1>
+      <p class="mt-2 text-ink-2">{{ 'auth.registerSubtitle' | t }}</p>
+    </div>
+    <div class="mt-8 grid gap-3 sm:grid-cols-2">
+      <a
+        routerLink="/registro"
+        [queryParams]="{ rol: 'paciente' }"
+        class="card pressable enter group flex flex-col gap-4 p-6 transition-shadow hover:shadow-raised"
+        style="--i: 0"
+      >
+        <span class="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand transition-transform duration-300 group-hover:scale-105">
+          <app-icon name="heart" [size]="24" />
+        </span>
+        <span>
+          <span class="block text-[17px] font-semibold tracking-tight">{{ 'auth.asPatient' | t }}</span>
+          <span class="mt-1 block text-sm text-ink-2">{{ 'auth.asPatientText' | t }}</span>
+        </span>
+        <app-icon name="arrow-right" [size]="18" class="mt-auto text-ink-3 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-brand" />
+      </a>
+      <a
+        routerLink="/registro"
+        [queryParams]="{ rol: 'especialista' }"
+        class="card pressable enter group flex flex-col gap-4 p-6 transition-shadow hover:shadow-raised"
+        style="--i: 1"
+      >
+        <span class="grid size-12 place-items-center rounded-2xl bg-sky-soft text-sky transition-transform duration-300 group-hover:scale-105">
+          <app-icon name="stethoscope" [size]="24" />
+        </span>
+        <span>
+          <span class="block text-[17px] font-semibold tracking-tight">{{ 'auth.asSpecialist' | t }}</span>
+          <span class="mt-1 block text-sm text-ink-2">{{ 'auth.asSpecialistText' | t }}</span>
+        </span>
+        <app-icon name="arrow-right" [size]="18" class="mt-auto text-ink-3 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-sky" />
+      </a>
+    </div>
+    <p class="mt-6 text-center text-sm text-ink-2">
+      {{ 'auth.haveAccount' | t }}
+      <a routerLink="/ingresar" class="font-medium text-brand hover:underline">{{ 'auth.signIn' | t }}</a>
+    </p>
+  </div>
+} @else {
+  <div class="card appear p-6 shadow-raised sm:p-8">
+    <a routerLink="/registro" class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-ink-2 hover:text-ink">
+      <app-icon name="chevron-left" [size]="16" />{{ 'common.back' | t }}
+    </a>
+    <h1 class="text-[26px] leading-tight font-semibold tracking-[-0.022em]">
+      {{ (isPatient() ? 'auth.asPatient' : 'auth.asSpecialist') | t }}
+    </h1>
+    <p class="mt-1 text-ink-2">{{ (isPatient() ? 'auth.asPatientText' : 'auth.asSpecialistText') | t }}</p>
+
+    @if (closed()) {
+      <p class="mt-6 flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
+        <app-icon name="info" [size]="18" class="mt-px" />{{ 'auth.registrationClosed' | t }}
+      </p>
+    } @else {
+      <form class="mt-7" (submit)="onSubmit($event)" novalidate>
+        <section>
+          <h2 class="eyebrow mb-4">{{ 'auth.photos' | t }}</h2>
+          <div class="flex flex-wrap gap-8">
+            <app-image-picker
+              [(value)]="avatar"
+              [label]="'auth.avatar' | t"
+              [name]="model().firstName + ' ' + model().lastName"
+              [invalid]="attempted() && !avatar()"
+            />
+            @if (isPatient()) {
+              <app-image-picker
+                [(value)]="secondImage"
+                [label]="'auth.secondImage' | t"
+                [name]="model().firstName + ' ' + model().lastName"
+                [invalid]="attempted() && !secondImage()"
+              />
+            }
+          </div>
+          @if (attempted() && imagesMissing()) {
+            <p class="appear mt-2 text-[12.5px] text-danger">{{ 'validation.image' | t }}</p>
+          }
+        </section>
+
+        <section class="mt-8">
+          <h2 class="eyebrow mb-3">{{ 'auth.personalData' | t }}</h2>
+          <div class="grid gap-x-4 sm:grid-cols-2">
+            <app-field [label]="'auth.firstName' | t" for="r-first" [control]="form.firstName">
+              <input id="r-first" class="input" autocomplete="given-name" [formField]="form.firstName" [attr.aria-invalid]="form.firstName().touched() && form.firstName().invalid()" />
+            </app-field>
+            <app-field [label]="'auth.lastName' | t" for="r-last" [control]="form.lastName">
+              <input id="r-last" class="input" autocomplete="family-name" [formField]="form.lastName" [attr.aria-invalid]="form.lastName().touched() && form.lastName().invalid()" />
+            </app-field>
+            <app-field [label]="'auth.nationalId' | t" for="r-dni" [hint]="'auth.nationalIdHint' | t" [control]="form.nationalId" [serverError]="fieldErrors()['nationalId'] ?? null">
+              <input id="r-dni" class="input tabular" inputmode="numeric" [formField]="form.nationalId" [attr.aria-invalid]="form.nationalId().touched() && form.nationalId().invalid()" />
+            </app-field>
+            <app-field [label]="'auth.birthDate' | t" for="r-birth" [control]="form.birthDate">
+              <input id="r-birth" type="date" class="input" [max]="today" min="1900-01-01" [formField]="form.birthDate" [attr.aria-invalid]="form.birthDate().touched() && form.birthDate().invalid()" />
+            </app-field>
+            <app-field [label]="'auth.phone' | t" for="r-phone" [optional]="true">
+              <input id="r-phone" type="tel" class="input" autocomplete="tel" [formField]="form.phone" />
+            </app-field>
+          </div>
+        </section>
+
+        @if (isPatient()) {
+          <section class="mt-4">
+            <div class="grid gap-x-4 sm:grid-cols-2">
+              <app-field [label]="'auth.insurance' | t" for="r-insurance" [control]="form.insuranceId">
+                <select id="r-insurance" class="input" [formField]="form.insuranceId" [attr.aria-invalid]="form.insuranceId().touched() && form.insuranceId().invalid()">
+                  <option value="" disabled>{{ 'auth.insurancePlaceholder' | t }}</option>
+                  @for (insurance of insurances.value() ?? []; track insurance.id) {
+                    <option [value]="insurance.id">{{ insurance.name }}</option>
+                  }
+                </select>
+              </app-field>
+              <app-field [label]="'auth.insuranceNumber' | t" for="r-insurance-number" [optional]="true">
+                <input id="r-insurance-number" class="input tabular" [formField]="form.insuranceNumber" />
+              </app-field>
+            </div>
+          </section>
+        } @else {
+          <section class="mt-4">
+            <h2 class="eyebrow mb-1">{{ 'auth.specialties' | t }}</h2>
+            <p class="mb-3 text-[13px] text-ink-3">{{ 'auth.specialtiesHint' | t }}</p>
+            <div class="flex flex-wrap gap-2">
+              @if (specialties.isLoading()) {
+                @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+                  <span class="skeleton h-9 w-28 rounded-full"></span>
+                }
+              }
+              @for (specialty of specialties.value() ?? []; track specialty.id) {
+                <button
+                  type="button"
+                  (click)="toggle(specialty.id)"
+                  [attr.aria-pressed]="chosen().includes(specialty.id)"
+                  class="pressable inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-colors duration-200"
+                  [class.bg-brand]="chosen().includes(specialty.id)"
+                  [class.text-brand-ink]="chosen().includes(specialty.id)"
+                  [class.ring-transparent]="chosen().includes(specialty.id)"
+                  [class.bg-surface]="!chosen().includes(specialty.id)"
+                  [class.ring-line-strong]="!chosen().includes(specialty.id)"
+                >
+                  @if (chosen().includes(specialty.id)) {
+                    <app-icon name="check" [size]="15" class="pop" />
+                  }
+                  {{ specialty.name }}
+                </button>
+              }
+              @for (name of newNames(); track name) {
+                <button
+                  type="button"
+                  (click)="removeNewName(name)"
+                  class="pressable pop inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-3.5 text-sm font-medium text-brand-ink"
+                >
+                  {{ name }}<app-icon name="x" [size]="14" />
+                </button>
+              }
+            </div>
+            <div class="mt-3 flex gap-2">
+              <input
+                class="input h-10"
+                [placeholder]="'auth.newSpecialtyPlaceholder' | t"
+                [value]="newName()"
+                (input)="newName.set($any($event.target).value)"
+                (keydown.enter)="$event.preventDefault(); addNewName()"
+                maxlength="60"
+                [attr.aria-label]="'auth.newSpecialty' | t"
+              />
+              <button appButton type="button" variant="secondary" size="sm" class="!h-10" (click)="addNewName()" [disabled]="!newName().trim()">
+                <app-icon name="plus" [size]="16" />{{ 'common.add' | t }}
+              </button>
+            </div>
+            <p class="mt-1.5 min-h-[18px] text-[12.5px]">
+              @if (attempted() && specialtiesMissing()) {
+                <span class="appear text-danger">{{ 'errors.Specialist.NoSpecialties' | t }}</span>
+              }
+            </p>
+            <app-field [label]="'auth.bio' | t" for="r-bio" [optional]="true" class="mt-2" [control]="form.bio">
+              <textarea id="r-bio" class="input" rows="3" [placeholder]="'auth.bioPlaceholder' | t" [formField]="form.bio"></textarea>
+            </app-field>
+          </section>
+        }
+
+        <section class="mt-4">
+          <h2 class="eyebrow mb-3">{{ 'auth.account' | t }}</h2>
+          <div class="grid gap-x-4 sm:grid-cols-2">
+            <app-field [label]="'auth.email' | t" for="r-email" [control]="form.email" [serverError]="fieldErrors()['email'] ?? null">
+              <input id="r-email" type="email" class="input" autocomplete="email" inputmode="email" [formField]="form.email" [attr.aria-invalid]="form.email().touched() && form.email().invalid()" />
+            </app-field>
+            <app-field [label]="'auth.password' | t" for="r-password" [hint]="'auth.passwordHint' | t" [control]="form.password">
+              <input id="r-password" type="password" class="input" autocomplete="new-password" [formField]="form.password" [attr.aria-invalid]="form.password().touched() && form.password().invalid()" />
+            </app-field>
+          </div>
+        </section>
+
+        @if (clinic.settings()?.captchaEnabled) {
+          <app-captcha class="mt-2" [(value)]="captcha" />
+        }
+
+        @if (error(); as message) {
+          <p class="appear mt-4 flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger" role="alert">
+            <app-icon name="alert" [size]="18" class="mt-px" />{{ message }}
+          </p>
+        }
+
+        <button appButton type="submit" size="lg" [block]="true" [pending]="pending()" class="mt-6">
+          {{ 'auth.createAccount' | t }}
+        </button>
+        <p class="mt-5 text-center text-sm text-ink-2">
+          {{ 'auth.haveAccount' | t }}
+          <a routerLink="/ingresar" class="font-medium text-brand hover:underline">{{ 'auth.signIn' | t }}</a>
+        </p>
+      </form>
+    }
+  </div>
+}

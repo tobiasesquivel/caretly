@@ -1,0 +1,102 @@
+<div class="card appear p-6 shadow-raised sm:p-8">
+  <h1 class="text-[26px] leading-tight font-semibold tracking-[-0.022em]">{{ 'auth.loginTitle' | t }}</h1>
+  <p class="mt-1.5 text-ink-2">{{ 'auth.loginSubtitle' | t }}</p>
+
+  @if (session.expired()) {
+    <p class="appear mt-5 flex items-center gap-2 rounded-xl bg-warning-soft px-3.5 py-2.5 text-sm text-warning">
+      <app-icon name="clock" [size]="18" />{{ 'auth.expired' | t }}
+    </p>
+  }
+
+  <form class="mt-6" (submit)="onSubmit($event)" novalidate>
+    <app-field [label]="'auth.email' | t" for="login-email" [control]="form.email">
+      <input
+        id="login-email"
+        type="email"
+        autocomplete="username"
+        inputmode="email"
+        class="input"
+        appAutofocus
+        [formField]="form.email"
+        [attr.aria-invalid]="form.email().touched() && form.email().invalid()"
+      />
+    </app-field>
+    <app-field [label]="'auth.password' | t" for="login-password" [control]="form.password" class="mt-1">
+      <div class="relative">
+        <input
+          id="login-password"
+          [type]="showPassword() ? 'text' : 'password'"
+          autocomplete="current-password"
+          class="input pr-11"
+          [formField]="form.password"
+          [attr.aria-invalid]="form.password().touched() && form.password().invalid()"
+        />
+        <button
+          type="button"
+          (click)="showPassword.set(!showPassword())"
+          class="absolute inset-y-0 right-1 grid w-10 place-items-center rounded-lg text-ink-3 hover:text-ink"
+          [attr.aria-label]="(showPassword() ? 'auth.hidePassword' : 'auth.showPassword') | t"
+        >
+          <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+        </button>
+      </div>
+    </app-field>
+
+    <div class="-mt-1 mb-4 flex justify-end">
+      <a routerLink="/recuperar" class="text-[13px] font-medium text-brand hover:underline">{{ 'auth.forgot' | t }}</a>
+    </div>
+
+    @if (error(); as message) {
+      @for (n of [shake()]; track n) {
+        <p
+          class="mb-4 flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+          style="animation: shake 420ms var(--ease-out-soft)"
+          role="alert"
+        >
+          <app-icon name="alert" [size]="18" class="mt-px" />{{ message }}
+        </p>
+      }
+    }
+
+    <button appButton type="submit" size="lg" [block]="true" [pending]="pending() && !quickPending()">
+      {{ 'auth.signIn' | t }}
+    </button>
+  </form>
+
+  <p class="mt-6 text-center text-sm text-ink-2">
+    {{ 'auth.noAccount' | t }}
+    <a routerLink="/registro" class="font-medium text-brand hover:underline">{{ 'auth.register' | t }}</a>
+  </p>
+</div>
+
+@if (demo.value()?.length) {
+  <section class="card appear mt-4 p-5 sm:p-6" style="transition-delay: 80ms">
+    <div class="flex items-center gap-2">
+      <app-icon name="sparkles" [size]="18" class="text-brand" />
+      <h2 class="text-[15px] font-semibold">{{ 'auth.quickAccess' | t }}</h2>
+    </div>
+    <p class="mt-1 text-[13px] text-ink-2">{{ 'auth.quickAccessHint' | t }}</p>
+    <div class="mt-4 grid grid-cols-3 gap-2">
+      @for (account of demo.value(); track account.email; let i = $index) {
+        <button
+          type="button"
+          (click)="quick(account)"
+          [disabled]="quickPending() !== null"
+          class="pressable enter group flex flex-col items-center gap-1.5 rounded-2xl p-2.5 text-center transition-colors hover:bg-sunken disabled:opacity-60"
+          [style.--i]="i"
+        >
+          <span class="relative">
+            <app-avatar [src]="account.avatarUrl" [name]="account.fullName" [size]="48" />
+            @if (quickPending() === account.email) {
+              <span class="absolute inset-0 grid place-items-center rounded-full bg-surface/70 text-brand">
+                <app-spinner [size]="20" />
+              </span>
+            }
+          </span>
+          <span class="w-full truncate text-[12.5px] font-medium">{{ account.fullName.split(' ')[0] }}</span>
+          <span class="-mt-1 text-[11px] text-ink-3">{{ 'roles.' + account.role | t }}</span>
+        </button>
+      }
+    </div>
+  </section>
+}

@@ -1,0 +1,120 @@
+<header class="mb-8">
+  <p class="eyebrow blur-in">{{ clinic.name() }}</p>
+  <h1 class="title-large blur-in mt-1" style="animation-delay: 60ms">{{ greeting() }}</h1>
+  <p class="blur-in mt-1.5 text-ink-2" style="animation-delay: 120ms">{{ 'dashboard.' + (session.role() ?? 'patient') + 'Subtitle' | t }}</p>
+</header>
+
+<div class="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+  <section class="card enter relative overflow-hidden p-5 sm:p-6" style="--i: 0">
+    <div class="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full opacity-60 blur-3xl" style="background: radial-gradient(closest-side, color-mix(in oklab, var(--brand) 25%, transparent), transparent)"></div>
+    <p class="eyebrow relative">{{ 'dashboard.next' | t }}</p>
+    @if (summary.isLoading() && !summary.value()) {
+      <div class="relative mt-4 space-y-3"><div class="skeleton h-8 w-64"></div><div class="skeleton h-5 w-40"></div><div class="skeleton mt-5 h-16 w-full rounded-2xl"></div></div>
+    } @else if (summary.value()?.next; as next) {
+      <button type="button" class="relative mt-2 block w-full text-left" (click)="open(next)">
+        <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span class="text-[26px] leading-tight font-semibold tracking-[-0.02em] sm:text-[30px]">{{ next.startsAt | localDate: 'long' }}</span>
+          <app-status-pill [status]="next.status" />
+        </span>
+        <span class="tabular mt-1 block text-[17px] text-ink-2">{{ next.startsAt | localDate: 'time' }} · {{ next.startsAt | relativeTime }}</span>
+        <span class="pressable mt-5 flex items-center gap-3 rounded-2xl bg-sunken p-3.5 transition-colors hover:bg-[color-mix(in_oklab,var(--sunken)_85%,var(--ink)_5%)]">
+          <span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand text-brand-ink"><app-icon [name]="next.specialty.icon" [size]="20" /></span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-semibold">{{ session.role() === 'patient' ? next.specialist.fullName : next.patient.fullName }}</span>
+            <span class="block truncate text-[13.5px] text-ink-2">{{ next.specialty.name }}</span>
+          </span>
+          <app-icon name="chevron-right" [size]="18" class="text-ink-3" />
+        </span>
+      </button>
+    } @else {
+      <div class="relative mt-3">
+        <p class="text-[19px] font-semibold tracking-tight">{{ 'dashboard.noNext' | t }}</p>
+        @if (session.role() !== 'specialist') {
+          <a appButton routerLink="/app/pedir-turno" class="mt-4"><app-icon name="calendar-plus" [size]="18" />{{ 'dashboard.bookNow' | t }}</a>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="card enter flex flex-col p-5 sm:p-6" style="--i: 1">
+    <p class="eyebrow">{{ attentionKey() | t }}</p>
+    <div class="mt-2 flex items-end justify-between gap-4">
+      <span class="text-[56px] leading-none font-semibold tracking-[-0.04em]" [class.text-warning]="(summary.value()?.needsAttention ?? 0) > 0">
+        <app-number-roll [value]="summary.value()?.needsAttention ?? 0" [locale]="i18n.locale()" />
+      </span>
+      <a appButton routerLink="/app/turnos" variant="tinted" size="sm">{{ 'dashboard.review' | t }}<app-icon name="arrow-right" [size]="16" /></a>
+    </div>
+    <div class="mt-auto grid grid-cols-2 gap-2 pt-6">
+      @for (tile of tiles(); track tile.key) {
+        <div class="flex items-center gap-2.5 rounded-2xl bg-sunken p-3">
+          <span class="grid size-8 place-items-center rounded-full {{ tile.tone }}"><app-icon [name]="tile.icon" [size]="16" /></span>
+          <span class="min-w-0">
+            <span class="block text-[17px] leading-tight font-semibold"><app-number-roll [value]="tile.value" [locale]="i18n.locale()" /></span>
+            <span class="block truncate text-[12px] text-ink-2">{{ 'status.' + tile.key | t }}</span>
+          </span>
+        </div>
+      }
+    </div>
+  </section>
+</div>
+
+@if (session.role() === 'admin') {
+  @if (visiblePending().length) {
+    <section class="card enter mt-4 p-5 sm:p-6" style="--i: 2">
+      <div class="flex items-center gap-2">
+        <span class="grid size-8 place-items-center rounded-full bg-warning-soft text-warning"><app-icon name="shield" [size]="16" /></span>
+        <h2 class="text-[17px] font-semibold">{{ 'users.pendingBanner' | t: { count: visiblePending().length } }}</h2>
+      </div>
+      <ul class="mt-3 divide-y divide-line" appFlip>
+        @for (person of visiblePending(); track person.id) {
+          <li class="flex items-center gap-3 py-3" [attr.data-flip]="person.id" animate.leave="item-leave">
+            <app-avatar [src]="person.avatarUrl" [name]="person.fullName" [size]="40" />
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-medium">{{ person.fullName }}</p>
+              <p class="truncate text-[13px] text-ink-2">{{ person.specialties.join(', ') || person.email }}</p>
+            </div>
+            <button appButton size="sm" (click)="approve(person)"><app-icon name="check" [size]="16" />{{ 'users.approve' | t }}</button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+  <section class="card enter mt-4 p-5 sm:p-6" style="--i: 3">
+    <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <p class="eyebrow">{{ 'dashboard.lastDays' | t }}</p>
+        <p class="mt-1 text-[28px] font-semibold tracking-tight"><app-number-roll [value]="trendTotal()" [locale]="i18n.locale()" /></p>
+      </div>
+      <a routerLink="/app/informes" class="text-sm font-medium text-brand hover:underline">{{ 'nav.reports' | t }}</a>
+    </div>
+    @if (trend.value()?.length) {
+      <app-line-chart [points]="trend.value()!" [label]="'dashboard.lastDays' | t" />
+    } @else {
+      <div class="skeleton h-[220px] w-full rounded-2xl"></div>
+    }
+  </section>
+}
+
+<section class="mt-8">
+  <div class="mb-3 flex items-center justify-between px-1">
+    <h2 class="title">{{ 'appointments.upcoming' | t }}</h2>
+    <a routerLink="/app/turnos" class="text-sm font-medium text-brand hover:underline">{{ 'nav.appointments' | t }}</a>
+  </div>
+  @if (upcoming.isLoading() && !upcoming.value()) {
+    <div class="card space-y-1 p-2">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="flex items-center gap-4 p-3.5"><div class="skeleton h-[52px] w-16 rounded-[14px]"></div><div class="flex-1 space-y-2"><div class="skeleton h-4 w-40"></div><div class="skeleton h-3.5 w-56"></div></div></div>
+      }
+    </div>
+  } @else if (upcomingItems().length) {
+    <div class="card p-1.5">
+      @for (appointment of upcomingItems(); track appointment.id; let i = $index) {
+        <app-appointment-row class="enter" [style.--i]="i" [appointment]="appointment" [viewer]="session.role() ?? 'patient'" (open)="open($event)" />
+      }
+    </div>
+  } @else {
+    <div class="card px-6 py-10 text-center text-ink-2">{{ 'dashboard.noNext' | t }}</div>
+  }
+</section>
+
+<app-appointment-sheet [appointment]="selected()" [(open)]="sheetOpen" (changed)="onChanged($event)" />

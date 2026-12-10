@@ -25,6 +25,18 @@ internal static class SessionEndpoints
         })
         .RequireAuthorization();
 
+        auth.MapGet("/session", async (ICurrentUser user, IdentityDbContext db, CancellationToken cancellationToken) =>
+        {
+            if (!user.IsAuthenticated)
+            {
+                return TypedResults.Ok(new SessionResponse(null));
+            }
+
+            var account = await db.Accounts.AsNoTracking().FirstOrDefaultAsync(a => a.Id == user.Id, cancellationToken);
+            return TypedResults.Ok(new SessionResponse(account is null ? null : MeResponse.From(account)));
+        })
+        .AllowAnonymous();
+
         auth.MapPut("/me/language", async (LanguageRequest request, ICurrentUser user, IdentityDbContext db, CancellationToken cancellationToken) =>
         {
             await db.Accounts.Where(a => a.Id == user.Id)

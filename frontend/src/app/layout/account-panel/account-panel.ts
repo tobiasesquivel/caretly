@@ -1,0 +1,51 @@
+import { HttpClient } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { I18n } from '../../core/i18n/i18n';
+import { LANGUAGES, Language } from '../../core/i18n/language';
+import { TranslatePipe } from '../../core/i18n/translate-pipe';
+import { Session } from '../../core/session/session';
+import { Theme, ThemeMode } from '../../core/theme/theme';
+import { Avatar } from '../../ui/avatar/avatar';
+import { Icon } from '../../ui/icon/icon';
+import { SegmentOption } from '../../ui/segmented/segment-option';
+import { Segmented } from '../../ui/segmented/segmented';
+
+@Component({
+  selector: 'app-account-panel',
+  templateUrl: './account-panel.html',
+  imports: [Avatar, Icon, RouterLink, Segmented, TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AccountPanel {
+  readonly #http = inject(HttpClient);
+  protected readonly session = inject(Session);
+  protected readonly theme = inject(Theme);
+  protected readonly i18n = inject(I18n);
+  readonly navigated = output<void>();
+
+  protected readonly themes = computed<SegmentOption<ThemeMode>[]>(() => [
+    { value: 'light', label: this.i18n.t('theme.light'), icon: 'sun' },
+    { value: 'dark', label: this.i18n.t('theme.dark'), icon: 'moon' },
+    { value: 'system', label: this.i18n.t('theme.system'), icon: 'monitor' },
+  ]);
+  protected readonly languages: SegmentOption<Language>[] = LANGUAGES.map((l) => ({
+    value: l.code,
+    label: l.code.toUpperCase(),
+  }));
+
+  protected setTheme(mode: ThemeMode): void {
+    this.theme.set(mode);
+  }
+
+  protected setLanguage(language: Language): void {
+    this.i18n.use(language);
+    this.session.update({ language });
+    this.#http.put('/api/v1/auth/me/language', { language }).subscribe({ error: () => undefined });
+  }
+
+  protected signOut(): void {
+    this.navigated.emit();
+    void this.session.signOut();
+  }
+}

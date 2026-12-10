@@ -1,0 +1,56 @@
+<div
+  role="radiogroup"
+  [attr.aria-label]="label() || null"
+  class="scroll-x relative !gap-0 rounded-[12px] bg-sunken p-1"
+  [class.flex]="true"
+  [class.w-full]="stretch()"
+  [class.w-fit]="!stretch()"
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute top-1 bottom-1 left-0 rounded-[9px] bg-surface shadow-[0_1px_3px_rgb(15_23_42/0.1),0_1px_1px_rgb(15_23_42/0.04)] dark:bg-[color-mix(in_oklab,var(--surface)_70%,white_10%)]"
+    [style.width.px]="pill().width"
+    [style.transform]="'translateX(' + pill().x + 'px)'"
+    [style.opacity]="pill().ready ? 1 : 0"
+    [style.transition]="
+      pill().ready
+        ? 'transform var(--duration-snappy) var(--ease-spring-snappy), width var(--duration-snappy) var(--ease-spring-snappy)'
+        : 'none'
+    "
+  ></span>
+  @for (option of options(); track option.value; let i = $index) {
+    <button
+      #option
+      type="button"
+      role="radio"
+      [attr.aria-checked]="option.value === value()"
+      [tabindex]="option.value === value() ? 0 : -1"
+      (click)="select(option.value)"
+      (keydown)="onKey($event, i)"
+      class="relative z-[1] inline-flex shrink-0 snap-start items-center justify-center gap-1.5 rounded-[9px] font-medium whitespace-nowrap transition-colors duration-200 active:scale-[0.97] motion-safe:transition-[color,transform]"
+      [class.flex-1]="stretch()"
+      [class.h-8]="size() === 'sm'"
+      [class.px-3]="size() === 'sm'"
+      [class.text-[13px]]="size() === 'sm'"
+      [class.h-9]="size() === 'md'"
+      [class.px-4]="size() === 'md'"
+      [class.text-sm]="size() === 'md'"
+      [class.text-ink]="option.value === value()"
+      [class.text-ink-2]="option.value !== value()"
+    >
+      @if (option.icon) {
+        <app-icon [name]="option.icon" [size]="16" />
+      }
+      {{ option.label }}
+      @if (option.count) {
+        <span
+          class="tabular min-w-5 rounded-full px-1.5 text-[11px] leading-[18px]"
+          [class.bg-brand]="option.value === value()"
+          [class.text-brand-ink]="option.value === value()"
+          [class.bg-line-strong]="option.value !== value()"
+          >{{ option.count }}</span
+        >
+      }
+    </button>
+  }
+</div>

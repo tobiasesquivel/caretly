@@ -23,6 +23,7 @@ Prefijo de todas las rutas: `/api/v1`. Backend y frontend cumplen este archivo i
 | `POST /auth/register` | cualquiera | multipart, ver abajo | `201 RegistrationResponse` |
 | `POST /auth/login` | cualquiera | `{ email, password }` | `200 MeResponse`; `401 Auth.InvalidCredentials`; `403 Auth.EmailNotVerified`, `Auth.PendingApproval` o `Auth.Disabled` |
 | `POST /auth/logout` | con sesión | — | `204` |
+| `GET /auth/session` | cualquiera | — | `200 { me: MeResponse \| null }` (lo usa el frontend al arrancar, sin 401) |
 | `GET /auth/me` | con sesión | — | `200 MeResponse` |
 | `POST /auth/verification/resend` | cualquiera | `{ email }` | `202` siempre (no revela si existe); `429` si pasaron menos de 30 s |
 | `POST /auth/verification/confirm` | cualquiera | `{ email, code }` | `200 RegistrationResponse`; `400 Auth.InvalidCode` |
