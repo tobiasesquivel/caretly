@@ -54,6 +54,7 @@ const EMPTY: ClinicSettings = {
   minAppointmentMinutes: 30,
   bookingWindowDays: 15,
   cancellationNoticeHours: 24,
+  reminderHours: 24,
   allowPatientRegistration: true,
   allowSpecialistRegistration: true,
   requireEmailVerification: true,
@@ -117,6 +118,8 @@ export class ClinicForm {
     max(p.bookingWindowDays, 120);
     min(p.cancellationNoticeHours, 0);
     max(p.cancellationNoticeHours, 168);
+    min(p.reminderHours, 0);
+    max(p.reminderHours, 168);
   });
   protected readonly dirty = computed(() => {
     const m = this.model();
@@ -248,6 +251,7 @@ export class ClinicForm {
       minAppointmentMinutes: Number(m.minAppointmentMinutes),
       bookingWindowDays: Number(m.bookingWindowDays),
       cancellationNoticeHours: Number(m.cancellationNoticeHours),
+      reminderHours: Number(m.reminderHours),
       allowPatientRegistration: m.allowPatientRegistration,
       allowSpecialistRegistration: m.allowSpecialistRegistration,
       requireEmailVerification: m.requireEmailVerification,

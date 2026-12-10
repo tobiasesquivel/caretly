@@ -30,6 +30,7 @@ internal sealed class UpdateClinicHandler(ClinicDbContext db, ClinicModule modul
         settings.MinAppointmentMinutes = request.MinAppointmentMinutes;
         settings.BookingWindowDays = request.BookingWindowDays;
         settings.CancellationNoticeHours = request.CancellationNoticeHours;
+        settings.ReminderHours = request.ReminderHours;
         settings.AllowPatientRegistration = request.AllowPatientRegistration;
         settings.AllowSpecialistRegistration = request.AllowSpecialistRegistration;
         settings.RequireEmailVerification = request.RequireEmailVerification;

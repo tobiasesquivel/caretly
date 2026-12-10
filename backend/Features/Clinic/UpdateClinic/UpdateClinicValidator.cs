@@ -21,5 +21,6 @@ internal sealed class UpdateClinicValidator : AbstractValidator<UpdateClinicRequ
         RuleFor(x => x.MinAppointmentMinutes).InclusiveBetween(5, 240);
         RuleFor(x => x.BookingWindowDays).InclusiveBetween(1, 120);
         RuleFor(x => x.CancellationNoticeHours).InclusiveBetween(0, 168);
+        RuleFor(x => x.ReminderHours).InclusiveBetween(0, 168);
     }
 }

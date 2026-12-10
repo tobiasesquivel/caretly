@@ -35,7 +35,11 @@ Cada término de la clínica, su nombre en código y lo que significa. El códig
 | Ausencia | `TimeOff` | Días en que el especialista no atiende (vacaciones, congreso). |
 | Horario libre | `Slot` | Un inicio posible de turno, calculado de la agenda menos los turnos tomados. No se guarda. |
 | Turno | `Appointment` | Una cita entre paciente y especialista para una especialidad, a una hora. |
-| Estado del turno | `AppointmentStatus` | `Pending` (pedido), `Accepted` (aceptado por el especialista), `Completed` (realizado), `Cancelled` (cancelado, con motivo) o `Rejected` (rechazado por el especialista, con motivo). |
+| Estado del turno | `AppointmentStatus` | `Pending` (pedido), `Accepted` (aceptado por el especialista), `Completed` (realizado), `Cancelled` (cancelado, con motivo), `Rejected` (rechazado por el especialista, con motivo) o `NoShow` (ausente: el paciente no vino). |
+| Confirmación de asistencia | `ConfirmedAt` | El paciente avisa que va a venir. No cambia el estado del turno; el especialista y la recepción la ven. |
+| Recordatorio | `AppointmentReminders` | Email que recibe el paciente `ReminderHours` horas antes del turno para confirmar o cancelar. Uno por turno. |
+| Llegada | `ArrivedAt` (acción `CheckIn`) | La recepción (admin) o el especialista registra que el paciente llegó a la clínica. Un turno con llegada ya no se puede marcar ausente. |
+| Ausente | `NoShow` | El paciente no vino. Lo marca el especialista o el admin desde la hora de inicio. |
 | Reseña | `Review` | Lo que escribe el especialista al finalizar: resumen de la consulta y diagnóstico. |
 | Registro clínico | `ClinicalRecord` | Los datos que carga el especialista al finalizar: altura, peso, temperatura, presión, hasta tres datos libres (clave y valor) y los campos que configuró la clínica. |
 | Campo clínico | `RecordField` | Un campo extra del registro clínico que define el admin: texto, número, rango 0 a 100 o sí/no. |
@@ -47,7 +51,7 @@ Cada término de la clínica, su nombre en código y lo que significa. El códig
 
 | Término | En código | Qué es |
 |---|---|---|
-| Configuración de la clínica | `ClinicSettings` | Nombre, logo, color de marca, contacto, horario de atención, zona horaria, idioma por defecto y reglas (duración mínima de turno, días para reservar, anticipación para cancelar, qué registros se permiten, captcha). Una sola fila. |
+| Configuración de la clínica | `ClinicSettings` | Nombre, logo, color de marca, contacto, horario de atención, zona horaria, idioma por defecto y reglas (duración mínima de turno, días para reservar, anticipación para cancelar, horas antes del recordatorio, qué registros se permiten, captcha). Una sola fila. |
 | Horario de atención | `OpeningDay` (lista de 7) | Para cada día de la semana: cerrado, o hora de apertura y de cierre. Ninguna franja de agenda puede salir de él. |
 | Ventana de reserva | `BookingWindowDays` | Cuántos días hacia adelante se puede pedir un turno. Por defecto 15. |
 

@@ -1,7 +1,17 @@
-export type AppointmentStatus = 'pending' | 'accepted' | 'completed' | 'cancelled' | 'rejected';
+export type AppointmentStatus =
+  'pending' | 'accepted' | 'completed' | 'cancelled' | 'rejected' | 'noShow';
 
 export type AppointmentAction =
-  'accept' | 'reject' | 'cancel' | 'complete' | 'rate' | 'survey' | 'viewReview';
+  | 'accept'
+  | 'reject'
+  | 'cancel'
+  | 'complete'
+  | 'rate'
+  | 'survey'
+  | 'viewReview'
+  | 'confirm'
+  | 'checkIn'
+  | 'noShow';
 
 export type RecordFieldKind = 'text' | 'number' | 'range' | 'boolean';
 
@@ -64,13 +74,15 @@ export interface Appointment {
   record: ClinicalRecord | null;
   rating: { stars: number; comment: string | null; at: string } | null;
   survey: Survey | null;
+  confirmedAt: string | null;
+  arrivedAt: string | null;
   createdAt: string;
   version: number;
   allowedActions: AppointmentAction[];
 }
 
 export interface AppointmentSummary {
-  counts: Record<'pending' | 'accepted' | 'completed' | 'cancelled' | 'rejected', number>;
+  counts: Record<AppointmentStatus, number>;
   next: Appointment | null;
   needsAttention: number;
 }

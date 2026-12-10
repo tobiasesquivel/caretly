@@ -13,6 +13,7 @@ public sealed record ClinicRules(
     int MinAppointmentMinutes,
     int BookingWindowDays,
     int CancellationNoticeHours,
+    int ReminderHours,
     bool AllowPatientRegistration,
     bool AllowSpecialistRegistration,
     bool RequireEmailVerification,

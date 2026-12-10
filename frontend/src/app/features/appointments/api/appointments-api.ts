@@ -54,6 +54,18 @@ export class AppointmentsApi {
     });
   }
 
+  confirm(a: Appointment) {
+    return this.#http.post<Appointment>(`${base}/${a.id}/confirm`, { version: a.version });
+  }
+
+  checkIn(a: Appointment) {
+    return this.#http.post<Appointment>(`${base}/${a.id}/check-in`, { version: a.version });
+  }
+
+  noShow(a: Appointment) {
+    return this.#http.post<Appointment>(`${base}/${a.id}/no-show`, { version: a.version });
+  }
+
   rate(a: Appointment, stars: number, comment: string | null) {
     return this.#http.post<Appointment>(`${base}/${a.id}/rating`, {
       stars,

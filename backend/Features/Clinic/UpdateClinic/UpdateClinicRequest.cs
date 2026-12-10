@@ -16,6 +16,7 @@ internal sealed record UpdateClinicRequest(
     int MinAppointmentMinutes,
     int BookingWindowDays,
     int CancellationNoticeHours,
+    int ReminderHours,
     bool AllowPatientRegistration,
     bool AllowSpecialistRegistration,
     bool RequireEmailVerification,

@@ -228,7 +228,7 @@
 
     <section class="card p-5 sm:p-6">
       <h2 class="title mb-4">{{ 'settings.rules' | t }}</h2>
-      <div class="grid grid-cols-3 gap-3">
+      <div class="grid grid-cols-2 gap-3">
         <app-field
           [label]="'settings.minAppointmentMinutes' | t"
           for="c-min"
@@ -258,6 +258,17 @@
             type="number"
             class="input tabular"
             [formField]="form.cancellationNoticeHours"
+        /></app-field>
+        <app-field
+          [label]="'settings.reminderHours' | t"
+          [hint]="'settings.reminderHoursHint' | t"
+          for="c-reminder"
+          [control]="form.reminderHours"
+          ><input
+            id="c-reminder"
+            type="number"
+            class="input tabular"
+            [formField]="form.reminderHours"
         /></app-field>
       </div>
       <ul class="mt-2 divide-y divide-line">

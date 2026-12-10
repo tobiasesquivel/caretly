@@ -98,7 +98,8 @@ internal sealed class AppointmentsHandler(SchedulingDbContext db, AppointmentRea
                 counts.GetValueOrDefault(AppointmentStatus.Accepted),
                 counts.GetValueOrDefault(AppointmentStatus.Completed),
                 counts.GetValueOrDefault(AppointmentStatus.Cancelled),
-                counts.GetValueOrDefault(AppointmentStatus.Rejected)),
+                counts.GetValueOrDefault(AppointmentStatus.Rejected),
+                counts.GetValueOrDefault(AppointmentStatus.NoShow)),
             next is null ? null : await reader.ReadAsync(next, cancellationToken),
             needsAttention);
     }

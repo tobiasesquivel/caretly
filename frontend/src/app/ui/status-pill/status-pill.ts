@@ -7,6 +7,7 @@ const tones: Record<string, string> = {
   completed: 'bg-success-soft text-success',
   cancelled: 'bg-sunken text-ink-2',
   rejected: 'bg-danger-soft text-danger',
+  noShow: 'bg-danger-soft text-danger',
   active: 'bg-success-soft text-success',
   disabled: 'bg-sunken text-ink-2',
   pendingApproval: 'bg-warning-soft text-warning',

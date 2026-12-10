@@ -107,6 +107,37 @@ export class AppointmentSheet {
     }
   }
 
+  protected async confirmAttendance(): Promise<void> {
+    const a = this.appointment();
+    if (a) {
+      await this.#optimistic(
+        a,
+        a.status,
+        () => this.#api.confirm(a),
+        'appointments.attendanceConfirmed',
+        {
+          confirmedAt: new Date().toISOString(),
+        },
+      );
+    }
+  }
+
+  protected async checkIn(): Promise<void> {
+    const a = this.appointment();
+    if (a) {
+      await this.#optimistic(a, a.status, () => this.#api.checkIn(a), 'appointments.checkedIn', {
+        arrivedAt: new Date().toISOString(),
+      });
+    }
+  }
+
+  protected async markNoShow(): Promise<void> {
+    const a = this.appointment();
+    if (a) {
+      await this.#optimistic(a, 'noShow', () => this.#api.noShow(a), 'appointments.markedNoShow');
+    }
+  }
+
   protected async reject(reason: string): Promise<void> {
     const a = this.appointment();
     if (a) {

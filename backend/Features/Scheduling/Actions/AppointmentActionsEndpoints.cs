@@ -26,6 +26,19 @@ internal static class AppointmentActionsEndpoints
             .Validate<CompleteRequest>()
             .WithTransaction();
 
+        appointments.MapPost("/{id:guid}/confirm", async (Guid id, VersionRequest request, AppointmentActionsHandler handler, CancellationToken cancellationToken) =>
+            (await handler.ConfirmAsync(id, request, cancellationToken)).ToOk())
+            .RequireAuthorization(Policies.Patient)
+            .WithTransaction();
+
+        appointments.MapPost("/{id:guid}/check-in", async (Guid id, VersionRequest request, AppointmentActionsHandler handler, CancellationToken cancellationToken) =>
+            (await handler.CheckInAsync(id, request, cancellationToken)).ToOk())
+            .WithTransaction();
+
+        appointments.MapPost("/{id:guid}/no-show", async (Guid id, VersionRequest request, AppointmentActionsHandler handler, CancellationToken cancellationToken) =>
+            (await handler.NoShowAsync(id, request, cancellationToken)).ToOk())
+            .WithTransaction();
+
         appointments.MapPost("/{id:guid}/rating", async (Guid id, RatingRequest request, AppointmentActionsHandler handler, CancellationToken cancellationToken) =>
             (await handler.RateAsync(id, request, cancellationToken)).ToOk())
             .RequireAuthorization(Policies.Patient)

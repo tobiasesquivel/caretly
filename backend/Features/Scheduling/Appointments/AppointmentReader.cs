@@ -40,6 +40,8 @@ internal sealed class AppointmentReader(IIdentityModule identity, IClinicModule 
         RecordResponse.From(a.Record),
         a.Rating,
         a.Survey,
+        a.ConfirmedAt,
+        a.ArrivedAt,
         a.CreatedAt,
         a.Version,
         AppointmentRules.Allowed(a, viewer, now, noticeHours));

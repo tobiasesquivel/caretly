@@ -15,6 +15,7 @@ export interface ClinicSettings {
   minAppointmentMinutes: number;
   bookingWindowDays: number;
   cancellationNoticeHours: number;
+  reminderHours: number;
   allowPatientRegistration: boolean;
   allowSpecialistRegistration: boolean;
   requireEmailVerification: boolean;

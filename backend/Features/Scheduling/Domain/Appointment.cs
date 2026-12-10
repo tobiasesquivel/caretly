@@ -36,6 +36,14 @@ internal sealed class Appointment : IVersioned
 
     public DateTimeOffset? CompletedAt { get; private set; }
 
+    public DateTimeOffset? ConfirmedAt { get; private set; }
+
+    public DateTimeOffset? ArrivedAt { get; private set; }
+
+    public DateTimeOffset? NoShowAt { get; private set; }
+
+    public DateTimeOffset? ReminderSentAt { get; private set; }
+
     public Cancellation? Cancellation { get; private set; }
 
     public Rejection? Rejection { get; private set; }
@@ -115,6 +123,19 @@ internal sealed class Appointment : IVersioned
         RefreshSearchText();
     }
 
+    public void Confirm(DateTimeOffset now) => ConfirmedAt = now;
+
+    public void CheckIn(DateTimeOffset now) => ArrivedAt = now;
+
+    public void MarkNoShow(DateTimeOffset now)
+    {
+        Status = AppointmentStatus.NoShow;
+        NoShowAt = now;
+        RefreshSearchText();
+    }
+
+    public void MarkReminded(DateTimeOffset now) => ReminderSentAt = now;
+
     public void Rate(int stars, string? comment, DateTimeOffset now) =>
         Rating = new Rating(stars, string.IsNullOrWhiteSpace(comment) ? null : comment.Trim(), now);
 
@@ -153,6 +174,7 @@ internal sealed class Appointment : IVersioned
         AppointmentStatus.Completed => "realizado completed realizado finalizado",
         AppointmentStatus.Cancelled => "cancelado cancelled cancelado",
         AppointmentStatus.Rejected => "rechazado rejected recusado",
+        AppointmentStatus.NoShow => "ausente no show faltou",
         _ => string.Empty,
     };
 }

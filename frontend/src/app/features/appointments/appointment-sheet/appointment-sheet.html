@@ -78,6 +78,38 @@
             </div>
           </div>
 
+          @if (a.arrivedAt; as at) {
+            <p class="mt-4 flex items-center gap-2 text-[14px] text-ink-2">
+              <app-icon name="check" [size]="16" class="text-success" />
+              {{
+                (session.role() === 'patient'
+                  ? 'appointments.youArrived'
+                  : 'appointments.arrivedAt'
+                ) | t: { time: (at | localDate: 'time') }
+              }}
+            </p>
+          } @else if (a.confirmedAt) {
+            <p class="mt-4 flex items-center gap-2 text-[14px] text-ink-2">
+              <app-icon name="check" [size]="16" class="text-success" />
+              {{
+                (session.role() === 'patient'
+                  ? 'appointments.youConfirmed'
+                  : 'appointments.patientConfirmed'
+                ) | t
+              }}
+            </p>
+          }
+          @if (a.status === 'noShow') {
+            <div class="mt-4 rounded-2xl bg-sunken p-4 text-[14px]">
+              {{
+                (session.role() === 'patient'
+                  ? 'appointments.noShowNotePatient'
+                  : 'appointments.noShowNote'
+                ) | t
+              }}
+            </div>
+          }
+
           @if (a.cancellation; as c) {
             <div class="mt-4 rounded-2xl bg-sunken p-4">
               <p class="text-[13px] font-medium text-ink-2">{{ cancelledBy(a) }}</p>
@@ -188,6 +220,16 @@
                   <app-icon name="check" [size]="18" />{{ 'appointments.accept' | t }}
                 </button>
               }
+              @if (can().has('confirm')) {
+                <button appButton (click)="confirmAttendance()">
+                  <app-icon name="check" [size]="18" />{{ 'appointments.confirmAttendance' | t }}
+                </button>
+              }
+              @if (can().has('checkIn')) {
+                <button appButton variant="tinted" (click)="checkIn()">
+                  {{ 'appointments.checkIn' | t }}
+                </button>
+              }
               @if (can().has('complete')) {
                 <button appButton (click)="mode.set('complete')">
                   <app-icon name="clipboard" [size]="18" />{{ 'appointments.complete' | t }}
@@ -206,6 +248,11 @@
               @if (can().has('reject')) {
                 <button appButton variant="danger" (click)="mode.set('reject')">
                   {{ 'appointments.reject' | t }}
+                </button>
+              }
+              @if (can().has('noShow')) {
+                <button appButton variant="ghost" (click)="markNoShow()">
+                  {{ 'appointments.markNoShow' | t }}
                 </button>
               }
               @if (can().has('cancel')) {

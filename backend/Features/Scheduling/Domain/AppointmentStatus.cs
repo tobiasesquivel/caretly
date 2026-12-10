@@ -7,4 +7,5 @@ internal enum AppointmentStatus
     Completed,
     Cancelled,
     Rejected,
+    NoShow,
 }
