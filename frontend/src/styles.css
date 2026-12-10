@@ -319,6 +319,34 @@
     touch-action: manipulation;
   }
 
+  :where(
+    button,
+    a[href],
+    summary,
+    select,
+    label[for],
+    label:has(input[type='checkbox'], input[type='radio'], input[type='file']),
+    input[type='checkbox'],
+    input[type='radio'],
+    input[type='file'],
+    input[type='color'],
+    input[type='range'],
+    [role='button'],
+    [role='tab'],
+    [role='option'],
+    [role='switch'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='menuitem']
+  ) {
+    cursor: pointer;
+  }
+
+  :where(button, input, select, textarea):disabled,
+  :where([aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+
   input,
   select,
   textarea {
@@ -822,22 +850,6 @@ dialog.sheet[open]::backdrop {
   }
 }
 
-@keyframes drift {
-  50% {
-    transform: translate(-40px, 30px) scale(1.08);
-  }
-}
-
-.drift {
-  animation: drift 18s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .drift {
-    animation: none;
-  }
-}
-
 @keyframes shake {
   20% {
     transform: translateX(-6px);
@@ -850,40 +862,6 @@ dialog.sheet[open]::backdrop {
   }
   80% {
     transform: translateX(2px);
-  }
-}
-
-@keyframes float {
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.float-a,
-.float-b,
-.float-c {
-  animation:
-    enter 900ms var(--ease-spring-gentle) both,
-    float 7s ease-in-out infinite;
-}
-
-.float-a {
-  animation-delay: 150ms, 1s;
-}
-
-.float-b {
-  animation-delay: 350ms, 2.2s;
-}
-
-.float-c {
-  animation-delay: 550ms, 3.4s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .float-a,
-  .float-b,
-  .float-c {
-    animation: none;
   }
 }
 

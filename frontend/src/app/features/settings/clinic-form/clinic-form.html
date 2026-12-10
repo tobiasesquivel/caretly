@@ -10,8 +10,8 @@
   </div>
 } @else {
   @if (model().demoEnabled) {
-    <p class="mb-4 flex items-center gap-2 rounded-2xl bg-sky-soft px-4 py-3 text-[14px] text-ink">
-      <app-icon name="sparkles" [size]="18" class="text-sky" />{{ 'settings.demoOn' | t }}
+    <p class="mb-4 flex items-center gap-2 rounded-2xl bg-sunken px-4 py-3 text-[14px] text-ink">
+      <app-icon name="info" [size]="18" class="text-ink-2" />{{ 'settings.demoOn' | t }}
     </p>
   }
   <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -114,9 +114,10 @@
             class="inline-flex h-9 items-center rounded-[10px] bg-brand-soft px-3.5 text-[13px] font-medium text-brand-strong"
             >{{ 'nav.book' | t }}</span
           >
-          <span
-            class="inline-flex h-6 items-center gap-1.5 rounded-full bg-brand-soft px-2.5 text-[12px] font-medium text-brand-strong"
-            ><span class="size-1.5 rounded-full bg-current"></span>{{ 'status.accepted' | t }}</span
+          <span class="inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-2"
+            ><app-icon name="check-circle" [size]="15" class="text-brand" />{{
+              'status.accepted' | t
+            }}</span
           >
         </div>
       </div>

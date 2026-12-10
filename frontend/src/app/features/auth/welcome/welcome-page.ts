@@ -7,15 +7,15 @@ import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { Session } from '../../../core/session/session';
 import { ClinicMark } from '../../../layout/clinic-mark/clinic-mark';
+import { Avatar } from '../../../ui/avatar/avatar';
 import { Button } from '../../../ui/button/button';
 import { Icon } from '../../../ui/icon/icon';
-import { Stars } from '../../../ui/stars/stars';
-import { Backdrop } from '../backdrop/backdrop';
+import { StatusPill } from '../../../ui/status-pill/status-pill';
 
 @Component({
   selector: 'app-welcome-page',
   templateUrl: './welcome-page.html',
-  imports: [Backdrop, Button, ClinicMark, Icon, RouterLink, Stars, TranslatePipe],
+  imports: [Avatar, Button, ClinicMark, Icon, RouterLink, StatusPill, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WelcomePage {

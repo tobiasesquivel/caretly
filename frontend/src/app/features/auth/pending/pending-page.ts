@@ -8,11 +8,7 @@ import { Icon } from '../../../ui/icon/icon';
   selector: 'app-pending-page',
   template: `
     <div class="card appear p-8 text-center shadow-raised sm:p-10">
-      <span
-        class="pop mx-auto grid size-16 place-items-center rounded-full bg-warning-soft text-warning"
-      >
-        <app-icon name="clock" [size]="30" />
-      </span>
+      <app-icon name="clock" [size]="32" class="pop text-warning" />
       <h1 class="mt-5 text-[26px] font-semibold tracking-[-0.022em]">
         {{ 'auth.pendingTitle' | t }}
       </h1>

@@ -16,9 +16,7 @@ import { AuthApi } from '../api/auth-api';
   selector: 'app-forgot-page',
   template: `
     <div class="card appear p-6 shadow-raised sm:p-8">
-      <span class="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand"
-        ><app-icon name="key" [size]="22"
-      /></span>
+      <span class="inline-flex text-brand"><app-icon name="key" [size]="22" /></span>
       <h1 class="mt-5 text-[26px] font-semibold tracking-[-0.022em]">
         {{ 'auth.forgotTitle' | t }}
       </h1>

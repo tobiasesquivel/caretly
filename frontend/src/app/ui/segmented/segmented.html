@@ -43,13 +43,7 @@
       }
       {{ option.label }}
       @if (option.count) {
-        <span
-          class="tabular min-w-5 rounded-full px-1.5 text-[11px] leading-[18px]"
-          [class.bg-brand]="option.value === value()"
-          [class.text-brand-ink]="option.value === value()"
-          [class.bg-line-strong]="option.value !== value()"
-          >{{ option.count }}</span
-        >
+        <span class="tabular text-[12px] text-ink-3">{{ option.count }}</span>
       }
     </button>
   }

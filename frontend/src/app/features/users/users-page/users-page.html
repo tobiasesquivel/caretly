@@ -54,10 +54,9 @@
           <span class="min-w-0 flex-1">
             <span class="flex items-center gap-2">
               <span class="truncate font-semibold">{{ user.fullName }}</span>
-              <span
-                class="hidden shrink-0 rounded-full bg-sunken px-2 py-0.5 text-[11.5px] font-medium text-ink-2 sm:inline"
-                >{{ 'roles.' + user.role | t }}</span
-              >
+              <span class="hidden shrink-0 text-[13px] text-ink-3 sm:inline">{{
+                'roles.' + user.role | t
+              }}</span>
             </span>
             <span class="block truncate text-[13px] text-ink-2">
               {{ user.email }}

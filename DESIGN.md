@@ -24,7 +24,7 @@ Los nombres son semánticos: un componente nunca usa un color crudo.
 | `ink-2` | `#566074` | `#A2ACBE` | Texto secundario |
 | `ink-3` | `#8A94A6` | `#6E7890` | Texto terciario, placeholders |
 | `brand` | `var(--brand)`, por defecto `#0A6CF1` | el mismo, aclarado 15% | Acción principal, foco, selección |
-| `brand-soft` | brand al 10% sobre blanco | brand al 18% sobre negro | Fondos de selección, badges |
+| `brand-soft` | brand al 10% sobre blanco | brand al 18% sobre negro | Fondos de selección |
 | `sky` | `#0EA5E9` | `#38BDF8` | Acento: gráficos secundarios, ilustraciones |
 | `success` / `success-soft` | `#12A150` | `#34D399` | Realizado, aceptado, guardado |
 | `warning` / `warning-soft` | `#D97706` | `#FBBF24` | Pendiente, por vencer |
@@ -88,7 +88,7 @@ Reglas:
 | `switch`, `checkbox`, `slider`, `stars` | Controles con animación de estado. |
 | `otp-input` | Seis casillas para el código de verificación, con pegado, rueda de dígitos y reenvío con cuenta regresiva. |
 | `avatar` | Imagen redonda con iniciales de respaldo y tamaño fijo. |
-| `status-pill` | Estado de turno con punto de color y texto. |
+| `status-pill`, `status-glyph` | Estado de un turno o una cuenta: glifo de 14 px con forma propia por estado (círculo punteado = espera, anillo con centro = confirmado, círculo lleno con check = hecho, anillo tachado = cancelado, círculo lleno con cruz = rechazado) y texto `ink-2`. Sin fondo ni forma de pastilla. |
 | `card`, `section` | Contenedores con radio 20 y título. |
 | `skeleton` | Bloque con brillo que ocupa el tamaño final del contenido. |
 | `sheet` | Diálogo nativo (`<dialog>`) que en móvil es hoja inferior y en escritorio es diálogo centrado. |
@@ -112,6 +112,8 @@ Reglas:
 - **Vacíos:** cada lista vacía dice qué falta y ofrece la acción para resolverlo ("Todavía no tenés turnos. Pedí uno").
 - **Carreras:** cada pedido que puede quedar viejo se cancela al pedir el siguiente (`switchMap`, `resource`). Los botones de envío se bloquean mientras envían y los altas llevan `Idempotency-Key`.
 - **Orientación:** título grande por pantalla, migas en pantallas de detalle, la pestaña activa marcada en la navegación.
+- **Sin AI slop:** nada de pastillas de estado con punto y fondo teñido, manchas de gradiente difuso de fondo, íconos dentro de círculos o cuadrados teñidos, etiquetas-pastilla sobre títulos, tarjetas que flotan en bucle, ni el ícono `sparkles` fuera de algo hecho por IA. El estado se lee por forma y texto; un dato secundario va como texto o en una lista de definición, no en una pastilla. Las únicas pastillas son controles (chips que se pueden tocar).
+- **Cursor:** todo lo pulsable (botones, enlaces, `label` de checkbox o archivo, roles `button`, `tab`, `option`, `switch`) muestra la mano; lo deshabilitado muestra `not-allowed`. La regla vive en `styles.css`, capa `base`, así que un componente nuevo no la repite.
 
 ## Accesibilidad
 

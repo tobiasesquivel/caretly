@@ -3,6 +3,7 @@ import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { pagedList } from '../../../core/http/paged-list';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { Button } from '../../../ui/button/button';
+import { Icon } from '../../../ui/icon/icon';
 import { Range, ReportsApi } from '../reports-api';
 
 @Component({
@@ -41,12 +42,14 @@ import { Range, ReportsApi } from '../reports-api';
               <td class="px-2 py-2.5 text-ink-2">{{ e.role ? ('roles.' + e.role | t) : '—' }}</td>
               <td class="px-2 py-2.5">
                 <span
-                  class="inline-flex h-6 items-center rounded-full px-2.5 text-[12px] font-medium"
-                  [class]="
-                    e.succeeded ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
-                  "
+                  class="inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap"
+                  [class]="e.succeeded ? 'text-ink-2' : 'font-medium text-danger'"
                 >
-                  {{ (e.succeeded ? 'reports.loginOk' : 'reports.loginFailed') | t }}
+                  <app-icon
+                    [name]="e.succeeded ? 'check' : 'x-circle'"
+                    [size]="15"
+                    [class]="e.succeeded ? 'text-success' : ''"
+                  />{{ (e.succeeded ? 'reports.loginOk' : 'reports.loginFailed') | t }}
                 </span>
               </td>
               <td class="tabular px-2 py-2.5 text-ink-3">{{ e.ipAddress }}</td>
@@ -69,7 +72,7 @@ import { Range, ReportsApi } from '../reports-api';
       </div>
     }
   `,
-  imports: [Button, LocalDatePipe, TranslatePipe],
+  imports: [Button, Icon, LocalDatePipe, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginsCard {

@@ -24,7 +24,7 @@ const COOLDOWN = 30;
   selector: 'app-verify-page',
   template: `
     <div class="card appear p-6 text-center shadow-raised sm:p-9">
-      <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand">
+      <span class="inline-flex text-brand">
         <app-icon name="mail" [size]="26" />
       </span>
       <h1 class="mt-5 text-[26px] font-semibold tracking-[-0.022em]">

@@ -58,8 +58,7 @@ const ICONS = [
           [style.--i]="i"
           (click)="edit(s)"
         >
-          <span
-            class="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand"
+          <span class="grid size-8 shrink-0 place-items-center text-brand"
             ><app-icon [name]="s.icon" [size]="22"
           /></span>
           <span class="min-w-0 flex-1">
@@ -70,9 +69,7 @@ const ICONS = [
             >
           </span>
           @if (!s.isActive) {
-            <span class="rounded-full bg-sunken px-2 py-0.5 text-[11.5px] text-ink-2">{{
-              'common.inactive' | t
-            }}</span>
+            <span class="shrink-0 text-[13px] text-ink-3">{{ 'common.inactive' | t }}</span>
           }
         </button>
       }

@@ -1,6 +1,4 @@
 <div class="relative min-h-dvh overflow-hidden">
-  <app-backdrop />
-
   <header
     class="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8"
   >
@@ -29,13 +27,8 @@
       class="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-5 pt-8 pb-16 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:pt-16 lg:pb-24"
     >
       <div>
-        <p
-          class="blur-in inline-flex items-center gap-2 rounded-full bg-surface/80 px-3 py-1 text-[13px] font-medium text-brand-strong shadow-card ring-1 ring-line"
-        >
-          <span class="size-1.5 rounded-full bg-success"></span>{{ clinic.name() }}
-        </p>
         <h1
-          class="blur-in mt-5 text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-[60px]"
+          class="blur-in text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-[60px]"
           style="animation-delay: 60ms"
         >
           {{ 'welcome.title' | t }}
@@ -57,45 +50,27 @@
         </div>
       </div>
 
-      <div class="relative mx-auto h-[380px] w-full max-w-[440px] sm:h-[420px]" aria-hidden="true">
-        <div class="float-a card absolute top-2 left-0 w-[86%] p-5 shadow-overlay sm:left-4">
+      <div class="mx-auto w-full max-w-[440px]" aria-hidden="true">
+        <div class="card blur-in p-5 shadow-raised" style="animation-delay: 180ms">
           <div class="flex items-center justify-between">
             <span class="eyebrow">{{ 'dashboard.next' | t }}</span>
-            <span
-              class="inline-flex h-6 items-center gap-1.5 rounded-full bg-brand-soft px-2.5 text-[12px] font-medium text-brand-strong"
-            >
-              <span class="size-1.5 rounded-full bg-current"></span>{{ 'status.accepted' | t }}
-            </span>
+            <app-status-pill status="accepted" />
           </div>
           <p class="mt-3 text-[22px] font-semibold tracking-tight">{{ preview() }}</p>
           <p class="tabular text-[15px] text-ink-2">10:30 · 30 min</p>
-          <div class="mt-4 flex items-center gap-3 rounded-2xl bg-sunken p-3">
-            <span class="grid size-10 place-items-center rounded-full bg-brand text-brand-ink"
-              ><app-icon name="heart" [size]="20"
-            /></span>
+          <div class="mt-4 flex items-center gap-3 border-t border-line pt-4">
+            <app-avatar name="Lucía Fernández" [size]="40" />
             <div>
               <p class="text-[15px] font-semibold">Dra. Lucía Fernández</p>
               <p class="text-[13px] text-ink-2">Cardiología</p>
             </div>
           </div>
         </div>
-        <div class="float-b card absolute right-0 bottom-16 w-[64%] p-4 shadow-overlay">
-          <p class="text-[13px] font-medium text-ink-2">{{ 'appointments.rateTitle' | t }}</p>
-          <app-stars class="mt-2" [value]="5" [readonly]="true" [size]="22" />
-        </div>
-        <div
-          class="float-c card absolute bottom-0 left-6 flex items-center gap-3 p-3.5 pr-5 shadow-overlay"
-        >
-          <span class="grid size-9 place-items-center rounded-full bg-success-soft text-success"
-            ><app-icon name="check" [size]="18"
-          /></span>
-          <span class="text-[14px] font-medium">{{ 'booking.successTitle' | t }}</span>
-        </div>
       </div>
     </section>
 
     <section class="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div class="grid grid-cols-1 gap-8 sm:grid-cols-3">
         @for (
           feature of [
             {
@@ -113,11 +88,12 @@
           track feature.icon;
           let i = $index
         ) {
-          <article class="card enter p-6" [style.--i]="i">
-            <span class="grid size-11 place-items-center rounded-2xl bg-brand-soft text-brand"
-              ><app-icon [name]="feature.icon" [size]="22"
-            /></span>
-            <h3 class="mt-4 text-[17px] font-semibold tracking-tight">{{ feature.title | t }}</h3>
+          <article class="enter border-t border-line-strong pt-5" [style.--i]="i">
+            <h3 class="flex items-center gap-2 text-[17px] font-semibold tracking-tight">
+              <app-icon [name]="feature.icon" [size]="18" class="text-brand" />{{
+                feature.title | t
+              }}
+            </h3>
             <p class="mt-1.5 text-sm text-ink-2">{{ feature.text | t }}</p>
           </article>
         }
@@ -133,16 +109,14 @@
         @if (specialties.isLoading()) {
           @for (n of [1, 2, 3, 4, 5]; track n) {
             <div class="card h-[118px] p-4">
-              <div class="skeleton size-10 rounded-xl"></div>
+              <div class="skeleton size-[22px] rounded-md"></div>
               <div class="skeleton mt-4 h-4 w-3/4"></div>
             </div>
           }
         }
         @for (specialty of specialties.value() ?? []; track specialty.id; let i = $index) {
           <div class="card enter flex h-[118px] flex-col p-4" [style.--i]="i">
-            <span class="grid size-10 place-items-center rounded-xl bg-sky-soft text-sky"
-              ><app-icon [name]="specialty.icon" [size]="20"
-            /></span>
+            <app-icon [name]="specialty.icon" [size]="22" class="text-ink-2" />
             <p class="mt-auto text-[15px] leading-snug font-semibold">{{ specialty.name }}</p>
           </div>
         }
