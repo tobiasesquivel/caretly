@@ -1,0 +1,112 @@
+@if (draft.loaded()) {
+  @let m = draft.model();
+  <section class="card max-w-2xl p-5 sm:p-6">
+    <h2 class="title mb-5">{{ 'settings.brand' | t }}</h2>
+    <div class="mb-5 flex items-center gap-4">
+      <span
+        class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-white shadow-raised"
+        [style.background]="m.brandColor"
+      >
+        @if (m.logoUrl; as logo) {
+          <img [src]="logo" alt="" class="size-full object-cover" width="64" height="64" />
+        } @else {
+          <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+            <path d="M27 12h10v15h15v10H37v15H27V37H12V27h15z" fill="currentColor" />
+          </svg>
+        }
+      </span>
+      <div class="flex flex-wrap gap-2">
+        <label
+          class="pressable inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] bg-sunken px-3 text-[13px] font-medium hover:bg-line"
+          [class.opacity-50]="draft.logoBusy()"
+        >
+          <app-icon name="image" [size]="16" />{{ 'settings.uploadLogo' | t }}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="sr-only"
+            (change)="uploadLogo($event)"
+            [disabled]="draft.logoBusy()"
+          />
+        </label>
+        @if (m.logoUrl) {
+          <button
+            appButton
+            size="sm"
+            variant="ghost"
+            [disabled]="draft.logoBusy()"
+            (click)="draft.removeLogo()"
+          >
+            {{ 'settings.removeLogo' | t }}
+          </button>
+        }
+      </div>
+    </div>
+    <app-field [label]="'settings.name' | t" for="c-name" [control]="draft.form.name">
+      <input id="c-name" class="input" [formField]="draft.form.name" />
+    </app-field>
+    <app-field [label]="'settings.tagline' | t" for="c-tagline" [optional]="true">
+      <input
+        id="c-tagline"
+        class="input"
+        maxlength="140"
+        [value]="m.tagline ?? ''"
+        (input)="draft.patch({ tagline: $any($event.target).value || null })"
+      />
+    </app-field>
+    <p class="mb-2 text-[13px] font-medium text-ink-2">{{ 'settings.brandColor' | t }}</p>
+    <div class="flex flex-wrap items-center gap-2.5">
+      @for (color of swatches; track color) {
+        <button
+          type="button"
+          (click)="setColor(color)"
+          class="grid size-9 cursor-pointer place-items-center rounded-full transition-transform active:scale-90"
+          style="
+            transition-timing-function: var(--ease-spring-bouncy);
+            transition-duration: var(--duration-bouncy);
+          "
+          [style.background]="color"
+          [style.transform]="m.brandColor === color ? 'scale(1.12)' : 'scale(1)'"
+          [attr.aria-label]="color"
+          [attr.aria-pressed]="m.brandColor === color"
+        >
+          @if (m.brandColor === color) {
+            <app-icon name="check" [size]="16" class="pop text-white" />
+          }
+        </button>
+      }
+      <label
+        class="relative grid size-9 cursor-pointer place-items-center overflow-hidden rounded-full bg-sunken text-ink-2 ring-1 ring-line-strong transition-colors hover:text-ink"
+        [attr.aria-label]="'settings.brandColor' | t"
+      >
+        <app-icon name="palette" [size]="18" />
+        <input
+          type="color"
+          class="absolute inset-0 size-full cursor-pointer opacity-0"
+          [value]="m.brandColor"
+          (input)="setColor($any($event.target).value)"
+        />
+      </label>
+      <span class="tabular ml-1 text-[13px] text-ink-2">{{ m.brandColor }}</span>
+    </div>
+    <div class="mt-5 rounded-2xl bg-sunken p-4" [style.--brand]="m.brandColor">
+      <div class="flex items-center gap-2">
+        <span
+          class="inline-flex h-9 items-center rounded-[10px] bg-brand px-3.5 text-[13px] font-medium text-white"
+          >{{ 'auth.signIn' | t }}</span
+        >
+        <span
+          class="inline-flex h-9 items-center rounded-[10px] bg-brand-soft px-3.5 text-[13px] font-medium text-brand-strong"
+          >{{ 'nav.book' | t }}</span
+        >
+      </div>
+    </div>
+  </section>
+} @else {
+  <div class="card h-[520px] max-w-2xl p-6">
+    <div class="skeleton h-5 w-32"></div>
+    <div class="skeleton mt-6 size-16 rounded-2xl"></div>
+    <div class="skeleton mt-6 h-11 w-full"></div>
+    <div class="skeleton mt-4 h-11 w-full"></div>
+  </div>
+}

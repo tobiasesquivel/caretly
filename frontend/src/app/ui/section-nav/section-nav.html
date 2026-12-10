@@ -1,0 +1,44 @@
+<nav
+  #nav
+  [attr.aria-label]="label()"
+  class="relative flex max-w-full gap-1 overflow-x-auto overscroll-x-contain border-b border-line [scrollbar-width:none]"
+  [class]="vertical() ? verticalClasses : ''"
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute top-0 left-0"
+    [class]="mark().vertical ? 'rounded-[10px] bg-sunken' : 'rounded-full bg-brand'"
+    [style.width.px]="mark().width"
+    [style.height.px]="mark().height"
+    [style.transform]="'translate(' + mark().x + 'px, ' + mark().y + 'px)'"
+    [style.opacity]="mark().ready ? 1 : 0"
+    [style.transition]="
+      mark().animate
+        ? 'transform var(--duration-snappy) var(--ease-spring-snappy), width var(--duration-snappy) var(--ease-spring-snappy)'
+        : 'none'
+    "
+  ></span>
+  @for (link of links(); track link.path; let i = $index) {
+    @if (vertical() && link.group && link.group !== links()[i - 1]?.group) {
+      <p
+        class="hidden px-3 pb-1.5 text-[12px] font-medium text-ink-3 lg:block"
+        [class.lg:pt-5]="i > 0"
+      >
+        {{ link.group }}
+      </p>
+    }
+    <a
+      #anchor
+      [routerLink]="link.path"
+      routerLinkActive
+      #active="routerLinkActive"
+      ariaCurrentWhenActive="page"
+      (isActiveChange)="activate(link.path, $event)"
+      class="relative z-[1] flex h-11 shrink-0 cursor-pointer items-center rounded-[10px] px-3 text-[14px] font-medium whitespace-nowrap transition-colors duration-200"
+      [class.text-ink]="active.isActive"
+      [class.text-ink-2]="!active.isActive"
+      [class.hover:text-ink]="!active.isActive"
+      >{{ link.label }}</a
+    >
+  }
+</nav>
