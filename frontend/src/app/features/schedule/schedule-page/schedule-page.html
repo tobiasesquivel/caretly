@@ -1,0 +1,225 @@
+<app-page-header [heading]="'schedule.title' | t" [subheading]="'schedule.subtitle' | t" />
+
+@if (!draft()) {
+  <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+    @for (n of [1, 2, 3, 4]; track n) {
+      <div class="card h-36 p-5">
+        <div class="skeleton h-5 w-32"></div>
+        <div class="skeleton mt-5 h-11 w-full"></div>
+      </div>
+    }
+  </div>
+} @else {
+  <section>
+    <h2 class="title mb-1">{{ 'schedule.weekly' | t }}</h2>
+    <div class="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
+      @for (d of days(); track d.day; let i = $index) {
+        <article
+          class="card enter p-4 sm:p-5"
+          [style.--i]="i"
+          [class.opacity-60]="!d.hours?.isOpen"
+        >
+          <header class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-[16px] font-semibold">{{ d.name }}</h3>
+              <p class="tabular text-[12.5px] text-ink-3">
+                @if (d.hours?.isOpen) {
+                  {{
+                    'schedule.clinicHours'
+                      | t: { opens: d.hours?.opens ?? '', closes: d.hours?.closes ?? '' }
+                  }}
+                } @else {
+                  {{ 'schedule.closedDay' | t }}
+                }
+              </p>
+            </div>
+            @if (d.hours?.isOpen && offerings().length) {
+              <button
+                type="button"
+                class="pressable inline-flex h-9 items-center gap-1 rounded-[10px] px-2.5 text-[13px] font-medium text-brand hover:bg-brand-soft"
+                (click)="addWindow(d.day)"
+              >
+                <app-icon name="plus" [size]="16" />{{ 'schedule.addWindow' | t }}
+              </button>
+            }
+          </header>
+          <div class="mt-3 space-y-2">
+            @for (item of d.windows; track item.index) {
+              <div
+                class="enter flex flex-wrap items-center gap-2 rounded-[14px] bg-sunken p-2"
+                animate.leave="item-leave"
+              >
+                <app-time-select
+                  [value]="item.w.starts"
+                  [min]="d.hours?.opens ?? '00:00'"
+                  [max]="d.hours?.closes ?? '23:45'"
+                  (valueChange)="setWindow(item.index, { starts: $event })"
+                  [label]="'schedule.from' | t"
+                />
+                <span class="text-ink-3">–</span>
+                <app-time-select
+                  [value]="item.w.ends"
+                  [min]="d.hours?.opens ?? '00:00'"
+                  [max]="d.hours?.closes ?? '23:45'"
+                  (valueChange)="setWindow(item.index, { ends: $event })"
+                  [label]="'schedule.to' | t"
+                />
+                @if (offerings().length > 1) {
+                  <select
+                    class="input h-10 min-w-0 flex-1 bg-surface"
+                    [value]="item.w.specialtyId"
+                    (change)="setWindow(item.index, { specialtyId: $any($event.target).value })"
+                    [attr.aria-label]="'schedule.specialty' | t"
+                  >
+                    @for (o of offerings(); track o.specialtyId) {
+                      <option
+                        [value]="o.specialtyId"
+                        [selected]="o.specialtyId === item.w.specialtyId"
+                      >
+                        {{ o.name }}
+                      </option>
+                    }
+                  </select>
+                } @else {
+                  <span class="flex-1 truncate px-1 text-[13px] text-ink-2">{{
+                    specialtyName(item.w.specialtyId)
+                  }}</span>
+                }
+                <button
+                  type="button"
+                  class="pressable grid size-10 place-items-center rounded-control text-ink-3 hover:bg-danger-soft hover:text-danger"
+                  (click)="removeWindow(item.index)"
+                  [attr.aria-label]="'common.remove' | t"
+                >
+                  <app-icon name="trash" [size]="17" />
+                </button>
+              </div>
+            } @empty {
+              @if (d.hours?.isOpen) {
+                <p
+                  class="rounded-[14px] border border-dashed border-line-strong px-3 py-3 text-center text-[13px] text-ink-3"
+                >
+                  {{ 'schedule.noWindows' | t }}
+                </p>
+              }
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <div class="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <section class="card p-5 sm:p-6">
+      <h2 class="title">{{ 'schedule.timeOff' | t }}</h2>
+      <p class="mt-1 text-[13.5px] text-ink-2">{{ 'schedule.timeOffHint' | t }}</p>
+      <ul class="mt-4 space-y-2">
+        @for (off of draft()!.timeOff; track $index; let i = $index) {
+          <li
+            class="enter flex items-center gap-3 rounded-[14px] bg-sunken p-3"
+            animate.leave="item-leave"
+          >
+            <app-icon name="calendar" [size]="18" class="text-ink-3" />
+            <span class="min-w-0 flex-1">
+              <span class="tabular block text-[14px] font-medium"
+                >{{ off.from | localDate: 'date' : true }} –
+                {{ off.to | localDate: 'date' : true }}</span
+              >
+              @if (off.note) {
+                <span class="block truncate text-[12.5px] text-ink-2">{{ off.note }}</span>
+              }
+            </span>
+            <button
+              type="button"
+              class="pressable grid size-9 place-items-center rounded-[10px] text-ink-3 hover:bg-danger-soft hover:text-danger"
+              (click)="removeTimeOff(i)"
+              [attr.aria-label]="'common.remove' | t"
+            >
+              <app-icon name="trash" [size]="16" />
+            </button>
+          </li>
+        } @empty {
+          <li class="text-[13.5px] text-ink-3">{{ 'schedule.noTimeOff' | t }}</li>
+        }
+      </ul>
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <input
+          type="date"
+          class="input h-10"
+          [value]="newOff().from"
+          (change)="newOff.set({ ...newOff(), from: $any($event.target).value })"
+          [attr.aria-label]="'schedule.from' | t"
+        />
+        <input
+          type="date"
+          class="input h-10"
+          [value]="newOff().to"
+          [min]="newOff().from"
+          (change)="newOff.set({ ...newOff(), to: $any($event.target).value })"
+          [attr.aria-label]="'schedule.to' | t"
+        />
+        <input
+          class="input h-10"
+          maxlength="100"
+          [placeholder]="'schedule.notePlaceholder' | t"
+          [value]="newOff().note ?? ''"
+          (input)="newOff.set({ ...newOff(), note: $any($event.target).value })"
+          [attr.aria-label]="'schedule.note' | t"
+        />
+        <button
+          appButton
+          variant="secondary"
+          size="sm"
+          class="!h-10"
+          [disabled]="!newOff().from"
+          (click)="addTimeOff()"
+        >
+          <app-icon name="plus" [size]="16" />{{ 'common.add' | t }}
+        </button>
+      </div>
+    </section>
+
+    <section class="card p-5 sm:p-6">
+      <h2 class="title">{{ 'schedule.offerings' | t }}</h2>
+      <p class="mt-1 text-[13.5px] text-ink-2">{{ 'schedule.offeringsHint' | t }}</p>
+      <ul class="mt-4 divide-y divide-line">
+        @for (o of offerings(); track o.specialtyId) {
+          <li class="flex items-center gap-3 py-3">
+            <span class="grid size-9 place-items-center rounded-xl bg-brand-soft text-brand"
+              ><app-icon [name]="o.icon" [size]="18"
+            /></span>
+            <span class="min-w-0 flex-1 truncate font-medium">{{ o.name }}</span>
+            <select
+              class="input tabular h-10 w-28"
+              [value]="o.minutes"
+              [disabled]="savingOfferings() !== null"
+              (change)="setMinutes(o, +$any($event.target).value)"
+              [attr.aria-label]="o.name"
+            >
+              @for (m of minuteOptions(); track m) {
+                <option [value]="m" [selected]="m === o.minutes">
+                  {{ 'common.minutes' | t: { count: m } }}
+                </option>
+              }
+            </select>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  @if (dirty()) {
+    <div
+      class="save-bar material fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-30 mx-auto flex max-w-xl items-center gap-3 rounded-2xl p-2.5 pl-4 shadow-overlay ring-1 ring-line lg:bottom-6 lg:left-[calc(268px+24px)]"
+      animate.leave="toast-leave"
+    >
+      <span class="flex-1 text-[14px] font-medium">{{ 'schedule.unsaved' | t }}</span>
+      <button appButton variant="ghost" size="sm" (click)="discard()">
+        {{ 'common.cancel' | t }}
+      </button>
+      <button appButton size="sm" [pending]="saving()" (click)="save()">
+        {{ 'common.save' | t }}
+      </button>
+    </div>
+  }
+}

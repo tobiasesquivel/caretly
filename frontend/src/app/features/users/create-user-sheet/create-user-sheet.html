@@ -1,0 +1,95 @@
+<app-sheet [(open)]="open" [heading]="'users.createTitle' | t" [width]="620">
+  <form (submit)="onSubmit($event)" novalidate>
+    <app-segmented
+      [options]="roles()"
+      [(value)]="role"
+      [stretch]="true"
+      class="mb-6"
+      [label]="'users.role' | t"
+    />
+    <div class="mb-6 flex gap-8">
+      <app-image-picker
+        [(value)]="avatar"
+        [label]="'auth.avatar' | t"
+        [name]="model().firstName + ' ' + model().lastName"
+        [size]="80"
+        [invalid]="attempted() && role() !== 'admin' && !avatar()"
+      />
+      @if (role() === 'patient') {
+        <app-image-picker
+          [(value)]="second"
+          [label]="'auth.secondImage' | t"
+          [name]="model().firstName + ' ' + model().lastName"
+          [size]="80"
+          [invalid]="attempted() && !second()"
+        />
+      }
+    </div>
+    <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+      <app-field [label]="'auth.firstName' | t" for="u-first" [control]="form.firstName"
+        ><input id="u-first" class="input" [formField]="form.firstName"
+      /></app-field>
+      <app-field [label]="'auth.lastName' | t" for="u-last" [control]="form.lastName"
+        ><input id="u-last" class="input" [formField]="form.lastName"
+      /></app-field>
+      <app-field [label]="'auth.nationalId' | t" for="u-dni" [control]="form.nationalId"
+        ><input id="u-dni" class="input tabular" inputmode="numeric" [formField]="form.nationalId"
+      /></app-field>
+      <app-field [label]="'auth.birthDate' | t" for="u-birth" [control]="form.birthDate"
+        ><input id="u-birth" type="date" class="input" [formField]="form.birthDate"
+      /></app-field>
+      <app-field [label]="'auth.email' | t" for="u-email" [control]="form.email"
+        ><input id="u-email" type="email" class="input" [formField]="form.email"
+      /></app-field>
+      <app-field
+        [label]="'auth.password' | t"
+        for="u-password"
+        [hint]="'auth.passwordHint' | t"
+        [control]="form.password"
+        ><input
+          id="u-password"
+          type="text"
+          class="input"
+          autocomplete="off"
+          [formField]="form.password"
+      /></app-field>
+      @if (role() === 'patient') {
+        <app-field [label]="'auth.insurance' | t" for="u-ins" [control]="form.insuranceId">
+          <select id="u-ins" class="input" [formField]="form.insuranceId">
+            <option value="" disabled>{{ 'auth.insurancePlaceholder' | t }}</option>
+            @for (i of insurances.value() ?? []; track i.id) {
+              <option [value]="i.id">{{ i.name }}</option>
+            }
+          </select>
+        </app-field>
+      }
+      @if (role() === 'specialist') {
+        <app-field [label]="'auth.specialties' | t" for="u-spec" [control]="form.specialtyId">
+          <select id="u-spec" class="input" [formField]="form.specialtyId">
+            <option value="" disabled>—</option>
+            @for (s of specialties.value() ?? []; track s.id) {
+              <option [value]="s.id">{{ s.name }}</option>
+            }
+          </select>
+        </app-field>
+      }
+    </div>
+    @if (attempted() && imagesMissing()) {
+      <p class="appear mb-3 text-[13px] text-danger">{{ 'validation.image' | t }}</p>
+    }
+    @if (error(); as message) {
+      <p
+        class="appear mb-3 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+        role="alert"
+      >
+        {{ message }}
+      </p>
+    }
+    <div class="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+      <button appButton type="button" variant="secondary" (click)="open.set(false)">
+        {{ 'common.cancel' | t }}
+      </button>
+      <button appButton type="submit" [pending]="pending()">{{ 'common.create' | t }}</button>
+    </div>
+  </form>
+</app-sheet>

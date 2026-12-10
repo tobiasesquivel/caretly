@@ -1,0 +1,13 @@
+global using Clinica.Infrastructure.Http;
+global using Clinica.Infrastructure.Persistence;
+global using Clinica.Shared;
+global using Clinica.Shared.Events;
+global using Clinica.Shared.Files;
+global using Clinica.Shared.Paging;
+global using Clinica.Shared.Security;
+global using Clinica.Shared.Text;
+global using ErrorOr;
+global using FluentValidation;
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;

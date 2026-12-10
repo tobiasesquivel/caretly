@@ -1,0 +1,36 @@
+<div class="flex justify-center gap-2 sm:gap-2.5" role="group" [attr.aria-label]="label() || null">
+  @for (digit of digits(); track $index; let i = $index) {
+    @if (i === length() / 2) {
+      <span class="w-1 self-center text-ink-3" aria-hidden="true">–</span>
+    }
+    <div class="relative">
+      <input
+        #cell
+        type="text"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        [attr.aria-label]="(label() || 'Código') + ' ' + (i + 1)"
+        [attr.aria-invalid]="invalid() || null"
+        [value]="digit"
+        (input)="onInput($event, i)"
+        (keydown)="onKeydown($event, i)"
+        (paste)="onPaste($event, i)"
+        (focus)="cell.select()"
+        class="input tabular h-14 w-11 px-0 text-center text-2xl font-semibold text-transparent caret-transparent sm:h-16 sm:w-12"
+      />
+      <span
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden text-2xl font-semibold text-ink"
+      >
+        @if (digit) {
+          <span
+            class="tabular block"
+            style="animation: digit-in var(--duration-snappy) var(--ease-spring-bouncy) both"
+            >{{ digit }}</span
+          >
+        }
+      </span>
+    </div>
+  }
+</div>

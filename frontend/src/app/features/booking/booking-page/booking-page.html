@@ -1,0 +1,361 @@
+@if (step() !== 'done') {
+  <app-page-header [heading]="'booking.title' | t" [subheading]="'booking.subtitle' | t" />
+
+  <ol class="mb-7 flex items-center gap-1.5" [attr.aria-label]="'booking.title' | t">
+    @for (s of steps(); track s; let i = $index) {
+      <li class="flex min-w-0 flex-1 flex-col gap-1.5">
+        <span class="h-1.5 overflow-hidden rounded-full bg-sunken">
+          <span
+            class="block h-full rounded-full bg-brand"
+            [style.transform]="i <= stepIndex() ? 'scaleX(1)' : 'scaleX(0)'"
+            style="
+              transform-origin: left;
+              transition: transform var(--duration-smooth) var(--ease-spring-smooth);
+            "
+          ></span>
+        </span>
+        <span
+          class="hidden truncate text-[12px] font-medium sm:block"
+          [class.text-ink]="i === stepIndex()"
+          [class.text-ink-3]="i !== stepIndex()"
+        >
+          {{ 'booking.step' + (s.charAt(0).toUpperCase() + s.slice(1)) | t }}
+        </span>
+      </li>
+    }
+  </ol>
+}
+
+@for (current of [step()]; track current) {
+  <div [class]="direction() === 'forward' ? 'step-forward' : 'step-back'">
+    @switch (current) {
+      @case ('patient') {
+        <h2 class="title mb-4">{{ 'booking.choosePatient' | t }}</h2>
+        <label class="relative mb-4 block max-w-md">
+          <app-icon
+            name="search"
+            [size]="18"
+            class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3"
+          />
+          <input
+            type="search"
+            class="input pl-10"
+            [placeholder]="'booking.searchPatient' | t"
+            [value]="patientQuery()"
+            (input)="patientQuery.set($any($event.target).value)"
+          />
+        </label>
+        <div class="card p-1.5" [class.opacity-60]="patients.isLoading()">
+          @for (p of patients.value() ?? []; track p.id) {
+            <button
+              type="button"
+              class="row-link flex w-full items-center gap-3 p-3 text-left"
+              (click)="choosePatient(p)"
+            >
+              <app-avatar [src]="p.avatarUrl" [name]="p.fullName" [size]="40" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-medium">{{ p.fullName }}</span>
+                <span class="tabular block truncate text-[13px] text-ink-2"
+                  >DNI {{ p.nationalId }}{{ p.insurance ? ' · ' + p.insurance : '' }}</span
+                >
+              </span>
+              <app-icon name="chevron-right" [size]="18" class="text-ink-3" />
+            </button>
+          } @empty {
+            @if (patients.isLoading()) {
+              @for (n of [1, 2, 3]; track n) {
+                <div class="flex items-center gap-3 p-3">
+                  <div class="skeleton size-10 rounded-full"></div>
+                  <div class="skeleton h-4 w-48"></div>
+                </div>
+              }
+            } @else {
+              <p class="p-6 text-center text-ink-2">{{ 'users.emptyTitle' | t }}</p>
+            }
+          }
+        </div>
+      }
+
+      @case ('specialty') {
+        <h2 class="title mb-4">{{ 'booking.chooseSpecialty' | t }}</h2>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          @if (specialties.isLoading()) {
+            @for (n of [1, 2, 3, 4, 5, 6, 7, 8]; track n) {
+              <div class="card h-[132px] p-4">
+                <div class="skeleton size-11 rounded-2xl"></div>
+                <div class="skeleton mt-5 h-4 w-3/4"></div>
+              </div>
+            }
+          }
+          @for (s of specialties.value() ?? []; track s.id; let i = $index) {
+            <button
+              type="button"
+              (click)="chooseSpecialty(s)"
+              [disabled]="s.specialistCount === 0"
+              class="card pressable enter group flex h-[132px] flex-col items-start p-4 text-left ring-2 transition-[box-shadow,opacity] hover:shadow-raised disabled:opacity-45"
+              [class.ring-brand]="specialty()?.id === s.id"
+              [class.ring-transparent]="specialty()?.id !== s.id"
+              [style.--i]="i"
+            >
+              <span
+                class="grid size-11 place-items-center rounded-2xl bg-brand-soft text-brand transition-transform duration-300 group-hover:scale-105"
+                ><app-icon [name]="s.icon" [size]="22"
+              /></span>
+              <span
+                class="mt-auto block max-w-full text-[15px] leading-snug font-semibold hyphens-auto"
+                >{{ s.name }}</span
+              >
+              <span class="block text-[12.5px] text-ink-3">{{
+                'booking.specialistsCount' | t: { count: s.specialistCount }
+              }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      @case ('specialist') {
+        <h2 class="title mb-4">{{ 'booking.chooseSpecialist' | t }}</h2>
+        @if (specialists.isLoading()) {
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            @for (n of [1, 2]; track n) {
+              <div class="card flex gap-4 p-5">
+                <div class="skeleton size-16 rounded-full"></div>
+                <div class="flex-1 space-y-2">
+                  <div class="skeleton h-5 w-40"></div>
+                  <div class="skeleton h-4 w-full"></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else if ((specialists.value() ?? []).length === 0) {
+          <div class="card">
+            <app-empty-state icon="stethoscope" [heading]="'booking.noSpecialists' | t" />
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            @for (sp of specialists.value() ?? []; track sp.id; let i = $index) {
+              <button
+                type="button"
+                (click)="chooseSpecialist(sp)"
+                class="card pressable enter flex items-start gap-4 p-5 text-left ring-2 transition-shadow hover:shadow-raised"
+                [class.ring-brand]="specialist()?.id === sp.id"
+                [class.ring-transparent]="specialist()?.id !== sp.id"
+                [style.--i]="i"
+              >
+                <app-avatar [src]="sp.avatarUrl" [name]="sp.fullName" [size]="60" />
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[17px] font-semibold tracking-tight">{{
+                    sp.fullName
+                  }}</span>
+                  @if (sp.bio) {
+                    <span class="mt-1 line-clamp-2 block text-[13.5px] text-ink-2">{{
+                      sp.bio
+                    }}</span>
+                  }
+                  <span class="mt-3 flex flex-wrap gap-1.5">
+                    @for (o of sp.specialties; track o.specialtyId) {
+                      <span
+                        class="inline-flex h-6 items-center gap-1 rounded-full bg-sunken px-2 text-[12px] text-ink-2"
+                      >
+                        <app-icon [name]="o.icon" [size]="13" />{{ o.name }} ·
+                        {{ 'common.minutes' | t: { count: o.minutes } }}
+                      </span>
+                    }
+                  </span>
+                </span>
+              </button>
+            }
+          </div>
+        }
+      }
+
+      @case ('time') {
+        <div class="mb-5 flex items-center gap-3">
+          @if (specialist(); as sp) {
+            <app-avatar [src]="sp.avatarUrl" [name]="sp.fullName" [size]="44" />
+            <div class="min-w-0">
+              <p class="truncate font-semibold">{{ sp.fullName }}</p>
+              <p class="text-[13px] text-ink-2">
+                {{ specialty()?.name }} · {{ 'common.minutes' | t: { count: minutes() } }}
+              </p>
+            </div>
+          }
+        </div>
+        @if (slots.isLoading()) {
+          <div class="scroll-x pb-2">
+            @for (n of [1, 2, 3, 4, 5, 6, 7]; track n) {
+              <div class="skeleton h-[84px] w-[68px] shrink-0 rounded-2xl"></div>
+            }
+          </div>
+          <div class="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
+            @for (n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track n) {
+              <div class="skeleton h-12 rounded-control"></div>
+            }
+          </div>
+        } @else if ((slots.value()?.days ?? []).length === 0) {
+          <div class="card">
+            <app-empty-state
+              icon="calendar"
+              [heading]="
+                'booking.noSlots' | t: { days: clinic.settings()?.bookingWindowDays ?? 15 }
+              "
+            >
+              <button appButton variant="secondary" (click)="go('specialist')">
+                {{ 'booking.chooseSpecialist' | t }}
+              </button>
+            </app-empty-state>
+          </div>
+        } @else {
+          <h2 class="eyebrow mb-3">{{ 'booking.chooseDay' | t }}</h2>
+          <div
+            class="scroll-x -mx-4 px-4 pb-2 sm:mx-0 sm:px-0"
+            role="listbox"
+            [attr.aria-label]="'booking.chooseDay' | t"
+          >
+            @for (d of slots.value()?.days ?? []; track d.date; let i = $index) {
+              <button
+                type="button"
+                role="option"
+                [attr.aria-selected]="selectedDay()?.date === d.date"
+                (click)="day.set(d.date)"
+                [disabled]="freeCount(d.slots) === 0"
+                class="enter flex w-[68px] shrink-0 snap-start flex-col items-center rounded-2xl py-2.5 transition-[background-color,color,transform] duration-300 active:scale-95 disabled:opacity-40"
+                style="transition-timing-function: var(--ease-spring-snappy)"
+                [style.--i]="i"
+                [class.bg-brand]="selectedDay()?.date === d.date"
+                [class.text-brand-ink]="selectedDay()?.date === d.date"
+                [class.shadow-raised]="selectedDay()?.date === d.date"
+                [class.bg-surface]="selectedDay()?.date !== d.date"
+                [class.shadow-card]="selectedDay()?.date !== d.date"
+              >
+                <span class="text-[11px] font-semibold uppercase opacity-75">{{
+                  d.date | localDate: 'weekday' : true
+                }}</span>
+                <span class="tabular text-[22px] leading-tight font-semibold">{{
+                  d.date.slice(8, 10)
+                }}</span>
+                <span class="tabular text-[11px] opacity-75">{{ freeCount(d.slots) }}</span>
+              </button>
+            }
+          </div>
+
+          @if (selectedDay(); as d) {
+            <h2 class="eyebrow mt-6 mb-3">{{ d.date | localDate: 'long' : true }}</h2>
+            @for (key of [d.date]; track key) {
+              <div class="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
+                @for (slot of d.slots; track slot.startsAt; let i = $index) {
+                  <button
+                    type="button"
+                    [disabled]="!slot.available"
+                    (click)="chooseTime(slot.startsAt)"
+                    class="pressable enter tabular h-12 rounded-control text-[15px] font-medium ring-1 transition-colors disabled:cursor-not-allowed disabled:text-ink-3 disabled:line-through disabled:ring-transparent enabled:hover:ring-brand"
+                    [style.--i]="i"
+                    [class.bg-brand]="time() === slot.startsAt"
+                    [class.text-brand-ink]="time() === slot.startsAt"
+                    [class.ring-transparent]="time() === slot.startsAt"
+                    [class.bg-surface]="time() !== slot.startsAt && slot.available"
+                    [class.ring-line-strong]="time() !== slot.startsAt"
+                    [class.bg-sunken]="!slot.available"
+                  >
+                    {{ slot.startsAt | localDate: 'time' }}
+                  </button>
+                }
+              </div>
+            }
+          }
+        }
+      }
+
+      @case ('confirm') {
+        <h2 class="title mb-4">{{ 'booking.summary' | t }}</h2>
+        <div class="card max-w-xl p-5 sm:p-6">
+          <div class="flex items-start gap-4">
+            <span
+              class="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand"
+              ><app-icon [name]="specialty()?.icon ?? 'stethoscope'" [size]="26"
+            /></span>
+            <div>
+              <p class="text-[22px] leading-tight font-semibold tracking-tight">
+                {{ time() | localDate: 'long' }}
+              </p>
+              <p class="tabular mt-0.5 text-ink-2">
+                {{ time() | localDate: 'time' }} · {{ 'common.minutes' | t: { count: minutes() } }}
+              </p>
+            </div>
+          </div>
+          <dl class="mt-5 divide-y divide-line rounded-2xl bg-sunken text-[15px]">
+            @if (patient(); as p) {
+              <div class="flex justify-between gap-4 p-3.5">
+                <dt class="text-ink-2">{{ 'appointments.patient' | t }}</dt>
+                <dd class="text-right font-medium">{{ p.fullName }}</dd>
+              </div>
+            }
+            <div class="flex justify-between gap-4 p-3.5">
+              <dt class="text-ink-2">{{ 'appointments.specialty' | t }}</dt>
+              <dd class="text-right font-medium">{{ specialty()?.name }}</dd>
+            </div>
+            <div class="flex justify-between gap-4 p-3.5">
+              <dt class="text-ink-2">{{ 'appointments.specialist' | t }}</dt>
+              <dd class="text-right font-medium">{{ specialist()?.fullName }}</dd>
+            </div>
+          </dl>
+          @if (needsCaptcha()) {
+            <app-captcha class="mt-4" [(value)]="captcha" />
+          }
+          <div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button appButton variant="secondary" size="lg" (click)="back()">
+              {{ 'common.back' | t }}
+            </button>
+            <button appButton size="lg" [pending]="pending()" (click)="confirm()">
+              <app-icon name="check" [size]="18" />{{ 'booking.confirm' | t }}
+            </button>
+          </div>
+        </div>
+      }
+
+      @case ('done') {
+        <div class="mx-auto flex max-w-md flex-col items-center pt-10 text-center sm:pt-16">
+          <span
+            class="success-ring grid size-24 place-items-center rounded-full bg-success text-white"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="48"
+              height="48"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m5 12.5 4.5 4.5L19 7" pathLength="1" class="check-draw" />
+            </svg>
+          </span>
+          <h1 class="title-large blur-in mt-6" style="animation-delay: 200ms">
+            {{ 'booking.successTitle' | t }}
+          </h1>
+          @if (booked(); as b) {
+            <p class="blur-in mt-2 text-ink-2" style="animation-delay: 280ms">
+              {{ b.startsAt | localDate: 'long' }} · {{ b.startsAt | localDate: 'time' }}
+            </p>
+            <p class="blur-in mt-1 text-ink-2" style="animation-delay: 320ms">
+              {{ 'booking.successText' | t: { name: b.specialist.fullName } }}
+            </p>
+          }
+          <div class="blur-in mt-8 flex flex-col gap-2 sm:flex-row" style="animation-delay: 400ms">
+            <a appButton routerLink="/app/turnos">{{ 'booking.viewAppointments' | t }}</a>
+            <button appButton variant="secondary" (click)="restart()">
+              {{ 'booking.bookAnother' | t }}
+            </button>
+          </div>
+        </div>
+      }
+    }
+    @if (step() !== 'done' && stepIndex() > 0 && step() !== 'confirm') {
+      <button appButton variant="ghost" class="mt-6" (click)="back()">
+        <app-icon name="chevron-left" [size]="18" />{{ 'common.back' | t }}
+      </button>
+    }
+  </div>
+}

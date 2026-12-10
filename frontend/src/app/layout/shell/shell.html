@@ -1,0 +1,156 @@
+<a
+  href="#contenido"
+  class="sr-only z-[90] rounded-lg bg-brand px-4 py-2 text-brand-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+  >{{ 'common.skipToContent' | t }}</a
+>
+
+<div class="min-h-dvh lg:grid lg:grid-cols-[268px_minmax(0,1fr)]">
+  <aside
+    class="material sticky top-0 z-30 hidden h-dvh flex-col border-r border-line px-4 pt-5 pb-4 lg:flex"
+    style="view-transition-name: sidebar"
+  >
+    <a routerLink="/app" class="rounded-xl px-2 py-1">
+      <app-clinic-mark [showTagline]="true" />
+    </a>
+
+    <nav class="relative mt-7 flex flex-col gap-0.5" [attr.aria-label]="'common.menu' | t">
+      <span
+        aria-hidden="true"
+        class="absolute inset-x-0 top-0 rounded-[12px] bg-brand-soft"
+        [style.height.px]="sidePill().height"
+        [style.transform]="'translateY(' + sidePill().y + 'px)'"
+        [style.opacity]="sidePill().visible ? 1 : 0"
+        style="
+          transition:
+            transform var(--duration-snappy) var(--ease-spring-snappy),
+            opacity 200ms ease;
+        "
+      ></span>
+      @for (item of items(); track item.path; let i = $index) {
+        <a
+          #sideLink
+          [routerLink]="item.path"
+          [attr.aria-current]="activeIndex() === i ? 'page' : null"
+          class="pressable relative flex h-11 items-center gap-3 rounded-[12px] px-3 text-[15px] font-medium transition-colors duration-200"
+          [class.text-brand-strong]="activeIndex() === i"
+          [class.text-ink-2]="activeIndex() !== i"
+          [class.hover:text-ink]="activeIndex() !== i"
+        >
+          <app-icon [name]="item.icon" [size]="20" [stroke]="activeIndex() === i ? 2 : 1.75" />
+          {{ item.label | t }}
+        </a>
+      }
+    </nav>
+
+    @if (session.role() === 'admin') {
+      <a
+        routerLink="/app/pedir-turno"
+        class="pressable mt-6 flex h-11 items-center justify-center gap-2 rounded-[12px] bg-brand text-[15px] font-medium text-brand-ink shadow-[0_4px_14px_-4px_color-mix(in_oklab,var(--brand)_60%,transparent)] hover:bg-brand-hover"
+      >
+        <app-icon name="calendar-plus" [size]="18" />{{ 'nav.book' | t }}
+      </a>
+    }
+
+    <div class="mt-auto">
+      @if (session.me(); as me) {
+        <button
+          type="button"
+          popovertarget="account-menu"
+          class="row-link flex w-full items-center gap-3 p-2 text-left"
+        >
+          <app-avatar [src]="me.avatarUrl" [name]="me.fullName" [size]="36" />
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-semibold">{{ me.fullName }}</span>
+            <span class="block truncate text-[12px] text-ink-3">{{ 'roles.' + me.role | t }}</span>
+          </span>
+          <app-icon name="more" [size]="18" class="text-ink-3" />
+        </button>
+      }
+    </div>
+  </aside>
+
+  <div
+    #menu
+    id="account-menu"
+    popover
+    class="account-popover m-0 w-[248px] rounded-[18px] bg-surface p-4 text-ink shadow-overlay ring-1 ring-line"
+  >
+    <app-account-panel (navigated)="closeMenu(menu)" />
+  </div>
+
+  <div class="min-w-0 overflow-x-clip">
+    <header
+      class="material sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line px-4 pt-[env(safe-area-inset-top)] lg:hidden"
+      style="view-transition-name: topbar"
+    >
+      <a routerLink="/app" class="min-w-0"><app-clinic-mark /></a>
+      @if (session.me(); as me) {
+        <button
+          type="button"
+          (click)="accountOpen.set(true)"
+          class="pressable rounded-full"
+          [attr.aria-label]="'common.menu' | t"
+        >
+          <app-avatar [src]="me.avatarUrl" [name]="me.fullName" [size]="34" />
+        </button>
+      }
+    </header>
+
+    <main
+      id="contenido"
+      tabindex="-1"
+      class="mx-auto w-full max-w-[1120px] overflow-x-clip px-4 pt-6 pb-[calc(env(safe-area-inset-bottom)+104px)] outline-none sm:px-6 lg:px-10 lg:pt-10 lg:pb-16"
+      style="view-transition-name: page"
+    >
+      <router-outlet />
+    </main>
+  </div>
+</div>
+
+<nav
+  class="material fixed inset-x-0 bottom-0 z-40 border-t border-line pb-[env(safe-area-inset-bottom)] lg:hidden"
+  style="view-transition-name: tabbar"
+  [attr.aria-label]="'common.menu' | t"
+>
+  <div
+    class="relative mx-auto grid max-w-lg px-2 pt-1.5 pb-1"
+    [style.grid-template-columns]="'repeat(' + items().length + ', minmax(0, 1fr))'"
+  >
+    <span
+      aria-hidden="true"
+      class="absolute top-1.5 left-0 h-8 rounded-full bg-brand-soft"
+      [style.width.px]="tabPill().width - 24"
+      [style.transform]="'translateX(' + (tabPill().x + 12) + 'px)'"
+      [style.opacity]="tabPill().visible ? 1 : 0"
+      style="
+        transition:
+          transform var(--duration-snappy) var(--ease-spring-snappy),
+          opacity 200ms ease;
+      "
+    ></span>
+    @for (item of items(); track item.path; let i = $index) {
+      <a
+        #tabLink
+        [routerLink]="item.path"
+        [attr.aria-current]="activeIndex() === i ? 'page' : null"
+        class="relative flex flex-col items-center gap-0.5 pb-1 text-[10.5px] font-medium transition-colors active:scale-95"
+        style="
+          transition:
+            transform var(--duration-snappy) var(--ease-spring-snappy),
+            color 200ms ease;
+        "
+        [class.text-brand-strong]="activeIndex() === i"
+        [class.text-ink-3]="activeIndex() !== i"
+      >
+        <span class="grid h-8 place-items-center"
+          ><app-icon [name]="item.icon" [size]="22" [stroke]="activeIndex() === i ? 2 : 1.75"
+        /></span>
+        <span class="max-w-full truncate">{{ item.label | t }}</span>
+      </a>
+    }
+  </div>
+</nav>
+
+<app-sheet [(open)]="accountOpen" [heading]="'common.menu' | t">
+  <app-account-panel (navigated)="accountOpen.set(false)" />
+</app-sheet>

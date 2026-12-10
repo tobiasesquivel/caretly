@@ -1,0 +1,122 @@
+# Sistema de diseño
+
+Cómo se ve, se mueve y se comporta la interfaz. Los valores viven en `frontend/src/styles.css` (tokens de Tailwind v4); este archivo explica el porqué y las reglas. Si un valor cambia, cambia en los dos.
+
+## Principios
+
+1. **Blanco primero, azul clínico.** La app se siente como una clínica limpia: fondo casi blanco, tarjetas blancas, un solo azul de marca y celeste como acento. El color se usa para significar (estado, acción principal), no para decorar.
+2. **Respuesta inmediata.** Todo control reacciona al apretar (`pointerdown`), no al soltar. Toda acción se ve hecha al instante (UI optimista) y se revierte si el servidor dice que no.
+3. **Movimiento con física.** Las transiciones usan resortes (curvas `linear()` generadas por `tools/springs.mjs`) que arrancan desde donde está el elemento. Nada rebota sin motivo: el resorte por defecto es críticamente amortiguado.
+4. **Nada salta.** Las cargas reservan el espacio final con skeletons; los números usan cifras tabulares; las imágenes tienen tamaño fijo. Cero layout shift.
+5. **Configurable sin romperse.** El color de marca lo elige la clínica; todos los tonos derivados salen de él con `color-mix`, así cualquier azul, verde o violeta se ve bien en claro y en oscuro.
+
+## Color
+
+Los nombres son semánticos: un componente nunca usa un color crudo.
+
+| Token (clase Tailwind) | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `canvas` | `#F5F7FA` | `#0A0D14` | Fondo de la app |
+| `surface` | `#FFFFFF` | `#121722` | Tarjetas, hojas, menús |
+| `sunken` | `#EEF2F7` | `#1A2030` | Campos, pistas de segmented control, skeleton |
+| `line` | `rgb(15 23 42 / 0.08)` | `rgb(255 255 255 / 0.08)` | Bordes y separadores |
+| `ink` | `#0B1220` | `#F2F5FA` | Texto principal |
+| `ink-2` | `#566074` | `#A2ACBE` | Texto secundario |
+| `ink-3` | `#8A94A6` | `#6E7890` | Texto terciario, placeholders |
+| `brand` | `var(--brand)`, por defecto `#0A6CF1` | el mismo, aclarado 15% | Acción principal, foco, selección |
+| `brand-soft` | brand al 10% sobre blanco | brand al 18% sobre negro | Fondos de selección, badges |
+| `sky` | `#0EA5E9` | `#38BDF8` | Acento: gráficos secundarios, ilustraciones |
+| `success` / `success-soft` | `#12A150` | `#34D399` | Realizado, aceptado, guardado |
+| `warning` / `warning-soft` | `#D97706` | `#FBBF24` | Pendiente, por vencer |
+| `danger` / `danger-soft` | `#DC2626` | `#F87171` | Cancelar, rechazar, errores |
+
+- **Estados de turno:** `pending` = warning, `accepted` = brand, `completed` = success, `cancelled` = ink-3 (gris), `rejected` = danger. Siempre con texto, nunca solo color.
+- **Contraste:** texto sobre `surface` cumple WCAG AA (4.5:1). `ink-3` solo para texto no esencial.
+- **Tema:** claro, oscuro o sistema. Se guarda por persona en el navegador y se aplica antes del primer pintado (script inline en `index.html`), así no hay destello.
+- **Color de marca de la clínica:** `--brand` se reemplaza en `:root` al cargar `GET /clinic`. El texto sobre brand es blanco; si la clínica elige un color muy claro, el frontend calcula el contraste y usa `ink`.
+
+## Tipografía
+
+- **Fuente:** Inter variable, servida desde la app (sin CDN). Respaldo: `-apple-system, "SF Pro Text", "Segoe UI", system-ui`.
+- **Escala:** 12 (pie), 13 (secundario), 15 (cuerpo), 17 (destacado), 20 (título de tarjeta), 28 (título de página), 34 (título grande de pantalla).
+- **Tracking:** negativo en tamaños grandes (`-0.022em` en 28 y 34, `-0.011em` en 20), cero en cuerpo.
+- **Peso:** 400 cuerpo, 500 etiquetas, 600 títulos. Nunca 800 o 900.
+- **Números:** `tabular-nums` en horas, fechas, contadores y tablas.
+
+## Forma y profundidad
+
+- **Radios:** 20 px tarjetas y hojas, 14 px controles grandes, 12 px campos y botones, 999 px pills y avatares.
+- **Sombras:** suaves y en capas. `shadow-card` (reposo), `shadow-raised` (menús, popovers), `shadow-overlay` (diálogos). En oscuro, la profundidad sale del tono de la superficie, no de la sombra.
+- **Material:** la barra lateral, la barra inferior móvil y el encabezado fijo usan blanco translúcido con `backdrop-filter: blur(20px) saturate(180%)`. Nunca dos capas translúcidas apiladas. Con `prefers-reduced-transparency` pasan a sólido.
+- **Espaciado:** múltiplos de 4. Contenido con márgenes de 16 px en móvil, 24 px en tablet, 32 px en escritorio. Ancho máximo de lectura 1120 px.
+
+## Movimiento
+
+Los resortes se generan con `node tools/springs.mjs` y se pegan en `styles.css`.
+
+| Token | Resorte | Duración | Uso |
+|---|---|---|---|
+| `--ease-spring-snappy` | respuesta 0.30 s, amortiguación 1 | 405 ms | Controles: pill de segmented, switch, check, presión |
+| `--ease-spring-smooth` | respuesta 0.42 s, amortiguación 1 | 570 ms | Paneles, hojas, acordeones, cambio de ruta |
+| `--ease-spring-bouncy` | respuesta 0.40 s, amortiguación 0.78 | 505 ms | Solo celebraciones: turno reservado, código verificado |
+| `--ease-spring-gentle` | respuesta 0.55 s, amortiguación 0.9 | 510 ms | Entradas de contenido (blur-in, listas escalonadas) |
+| `--ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | 150 a 250 ms | Opacidad y color |
+
+Reglas:
+
+- **Qué se anima:** `transform`, `opacity` y `filter`. Nunca `width`, `height`, `top` ni `left` (salvo `height: auto` con `interpolate-size`, en acordeones).
+- **Presión:** botones, tarjetas clicables y filas hacen `scale(0.97)` en `:active` con `snappy`. Sin retardo.
+- **Origen:** un menú o popover crece desde su disparador (`transform-origin` en el borde del botón). Una hoja móvil sube desde abajo.
+- **Entradas:** `@starting-style` para aparecer (opacidad 0, `translateY(8px)`, `blur(6px)`). Las listas entran escalonadas 30 ms por ítem, máximo 8 ítems escalonados, solo con opacidad y desplazamiento: el blur queda para elementos sueltos (la página, un aviso), porque varias tarjetas con blur a la vez obligan a la GPU a redibujarlas en cada frame.
+- **Fondo de hojas:** la hoja oscurece el fondo sin blur, como las hojas de iOS. El blur de pantalla completa era lo único caro medido al abrirla.
+- **Cambio de ruta:** View Transitions de Angular (`withViewTransitions`). El contenido sale con fade corto (120 ms) y entra con desplazamiento de 12 px y blur, con `smooth`. La barra lateral queda quieta (`view-transition-name` propio).
+- **Layout:** cuando una fila se mueve de grupo (turno pasa de "Pendientes" a "Aceptados"), la directiva `flip` anima su posición con WAAPI desde donde estaba.
+- **Indicadores deslizantes:** el pill de segmented controls, tabs y selector de días se mueve con `snappy`, nunca salta.
+- **Números:** contadores y totales cambian con rueda de dígitos (`number-roll`), cada dígito con `snappy`.
+- **Interrupción:** toda animación se puede interrumpir. Las transiciones CSS lo hacen solas; las de WAAPI leen la posición actual antes de arrancar la nueva.
+- **Medición:** `node frontend/scripts/motion.mjs [--mobile]` mide frames y layout shift de cada interacción clave con la GPU real, en primera visita y en caliente; `node frontend/scripts/tour.mjs` recorre cada pantalla por rol, tema y tamaño y reporta CLS, desbordes horizontales y errores de consola. Los dos leen `BASE_URL`.
+- **Movimiento reducido:** con `prefers-reduced-motion` todo pasa a fundido de 150 ms sin desplazamientos, sin blur y sin rueda de dígitos.
+
+## Componentes (`frontend/src/app/ui/`)
+
+| Componente | Qué es |
+|---|---|
+| `button` | Botón con variantes `primary` (brand), `secondary` (sunken), `ghost`, `danger`; tamaños `sm`, `md`, `lg`; estado `pending` que conserva el ancho. |
+| `field`, `text-input`, `textarea` | Etiqueta arriba, ayuda o error abajo con altura reservada. El error aparece al salir del campo, no mientras escribís. |
+| `segmented` | Control de opciones excluyentes con pill deslizante. Reemplaza selects de 2 a 5 opciones. |
+| `chip-group` | Selector de chips (días, especialidades, filtros) con selección deslizante. |
+| `switch`, `checkbox`, `slider`, `stars` | Controles con animación de estado. |
+| `otp-input` | Seis casillas para el código de verificación, con pegado, rueda de dígitos y reenvío con cuenta regresiva. |
+| `avatar` | Imagen redonda con iniciales de respaldo y tamaño fijo. |
+| `status-pill` | Estado de turno con punto de color y texto. |
+| `card`, `section` | Contenedores con radio 20 y título. |
+| `skeleton` | Bloque con brillo que ocupa el tamaño final del contenido. |
+| `sheet` | Diálogo nativo (`<dialog>`) que en móvil es hoja inferior y en escritorio es diálogo centrado. |
+| `menu` | Popover nativo (`popover`) anclado al disparador. |
+| `toast` | Avisos abajo al centro, con acción "Deshacer" para acciones destructivas. |
+| `empty-state` | Ícono, título, explicación y una acción. |
+| `accordion` | Sección plegable con altura animada. |
+| `number-roll` | Número con rueda de dígitos. |
+| `copy-button` | Botón que se transforma en "Copiado" con check. |
+| `chart-bar`, `chart-line`, `chart-donut` | Gráficos SVG propios, con tooltip, animación de entrada y exportación a PNG. |
+| `captcha` | Desafío de la clínica con botón para pedir otro. |
+| `image-picker` | Elegir, recortar al cuadrado y achicar una imagen antes de subirla. |
+| `icon` | Set de íconos SVG en línea (trazo 1.75, 24 px). |
+
+## Estados y UX
+
+- **Carga:** skeleton con la forma final. Nunca un spinner de página. Un botón que envía muestra un indicador dentro y conserva su ancho.
+- **UI optimista:** aceptar, rechazar, cancelar, calificar, cambiar estado de usuario y guardar configuración se ven aplicados al instante. Si el servidor falla, el cambio vuelve atrás con un toast que explica por qué.
+- **Deshacer en vez de confirmar:** acciones reversibles (deshabilitar un usuario, desactivar una especialidad) se hacen ya y ofrecen "Deshacer" 5 segundos. Acciones irreversibles (cancelar un turno, rechazarlo) piden el motivo en una hoja, que ya funciona como confirmación.
+- **Errores:** cerca de donde ocurrieron. Validación en línea por campo; errores del servidor en el formulario con el texto del `code` traducido; errores de red en toast con "Reintentar".
+- **Vacíos:** cada lista vacía dice qué falta y ofrece la acción para resolverlo ("Todavía no tenés turnos. Pedí uno").
+- **Carreras:** cada pedido que puede quedar viejo se cancela al pedir el siguiente (`switchMap`, `resource`). Los botones de envío se bloquean mientras envían y los altas llevan `Idempotency-Key`.
+- **Orientación:** título grande por pantalla, migas en pantallas de detalle, la pestaña activa marcada en la navegación.
+
+## Accesibilidad
+
+- Navegable con teclado: foco visible (anillo brand de 2 px con separación), orden lógico, `Escape` cierra hojas y menús.
+- Roles y etiquetas ARIA en controles propios (`radiogroup` para segmented, `switch`, `slider`).
+- Objetivos táctiles de 44 px como mínimo.
+- `prefers-reduced-motion`, `prefers-reduced-transparency` y `prefers-contrast: more` respetados.
+- Textos traducidos en español, inglés y portugués; fechas y números con el formato del idioma y la zona horaria de la clínica.

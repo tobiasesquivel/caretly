@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Platform/">
+    <Project Path="Platform/Clinica.Platform.csproj" />
+  </Folder>
+  <Folder Name="/Hosts/">
+    <Project Path="Hosts/Monolith/Clinica.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Clinica.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,96 @@
+<app-page-header [heading]="'appointments.title' | t" [subheading]="subtitle() | t">
+  @if (session.role() === 'patient' || session.role() === 'admin') {
+    <a appButton routerLink="/app/pedir-turno"
+      ><app-icon name="calendar-plus" [size]="18" />{{ 'nav.book' | t }}</a
+    >
+  }
+</app-page-header>
+
+<div class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+  <app-segmented [options]="views()" [(value)]="view" [label]="'appointments.title' | t" />
+  <label class="relative block w-full lg:max-w-sm">
+    <app-icon
+      name="search"
+      [size]="18"
+      class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3"
+    />
+    <input
+      type="search"
+      class="input pl-10"
+      [placeholder]="'appointments.searchPlaceholder' | t"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+      [attr.aria-label]="'common.search' | t"
+    />
+  </label>
+</div>
+<app-segmented
+  class="mb-6"
+  [options]="statuses()"
+  [(value)]="status"
+  size="sm"
+  [label]="'appointments.allStatuses' | t"
+/>
+
+@if (list.loading() && list.items().length === 0) {
+  <div class="card divide-y divide-line p-2">
+    @for (n of [1, 2, 3, 4, 5]; track n) {
+      <div class="flex items-center gap-4 p-3.5">
+        <div class="skeleton h-[52px] w-16 rounded-[14px]"></div>
+        <div class="flex-1 space-y-2">
+          <div class="skeleton h-4 w-40"></div>
+          <div class="skeleton h-3.5 w-56"></div>
+        </div>
+        <div class="skeleton h-6 w-20 rounded-full"></div>
+      </div>
+    }
+  </div>
+} @else if (list.items().length === 0) {
+  <div class="card">
+    <app-empty-state
+      icon="calendar"
+      [heading]="'appointments.emptyTitle' | t"
+      [text]="(filtered() ? 'appointments.emptyFiltered' : 'appointments.emptyPatient') | t"
+    >
+      @if (session.role() === 'patient' && !filtered()) {
+        <a appButton routerLink="/app/pedir-turno">{{ 'booking.title' | t }}</a>
+      }
+    </app-empty-state>
+  </div>
+} @else {
+  <div class="space-y-6 transition-opacity duration-200" [class.opacity-60]="list.loading()">
+    @for (group of groups(); track group.key) {
+      <section class="enter">
+        <h2 class="mb-2 px-1 text-[13px] font-semibold text-ink-2">{{ group.label }}</h2>
+        <div class="card p-1.5" appFlip>
+          @for (appointment of group.items; track appointment.id) {
+            <app-appointment-row
+              [attr.data-flip]="appointment.id"
+              [appointment]="appointment"
+              [viewer]="session.role() ?? 'patient'"
+              (open)="open($event)"
+            />
+          }
+        </div>
+      </section>
+    }
+  </div>
+  @if (list.hasMore()) {
+    <div class="mt-6 flex justify-center" (appInfiniteScroll)="list.loadMore()">
+      <button
+        appButton
+        variant="secondary"
+        [pending]="list.loadingMore()"
+        (click)="list.loadMore()"
+      >
+        {{ 'common.loadMore' | t }}
+      </button>
+    </div>
+  }
+}
+
+<app-appointment-sheet
+  [appointment]="selected()"
+  [(open)]="sheetOpen"
+  (changed)="onChanged($event)"
+/>

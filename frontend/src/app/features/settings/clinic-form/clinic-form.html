@@ -1,0 +1,292 @@
+@if (!loaded()) {
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    @for (n of [1, 2, 3, 4]; track n) {
+      <div class="card h-64 p-6">
+        <div class="skeleton h-5 w-32"></div>
+        <div class="skeleton mt-6 h-11 w-full"></div>
+        <div class="skeleton mt-4 h-11 w-full"></div>
+      </div>
+    }
+  </div>
+} @else {
+  @if (model().demoEnabled) {
+    <p class="mb-4 flex items-center gap-2 rounded-2xl bg-sky-soft px-4 py-3 text-[14px] text-ink">
+      <app-icon name="sparkles" [size]="18" class="text-sky" />{{ 'settings.demoOn' | t }}
+    </p>
+  }
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <section class="card p-5 sm:p-6">
+      <h2 class="title mb-5">{{ 'settings.brand' | t }}</h2>
+      <div class="mb-5 flex items-center gap-4">
+        <span
+          class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-white shadow-raised"
+          [style.background]="model().brandColor"
+        >
+          @if (model().logoUrl; as logo) {
+            <img [src]="logo" alt="" class="size-full object-cover" width="64" height="64" />
+          } @else {
+            <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
+              <path d="M27 12h10v15h15v10H37v15H27V37H12V27h15z" fill="currentColor" />
+            </svg>
+          }
+        </span>
+        <div class="flex flex-wrap gap-2">
+          <label
+            class="pressable inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-[10px] bg-sunken px-3 text-[13px] font-medium hover:bg-line"
+            [class.opacity-50]="logoBusy()"
+          >
+            <app-icon name="image" [size]="16" />{{ 'settings.uploadLogo' | t }}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              class="sr-only"
+              (change)="uploadLogo($event)"
+              [disabled]="logoBusy()"
+            />
+          </label>
+          @if (model().logoUrl) {
+            <button
+              appButton
+              size="sm"
+              variant="ghost"
+              [disabled]="logoBusy()"
+              (click)="removeLogo()"
+            >
+              {{ 'settings.removeLogo' | t }}
+            </button>
+          }
+        </div>
+      </div>
+      <app-field [label]="'settings.name' | t" for="c-name" [control]="form.name">
+        <input id="c-name" class="input" [formField]="form.name" />
+      </app-field>
+      <app-field [label]="'settings.tagline' | t" for="c-tagline" [optional]="true">
+        <input
+          id="c-tagline"
+          class="input"
+          maxlength="140"
+          [value]="model().tagline ?? ''"
+          (input)="model.set({ ...model(), tagline: $any($event.target).value || null })"
+        />
+      </app-field>
+      <p class="mb-2 text-[13px] font-medium text-ink-2">{{ 'settings.brandColor' | t }}</p>
+      <div class="flex flex-wrap items-center gap-2.5">
+        @for (color of swatches; track color) {
+          <button
+            type="button"
+            (click)="setColor(color)"
+            class="grid size-9 place-items-center rounded-full transition-transform active:scale-90"
+            style="
+              transition-timing-function: var(--ease-spring-bouncy);
+              transition-duration: var(--duration-bouncy);
+            "
+            [style.background]="color"
+            [style.transform]="model().brandColor === color ? 'scale(1.12)' : 'scale(1)'"
+            [attr.aria-label]="color"
+            [attr.aria-pressed]="model().brandColor === color"
+          >
+            @if (model().brandColor === color) {
+              <app-icon name="check" [size]="16" class="pop text-white" />
+            }
+          </button>
+        }
+        <label
+          class="relative grid size-9 cursor-pointer place-items-center overflow-hidden rounded-full bg-sunken text-ink-2 ring-1 ring-line-strong transition-colors hover:text-ink"
+          [attr.aria-label]="'settings.brandColor' | t"
+        >
+          <app-icon name="palette" [size]="18" />
+          <input
+            type="color"
+            class="absolute inset-0 size-full cursor-pointer opacity-0"
+            [value]="model().brandColor"
+            (input)="setColor($any($event.target).value)"
+          />
+        </label>
+        <span class="tabular ml-1 text-[13px] text-ink-2">{{ model().brandColor }}</span>
+      </div>
+      <div class="mt-5 rounded-2xl bg-sunken p-4" [style.--brand]="model().brandColor">
+        <div class="flex items-center gap-2">
+          <span
+            class="inline-flex h-9 items-center rounded-[10px] bg-brand px-3.5 text-[13px] font-medium text-white"
+            >{{ 'auth.signIn' | t }}</span
+          >
+          <span
+            class="inline-flex h-9 items-center rounded-[10px] bg-brand-soft px-3.5 text-[13px] font-medium text-brand-strong"
+            >{{ 'nav.book' | t }}</span
+          >
+          <span
+            class="inline-flex h-6 items-center gap-1.5 rounded-full bg-brand-soft px-2.5 text-[12px] font-medium text-brand-strong"
+            ><span class="size-1.5 rounded-full bg-current"></span>{{ 'status.accepted' | t }}</span
+          >
+        </div>
+      </div>
+    </section>
+
+    <section class="card p-5 sm:p-6">
+      <h2 class="title mb-5">{{ 'settings.contact' | t }}</h2>
+      <app-field [label]="'settings.address' | t" for="c-address" [optional]="true">
+        <input
+          id="c-address"
+          class="input"
+          maxlength="200"
+          [value]="model().address ?? ''"
+          (input)="model.set({ ...model(), address: $any($event.target).value || null })"
+        />
+      </app-field>
+      <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+        <app-field [label]="'settings.phone' | t" for="c-phone" [optional]="true">
+          <input
+            id="c-phone"
+            type="tel"
+            class="input"
+            maxlength="40"
+            [value]="model().phone ?? ''"
+            (input)="model.set({ ...model(), phone: $any($event.target).value || null })"
+          />
+        </app-field>
+        <app-field
+          [label]="'settings.email' | t"
+          for="c-email"
+          [optional]="true"
+          [control]="form.email"
+        >
+          <input
+            id="c-email"
+            type="email"
+            class="input"
+            maxlength="254"
+            [value]="model().email ?? ''"
+            (input)="model.set({ ...model(), email: $any($event.target).value || null })"
+          />
+        </app-field>
+      </div>
+      <app-field [label]="'settings.website' | t" for="c-web" [optional]="true">
+        <input
+          id="c-web"
+          type="url"
+          class="input"
+          maxlength="200"
+          [value]="model().website ?? ''"
+          (input)="model.set({ ...model(), website: $any($event.target).value || null })"
+        />
+      </app-field>
+      <h3 class="eyebrow mt-2 mb-3">{{ 'settings.locale' | t }}</h3>
+      <app-field [label]="'settings.timeZone' | t" for="c-zone">
+        <select
+          id="c-zone"
+          class="input"
+          [value]="model().timeZone"
+          (change)="model.set({ ...model(), timeZone: $any($event.target).value })"
+        >
+          @for (zone of zones(); track zone) {
+            <option [value]="zone" [selected]="zone === model().timeZone">
+              {{ zone.replaceAll('_', ' ') }}
+            </option>
+          }
+        </select>
+      </app-field>
+      <p class="mb-2 text-[13px] font-medium text-ink-2">{{ 'settings.defaultLanguage' | t }}</p>
+      <app-segmented
+        [options]="languages"
+        [value]="model().defaultLanguage"
+        (valueChange)="model.set({ ...model(), defaultLanguage: $event })"
+        size="sm"
+      />
+    </section>
+
+    <section class="card p-5 sm:p-6">
+      <h2 class="title mb-4">{{ 'settings.hours' | t }}</h2>
+      <ul class="divide-y divide-line">
+        @for (d of days(); track d.day) {
+          <li class="flex flex-wrap items-center gap-3 py-2.5">
+            <span class="w-28 font-medium">{{ d.name }}</span>
+            <app-switch
+              [checked]="d.hours.isOpen"
+              (checkedChange)="setDay(d.day, { isOpen: $event })"
+              [label]="d.name"
+            />
+            <span
+              class="flex flex-1 items-center justify-end gap-2 transition-opacity"
+              [class.opacity-35]="!d.hours.isOpen"
+            >
+              <app-time-select
+                [value]="d.hours.opens"
+                [disabled]="!d.hours.isOpen"
+                (valueChange)="setDay(d.day, { opens: $event })"
+              />
+              <span class="text-ink-3">–</span>
+              <app-time-select
+                [value]="d.hours.closes"
+                [disabled]="!d.hours.isOpen"
+                (valueChange)="setDay(d.day, { closes: $event })"
+              />
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="card p-5 sm:p-6">
+      <h2 class="title mb-4">{{ 'settings.rules' | t }}</h2>
+      <div class="grid grid-cols-3 gap-3">
+        <app-field
+          [label]="'settings.minAppointmentMinutes' | t"
+          for="c-min"
+          [control]="form.minAppointmentMinutes"
+          ><input
+            id="c-min"
+            type="number"
+            class="input tabular"
+            [formField]="form.minAppointmentMinutes"
+        /></app-field>
+        <app-field
+          [label]="'settings.bookingWindowDays' | t"
+          for="c-days"
+          [control]="form.bookingWindowDays"
+          ><input
+            id="c-days"
+            type="number"
+            class="input tabular"
+            [formField]="form.bookingWindowDays"
+        /></app-field>
+        <app-field
+          [label]="'settings.cancellationNoticeHours' | t"
+          for="c-hours"
+          [control]="form.cancellationNoticeHours"
+          ><input
+            id="c-hours"
+            type="number"
+            class="input tabular"
+            [formField]="form.cancellationNoticeHours"
+        /></app-field>
+      </div>
+      <ul class="mt-2 divide-y divide-line">
+        @for (rule of rules; track rule) {
+          <li class="flex items-center justify-between gap-4 py-3">
+            <span class="text-[15px]">{{ 'settings.' + rule | t }}</span>
+            <app-switch
+              [checked]="model()[rule]"
+              (checkedChange)="setRule(rule, $event)"
+              [label]="'settings.' + rule | t"
+            />
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  @if (dirty()) {
+    <div
+      class="save-bar material fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-30 mx-auto flex max-w-xl items-center gap-3 rounded-2xl p-2.5 pl-4 shadow-overlay ring-1 ring-line lg:bottom-6 lg:left-[calc(268px+24px)]"
+      animate.leave="toast-leave"
+    >
+      <span class="flex-1 text-[14px] font-medium">{{ 'schedule.unsaved' | t }}</span>
+      <button appButton variant="ghost" size="sm" (click)="discard()">
+        {{ 'common.cancel' | t }}
+      </button>
+      <button appButton size="sm" [pending]="saving()" (click)="save()">
+        {{ 'common.save' | t }}
+      </button>
+    </div>
+  }
+}
