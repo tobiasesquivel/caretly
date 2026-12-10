@@ -23,10 +23,10 @@ export class ProfileApi {
     return this.#http.put<Profile>('/api/v1/people/me', body);
   }
 
-  image(slot: 'avatar' | 'second', file: File) {
+  avatar(file: File) {
     const data = new FormData();
     data.set('file', file);
-    return this.#http.put<Profile>(`/api/v1/people/me/images/${slot}`, data);
+    return this.#http.put<Profile>('/api/v1/people/me/avatar', data);
   }
 
   offerings(items: { specialtyId: string | null; name?: string; minutes: number | null }[]) {

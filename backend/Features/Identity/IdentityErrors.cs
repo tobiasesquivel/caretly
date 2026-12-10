@@ -15,10 +15,8 @@ internal static class IdentityErrors
     public static readonly Error RegistrationClosed = Error.Forbidden("Auth.RegistrationClosed", "The clinic is not accepting new accounts of this kind.");
     public static readonly Error CaptchaFailed = Error.Validation("Captcha.Invalid", "The security answer is wrong. Try a new one.");
     public static readonly Error InsuranceNotFound = Error.Validation("Insurance.NotFound", "Choose a valid health insurance.");
-    public static readonly Error ImageRequired = Error.Validation("Account.ImageRequired", "Profile images are required.");
     public static readonly Error UserNotFound = Error.NotFound("Account.NotFound", "The user does not exist.");
     public static readonly Error AccountConflict = Error.Conflict("Account.Conflict", "Your profile changed in another window. Reload and try again.");
     public static readonly Error CannotChangeSelf = Error.Validation("Account.CannotChangeSelf", "You cannot disable your own account.");
-    public static readonly Error InvalidSlot = Error.Validation("Account.InvalidSlot", "This account has no image in that slot.");
     public static readonly Error DemoDisabled = Error.NotFound("Demo.Disabled", "Demo mode is off.");
 }

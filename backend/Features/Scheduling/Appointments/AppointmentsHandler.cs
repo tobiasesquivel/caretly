@@ -87,7 +87,7 @@ internal sealed class AppointmentsHandler(SchedulingDbContext db, AppointmentRea
             .FirstOrDefaultAsync(cancellationToken);
         var needsAttention = viewer.Role switch
         {
-            Role.Patient => await scope.CountAsync(a => a.Status == AppointmentStatus.Completed && a.Rating == null, cancellationToken),
+            Role.Patient => await scope.CountAsync(a => a.Status == AppointmentStatus.Completed && a.Survey == null, cancellationToken),
             Role.Specialist => await scope.CountAsync(a => (a.Status == AppointmentStatus.Pending && a.EndsAt >= now) || (a.Status == AppointmentStatus.Accepted && a.StartsAt <= now), cancellationToken),
             _ => await scope.CountAsync(a => a.Status == AppointmentStatus.Pending && a.EndsAt >= now, cancellationToken),
         };

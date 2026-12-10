@@ -1,4 +1,3 @@
-using System.Globalization;
 using Clinica.Features.Catalog.Contracts;
 using Clinica.Features.Clinic.Contracts;
 using Clinica.Features.Identity.Contracts;
@@ -39,7 +38,6 @@ internal sealed class SchedulingDemoSeeder(
         }
 
         var offerings = await catalog.GetOfferingsAsync([.. specialists.Select(s => s.Id)], cancellationToken);
-        var fields = await db.RecordFields.AsNoTracking().Where(f => f.IsActive).OrderBy(f => f.Order).ToListAsync(cancellationToken);
         var weightedPatients = patients.SelectMany((p, i) => Enumerable.Repeat(p, i < 3 ? 4 : 1)).ToList();
         var schedules = new Dictionary<Guid, Schedule>();
 
@@ -109,7 +107,7 @@ internal sealed class SchedulingDemoSeeder(
                     var appointment = Appointment.Book(
                         patient.Id, patient.FullName, specialist.Id, specialist.FullName,
                         offering.SpecialtyId, offering.Name, offering.Icon, slot.StartsAt, offering.Minutes, patient.Id, createdAt);
-                    Evolve(appointment, past, now, createdAt, fields, random);
+                    Evolve(appointment, past, now, createdAt, random);
                     db.Appointments.Add(appointment);
                 }
             }
@@ -119,7 +117,7 @@ internal sealed class SchedulingDemoSeeder(
         }
     }
 
-    private static void Evolve(Appointment a, bool past, DateTimeOffset now, DateTimeOffset createdAt, List<RecordField> fields, Random random)
+    private static void Evolve(Appointment a, bool past, DateTimeOffset now, DateTimeOffset createdAt, Random random)
     {
         var roll = random.NextDouble();
         var acceptedAt = createdAt.AddHours(random.Next(1, 20));
@@ -164,50 +162,14 @@ internal sealed class SchedulingDemoSeeder(
         }
 
         var completedAt = a.EndsAt.AddMinutes(random.Next(0, 30));
-        a.Complete(Pick(DemoText.Reviews, random), Record(fields, random), completedAt < now ? completedAt : now);
-        if (random.NextDouble() < 0.75)
-        {
-            var stars = random.NextDouble() switch { < 0.55 => 5, < 0.85 => 4, < 0.95 => 3, _ => 2 };
-            a.Rate(stars, random.NextDouble() < 0.6 ? Pick(DemoText.RatingComments, random) : null, completedAt.AddHours(random.Next(1, 48)));
-        }
-
-        if (random.NextDouble() < 0.55)
+        a.Complete(Pick(DemoText.Reviews, random), null, completedAt < now ? completedAt : now);
+        if (random.NextDouble() < 0.7)
         {
             var overall = random.NextDouble() switch { < 0.5 => 5, < 0.82 => 4, < 0.95 => 3, _ => 2 };
             var punctuality = random.NextDouble() switch { < 0.2 => Punctuality.Early, < 0.8 => Punctuality.OnTime, _ => Punctuality.Late };
             var highlights = SurveyAnswers.AllowedHighlights.Where(_ => random.NextDouble() < 0.45).ToList();
-            a.AnswerSurvey(new SurveyAnswers(overall, punctuality, highlights, Math.Clamp(overall * 2 + random.Next(-1, 1), 0, 10), random.NextDouble() < 0.4 ? Pick(DemoText.RatingComments, random) : null, completedAt.AddHours(random.Next(2, 72))));
+            a.AnswerSurvey(new SurveyAnswers(overall, punctuality, highlights, Math.Clamp(overall * 2 + random.Next(-1, 1), 0, 10), random.NextDouble() < 0.6 ? Pick(DemoText.SurveyComments, random) : null, completedAt.AddHours(random.Next(2, 72))));
         }
-    }
-
-    private static ClinicalRecord Record(List<RecordField> fields, Random random)
-    {
-        var extras = DemoText.Extras.OrderBy(_ => random.Next()).Take(random.Next(0, 3)).Select(e => new RecordExtra(e.Key, e.Value)).ToList();
-        var values = new List<RecordFieldValue>();
-        foreach (var field in fields)
-        {
-            if (random.NextDouble() < 0.25)
-            {
-                continue;
-            }
-
-            var value = field.Kind switch
-            {
-                RecordFieldKind.Range => random.Next(0, 60).ToString(CultureInfo.InvariantCulture),
-                RecordFieldKind.Number => random.Next(58, 96).ToString(CultureInfo.InvariantCulture),
-                RecordFieldKind.Boolean => random.NextDouble() < 0.2 ? "true" : "false",
-                _ => "Sin observaciones",
-            };
-            values.Add(new RecordFieldValue(field.Id, field.Label, field.Kind, field.Unit, value));
-        }
-
-        return new ClinicalRecord(
-            random.Next(150, 192),
-            Math.Round((decimal)(50 + random.NextDouble() * 45), 1),
-            Math.Round((decimal)(36 + random.NextDouble() * 1.6), 1),
-            $"{random.Next(105, 138)}/{random.Next(68, 88)}",
-            extras,
-            values);
     }
 
     private static string Pick(string[] options, Random random) => options[random.Next(options.Length)];

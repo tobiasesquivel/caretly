@@ -33,6 +33,4 @@ internal sealed class AccountForm
     public string? CaptchaAnswer { get; set; }
 
     public IFormFile? Avatar { get; set; }
-
-    public IFormFile? SecondImage { get; set; }
 }

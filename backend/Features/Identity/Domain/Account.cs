@@ -35,8 +35,6 @@ internal sealed class Account : IVersioned
 
     public Guid? AvatarFileId { get; private set; }
 
-    public Guid? SecondImageFileId { get; private set; }
-
     public Guid? InsuranceId { get; private set; }
 
     public string? InsuranceNumber { get; private set; }
@@ -75,7 +73,6 @@ internal sealed class Account : IVersioned
             BirthDate = data.BirthDate,
             Phone = data.Phone?.Trim(),
             AvatarFileId = data.AvatarFileId,
-            SecondImageFileId = data.SecondImageFileId,
             InsuranceId = data.Role == Role.Patient ? data.InsuranceId : null,
             InsuranceNumber = data.Role == Role.Patient ? data.InsuranceNumber?.Trim() : null,
             Bio = data.Role == Role.Specialist ? data.Bio?.Trim() : null,
@@ -149,18 +146,11 @@ internal sealed class Account : IVersioned
         return renamed;
     }
 
-    public Guid? ReplaceImage(ImageSlot slot, Guid fileId)
+    public Guid? ReplaceAvatar(Guid fileId)
     {
-        if (slot == ImageSlot.Avatar)
-        {
-            var previous = AvatarFileId;
-            AvatarFileId = fileId;
-            return previous;
-        }
-
-        var old = SecondImageFileId;
-        SecondImageFileId = fileId;
-        return old;
+        var previous = AvatarFileId;
+        AvatarFileId = fileId;
+        return previous;
     }
 
     private void RefreshSearchText() =>

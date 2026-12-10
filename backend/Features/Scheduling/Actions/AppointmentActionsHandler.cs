@@ -46,21 +46,14 @@ internal sealed class AppointmentActionsHandler(
     public Task<ErrorOr<AppointmentResponse>> CompleteAsync(Guid id, CompleteRequest request, CancellationToken cancellationToken) =>
         RunAsync(id, request.Version, AppointmentAction.Complete, async a =>
         {
-            var record = await BuildRecordAsync(request.Record, cancellationToken);
-            if (record.IsError)
+            var values = await ReadFieldsAsync(request.Record?.Fields ?? [], cancellationToken);
+            if (values.IsError)
             {
-                return record.Errors;
+                return values.Errors;
             }
 
-            a.Complete(request.Review, record.Value, time.GetUtcNow());
+            a.Complete(request.Review, values.Value.Count == 0 ? null : new ClinicalRecord(values.Value), time.GetUtcNow());
             return Array.Empty<Notice>();
-        }, cancellationToken);
-
-    public Task<ErrorOr<AppointmentResponse>> RateAsync(Guid id, RatingRequest request, CancellationToken cancellationToken) =>
-        RunAsync(id, request.Version, AppointmentAction.Rate, a =>
-        {
-            a.Rate(request.Stars, request.Comment, time.GetUtcNow());
-            return Task.FromResult<ErrorOr<Notice[]>>(Array.Empty<Notice>());
         }, cancellationToken);
 
     public Task<ErrorOr<AppointmentResponse>> SurveyAsync(Guid id, SurveyRequest request, CancellationToken cancellationToken) =>
@@ -108,12 +101,12 @@ internal sealed class AppointmentActionsHandler(
         return await reader.ReadAsync(appointment, cancellationToken);
     }
 
-    private async Task<ErrorOr<ClinicalRecord>> BuildRecordAsync(RecordInput input, CancellationToken cancellationToken)
+    private async Task<ErrorOr<List<RecordFieldValue>>> ReadFieldsAsync(IReadOnlyList<FieldInput> input, CancellationToken cancellationToken)
     {
-        var fieldIds = (input.Fields ?? []).Select(f => f.FieldId).ToList();
+        var fieldIds = input.Select(f => f.FieldId).ToList();
         var fields = await db.RecordFields.AsNoTracking().Where(f => fieldIds.Contains(f.Id) && f.IsActive).ToDictionaryAsync(f => f.Id, cancellationToken);
         var values = new List<RecordFieldValue>();
-        foreach (var item in input.Fields ?? [])
+        foreach (var item in input)
         {
             if (!fields.TryGetValue(item.FieldId, out var field) || !TryRead(field, item.Value, out var value))
             {
@@ -126,13 +119,7 @@ internal sealed class AppointmentActionsHandler(
             }
         }
 
-        return new ClinicalRecord(
-            input.HeightCm,
-            input.WeightKg,
-            input.TemperatureC,
-            input.BloodPressure.Trim(),
-            [.. (input.Extras ?? []).Select(e => new RecordExtra(e.Key.Trim(), e.Value.Trim()))],
-            [.. values.OrderBy(v => fields[v.FieldId].Order)]);
+        return values.OrderBy(v => fields[v.FieldId].Order).ToList();
     }
 
     private static bool TryRead(RecordField field, JsonElement element, out string? value)

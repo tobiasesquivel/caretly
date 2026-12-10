@@ -11,10 +11,10 @@ Cada término de la clínica, su nombre en código y lo que significa. El códig
 | Estado de cuenta | `AccountStatus` | `PendingVerification` (falta confirmar el email), `PendingApproval` (especialista esperando que un admin lo habilite), `Active` o `Disabled`. |
 | Sesión | `Session` | Una entrada abierta. Vive en el servidor; el navegador solo tiene la cookie. Se abre (`open`), se restaura (`restore`) y se cierra (`close`). |
 | Código de verificación | `VerificationCode` | Seis dígitos que llegan por email para confirmar la cuenta o cambiar la contraseña. Vence a los 15 minutos. |
-| Captcha | `Captcha` | Desafío propio (una cuenta simple firmada por el servidor) que piden el registro y la reserva de turnos si la clínica lo tiene activo. |
+| Captcha | `Captcha` | Desafío propio (una cuenta simple firmada por el servidor) que pide el registro si la clínica lo tiene activo. Reservar un turno no lo pide: ya hay sesión. |
 | Ingreso | `LoginEvent` | Registro de cada intento de entrar: quién, cuándo, desde dónde y si salió bien. Alimenta el informe "log de ingresos". |
 | Persona | `PersonSummary` | Los datos de quien usa el sistema: nombre, apellido, DNI, fecha de nacimiento, teléfono, imágenes, obra social y bio. Viven en la misma fila que la cuenta (Identity); otras features los leen en lote como `PersonSummary`. |
-| Paciente | `Patient` | Persona con rol `Patient`. Tiene obra social y dos imágenes de perfil. |
+| Paciente | `Patient` | Persona con rol `Patient`. Tiene obra social. La foto de perfil es opcional. |
 | Especialista | `Specialist` | Profesional de la salud. Ofrece una o más especialidades y tiene agenda. |
 | Administrador | `Admin` | Gestiona usuarios, turnos, informes y la configuración de la clínica. |
 
@@ -36,12 +36,11 @@ Cada término de la clínica, su nombre en código y lo que significa. El códig
 | Horario libre | `Slot` | Un inicio posible de turno, calculado de la agenda menos los turnos tomados. No se guarda. |
 | Turno | `Appointment` | Una cita entre paciente y especialista para una especialidad, a una hora. |
 | Estado del turno | `AppointmentStatus` | `Pending` (pedido), `Accepted` (aceptado por el especialista), `Completed` (realizado), `Cancelled` (cancelado, con motivo) o `Rejected` (rechazado por el especialista, con motivo). |
-| Reseña | `Review` | Lo que escribe el especialista al finalizar: resumen de la consulta y diagnóstico. |
-| Registro clínico | `ClinicalRecord` | Los datos que carga el especialista al finalizar: altura, peso, temperatura, presión, hasta tres datos libres (clave y valor) y los campos que configuró la clínica. |
+| Resumen de la consulta | `Review` | Lo que escribe el especialista al finalizar: motivo, hallazgos, diagnóstico e indicaciones. Texto libre. |
+| Registro clínico | `ClinicalRecord` | Los valores de los campos clínicos que la clínica definió, cargados al finalizar. Opcional: sin campos definidos, la consulta queda solo con su resumen. |
 | Campo clínico | `RecordField` | Un campo extra del registro clínico que define el admin: texto, número, rango 0 a 100 o sí/no. |
 | Historia clínica | `ClinicalHistory` | Todos los registros clínicos de un paciente, en orden. No es una tabla: es la lectura de sus turnos realizados. |
-| Calificación | `Rating` | Estrellas (1 a 5) y comentario del paciente sobre la atención. Una por turno realizado. |
-| Encuesta | `SurveyAnswers` | Encuesta de satisfacción del paciente: estrellas, una opción, varias opciones, un rango y un texto. Una por turno realizado con reseña. |
+| Encuesta | `SurveyAnswers` | La calificación de la atención: estrellas, puntualidad, qué destaca, cuánto recomendaría la clínica (0 a 10) y un comentario. Una por turno realizado. En pantalla es "Calificar". |
 
 ## Clínica
 

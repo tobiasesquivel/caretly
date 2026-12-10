@@ -14,8 +14,8 @@ internal static class ProfileEndpoints
             .Validate<UpdateProfileRequest>()
             .WithTransaction();
 
-        group.MapPut("/images/{slot}", async (string slot, IFormFile file, ProfileHandler handler, CancellationToken cancellationToken) =>
-            (await handler.ReplaceImageAsync(slot, file, cancellationToken)).ToOk())
+        group.MapPut("/avatar", async (IFormFile file, ProfileHandler handler, CancellationToken cancellationToken) =>
+            (await handler.ReplaceAvatarAsync(file, cancellationToken)).ToOk())
             .DisableAntiforgery()
             .WithTransaction();
     }

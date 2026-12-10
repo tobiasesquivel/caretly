@@ -45,18 +45,6 @@ internal sealed class AccountCreator(
             avatar = saved.Value;
         }
 
-        Guid? second = null;
-        if (role == Role.Patient && form.SecondImage is not null)
-        {
-            var saved = await files.SaveImageAsync(form.SecondImage, cancellationToken);
-            if (saved.IsError)
-            {
-                return saved.Errors;
-            }
-
-            second = saved.Value;
-        }
-
         var account = Account.Create(
             new NewAccount(
                 role,
@@ -68,7 +56,6 @@ internal sealed class AccountCreator(
                 form.Language ?? defaultLanguage,
                 form.Phone,
                 avatar,
-                second,
                 form.InsuranceId,
                 form.InsuranceNumber,
                 form.Bio),

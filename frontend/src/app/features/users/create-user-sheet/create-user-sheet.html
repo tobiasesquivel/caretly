@@ -7,23 +7,13 @@
       class="mb-6"
       [label]="'users.role' | t"
     />
-    <div class="mb-6 flex gap-8">
+    <div class="mb-6 flex">
       <app-image-picker
         [(value)]="avatar"
-        [label]="'auth.avatar' | t"
+        [label]="'auth.avatarOptional' | t"
         [name]="model().firstName + ' ' + model().lastName"
         [size]="80"
-        [invalid]="attempted() && role() !== 'admin' && !avatar()"
       />
-      @if (role() === 'patient') {
-        <app-image-picker
-          [(value)]="second"
-          [label]="'auth.secondImage' | t"
-          [name]="model().firstName + ' ' + model().lastName"
-          [size]="80"
-          [invalid]="attempted() && !second()"
-        />
-      }
     </div>
     <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
       <app-field [label]="'auth.firstName' | t" for="u-first" [control]="form.firstName"
@@ -74,9 +64,6 @@
         </app-field>
       }
     </div>
-    @if (attempted() && imagesMissing()) {
-      <p class="appear mb-3 text-[13px] text-danger">{{ 'validation.image' | t }}</p>
-    }
     @if (error(); as message) {
       <p
         class="appear mb-3 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"

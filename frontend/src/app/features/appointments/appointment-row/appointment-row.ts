@@ -72,8 +72,7 @@ export class AppointmentRow {
     const actions = this.appointment().allowedActions;
     if (actions.includes('complete')) return 'appointments.complete';
     if (actions.includes('accept')) return 'appointments.accept';
-    if (actions.includes('rate')) return 'appointments.rate';
-    if (actions.includes('survey')) return 'appointments.survey';
+    if (actions.includes('survey')) return 'appointments.rate';
     return null;
   });
 }

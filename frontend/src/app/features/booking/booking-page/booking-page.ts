@@ -14,8 +14,6 @@ import { Session } from '../../../core/session/session';
 import { Toaster } from '../../../core/toast/toaster';
 import { Avatar } from '../../../ui/avatar/avatar';
 import { Button } from '../../../ui/button/button';
-import { Captcha } from '../../../ui/captcha/captcha';
-import { CaptchaValue } from '../../../ui/captcha/captcha-value';
 import { EmptyState } from '../../../ui/empty-state/empty-state';
 import { Icon } from '../../../ui/icon/icon';
 import { PageHeader } from '../../../ui/page-header/page-header';
@@ -28,17 +26,7 @@ type Step = 'patient' | 'specialty' | 'specialist' | 'time' | 'confirm' | 'done'
 @Component({
   selector: 'app-booking-page',
   templateUrl: './booking-page.html',
-  imports: [
-    Avatar,
-    Button,
-    Captcha,
-    EmptyState,
-    Icon,
-    LocalDatePipe,
-    PageHeader,
-    RouterLink,
-    TranslatePipe,
-  ],
+  imports: [Avatar, Button, EmptyState, Icon, LocalDatePipe, PageHeader, RouterLink, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingPage {
@@ -65,7 +53,6 @@ export class BookingPage {
   protected readonly specialist = signal<SpecialistCard | null>(null);
   protected readonly day = signal<string | null>(null);
   protected readonly time = signal<string | null>(null);
-  protected readonly captcha = signal<CaptchaValue>({ token: '', answer: '' });
   protected readonly pending = signal(false);
   protected readonly booked = signal<Appointment | null>(null);
 
@@ -105,9 +92,6 @@ export class BookingPage {
       this.specialist()?.specialties.find((s) => s.specialtyId === this.specialty()?.id)?.minutes ??
       this.slots.value()?.minutes ??
       0,
-  );
-  protected readonly needsCaptcha = computed(
-    () => !this.isAdmin() && !!this.clinic.settings()?.captchaEnabled,
   );
 
   protected go(step: Step): void {
@@ -169,7 +153,6 @@ export class BookingPage {
           specialtyId: specialty.id,
           startsAt,
           patientId: this.patient()?.id ?? null,
-          captcha: this.needsCaptcha() ? this.captcha() : null,
         }),
       );
       this.booked.set(appointment);

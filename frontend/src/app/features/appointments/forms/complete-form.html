@@ -11,62 +11,8 @@
     ></textarea>
   </app-field>
 
-  <p class="eyebrow mt-2 mb-3">{{ 'appointments.record' | t }}</p>
-  <div class="grid grid-cols-2 gap-x-3 sm:grid-cols-4">
-    <app-field
-      [label]="('appointments.height' | t) + ' (cm)'"
-      for="c-height"
-      [control]="form.heightCm"
-    >
-      <input
-        id="c-height"
-        type="number"
-        inputmode="decimal"
-        class="input tabular"
-        [formField]="form.heightCm"
-      />
-    </app-field>
-    <app-field
-      [label]="('appointments.weight' | t) + ' (kg)'"
-      for="c-weight"
-      [control]="form.weightKg"
-    >
-      <input
-        id="c-weight"
-        type="number"
-        inputmode="decimal"
-        step="0.1"
-        class="input tabular"
-        [formField]="form.weightKg"
-      />
-    </app-field>
-    <app-field
-      [label]="('appointments.temperature' | t) + ' (°C)'"
-      for="c-temp"
-      [control]="form.temperatureC"
-    >
-      <input
-        id="c-temp"
-        type="number"
-        inputmode="decimal"
-        step="0.1"
-        class="input tabular"
-        [formField]="form.temperatureC"
-      />
-    </app-field>
-    <app-field [label]="'appointments.bloodPressure' | t" for="c-bp" [control]="form.bloodPressure">
-      <input
-        id="c-bp"
-        class="input tabular"
-        placeholder="120/80"
-        [formField]="form.bloodPressure"
-        [attr.aria-invalid]="form.bloodPressure().touched() && form.bloodPressure().invalid()"
-      />
-    </app-field>
-  </div>
-
   @if ((fields.value() ?? []).length) {
-    <p class="eyebrow mt-2 mb-3">{{ 'appointments.clinicFields' | t }}</p>
+    <p class="eyebrow mt-2 mb-3">{{ 'appointments.record' | t }}</p>
     <div class="space-y-4">
       @for (field of fields.value() ?? []; track field.id) {
         <div class="rounded-[14px] bg-sunken p-3.5">
@@ -134,47 +80,6 @@
       }
     </div>
   }
-
-  <div class="mt-5 mb-2 flex items-center justify-between">
-    <p class="eyebrow">{{ 'appointments.extras' | t }}</p>
-    @if (extras().length < 3) {
-      <button
-        type="button"
-        class="inline-flex h-8 items-center gap-1 rounded-lg px-2 text-[13px] font-medium text-brand hover:bg-brand-soft"
-        (click)="addExtra()"
-      >
-        <app-icon name="plus" [size]="15" />{{ 'appointments.addExtra' | t }}
-      </button>
-    }
-  </div>
-  <div class="space-y-2">
-    @for (extra of extras(); track $index; let i = $index) {
-      <div class="enter flex gap-2" animate.leave="item-leave">
-        <input
-          class="input h-10"
-          [placeholder]="'appointments.extraKey' | t"
-          maxlength="40"
-          [value]="extra.key"
-          (input)="setExtra(i, 'key', $any($event.target).value)"
-        />
-        <input
-          class="input h-10"
-          [placeholder]="'appointments.extraValue' | t"
-          maxlength="100"
-          [value]="extra.value"
-          (input)="setExtra(i, 'value', $any($event.target).value)"
-        />
-        <button
-          type="button"
-          class="pressable grid size-10 shrink-0 place-items-center rounded-control text-ink-3 hover:bg-danger-soft hover:text-danger"
-          (click)="removeExtra(i)"
-          [attr.aria-label]="'common.remove' | t"
-        >
-          <app-icon name="trash" [size]="17" />
-        </button>
-      </div>
-    }
-  </div>
 
   <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
     <button appButton type="button" variant="secondary" (click)="back.emit()">

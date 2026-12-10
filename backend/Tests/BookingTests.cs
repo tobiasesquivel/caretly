@@ -36,6 +36,22 @@ public sealed class BookingTests(ClinicaFixture fixture)
     }
 
     [Fact]
+    public async Task A_signed_in_patient_books_without_a_captcha_even_when_the_clinic_requires_one_to_sign_up()
+    {
+        var admin = await harness.StartAsync();
+        var (specialtyId, _) = await harness.FirstSpecialtyAsync(admin);
+        var specialist = await harness.NewSpecialistAsync(admin, specialtyId);
+        await harness.SetWeekdaysScheduleAsync(specialist, specialtyId);
+        var patient = await harness.NewActivePatientAsync();
+        await harness.ConfigureClinicAsync(admin, clinic => clinic["captchaEnabled"] = true);
+        var startsAt = await harness.FirstAvailableSlotAsync(patient.Client, specialist.Id, specialtyId);
+
+        using var booked = await harness.BookAsync(patient.Client, specialist.Id, specialtyId, startsAt);
+
+        Assert.Equal(HttpStatusCode.Created, booked.StatusCode);
+    }
+
+    [Fact]
     public async Task Two_patients_booking_the_same_slot_at_once_create_one_appointment_and_one_slot_taken()
     {
         var admin = await harness.StartAsync();

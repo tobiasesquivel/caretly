@@ -17,23 +17,14 @@
   <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[320px_1fr]">
     <aside class="space-y-4">
       <section class="card blur-in p-6 text-center">
-        <div class="flex justify-center gap-6">
+        <div class="flex justify-center">
           <app-image-picker
             [current]="p.avatarUrl"
             [name]="p.fullName"
             [size]="96"
             [label]="'auth.avatar' | t"
-            (valueChange)="replaceImage('avatar', $event)"
+            (valueChange)="replaceAvatar($event)"
           />
-          @if (p.role === 'patient') {
-            <app-image-picker
-              [current]="p.secondImageUrl"
-              [name]="p.fullName"
-              [size]="96"
-              [label]="'auth.secondImage' | t"
-              (valueChange)="replaceImage('second', $event)"
-            />
-          }
         </div>
         <h2 class="mt-4 text-[20px] font-semibold tracking-tight">{{ p.fullName }}</h2>
         <p class="text-[13.5px] text-ink-2">{{ 'roles.' + p.role | t }} · {{ p.email }}</p>

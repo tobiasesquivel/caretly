@@ -26,11 +26,10 @@ import { StatusPill } from '../../../ui/status-pill/status-pill';
 import { Appointment, AppointmentStatus, CompleteBody, Survey } from '../api/appointment';
 import { AppointmentsApi } from '../api/appointments-api';
 import { CompleteForm } from '../forms/complete-form';
-import { RatingForm } from '../forms/rating-form';
 import { ReasonForm } from '../forms/reason-form';
 import { SurveyForm } from '../forms/survey-form';
 
-type Mode = 'detail' | 'reject' | 'cancel' | 'complete' | 'rate' | 'survey';
+type Mode = 'detail' | 'reject' | 'cancel' | 'complete' | 'survey';
 
 @Component({
   selector: 'app-appointment-sheet',
@@ -41,7 +40,6 @@ type Mode = 'detail' | 'reject' | 'cancel' | 'complete' | 'rate' | 'survey';
     CompleteForm,
     Icon,
     LocalDatePipe,
-    RatingForm,
     ReasonForm,
     Sheet,
     Stars,
@@ -76,8 +74,7 @@ export class AppointmentSheet {
       reject: this.#i18n.t('appointments.rejectTitle'),
       cancel: this.#i18n.t('appointments.cancelTitle'),
       complete: this.#i18n.t('appointments.completeTitle'),
-      rate: this.#i18n.t('appointments.rate'),
-      survey: this.#i18n.t('appointments.surveyTitle'),
+      survey: this.#i18n.t('appointments.rateTitle'),
     };
     return titles[this.mode()];
   });
@@ -147,21 +144,15 @@ export class AppointmentSheet {
     }
   }
 
-  protected async rate(value: { stars: number; comment: string | null }): Promise<void> {
-    const a = this.appointment();
-    if (a) {
-      await this.#confirmed(
-        () => this.#api.rate(a, value.stars, value.comment),
-        'appointments.rated',
-      );
-    }
-  }
-
   protected async survey(value: Omit<Survey, 'at'>): Promise<void> {
     const a = this.appointment();
     if (a) {
-      await this.#confirmed(() => this.#api.survey(a, value), 'appointments.surveyed');
+      await this.#confirmed(() => this.#api.survey(a, value), 'appointments.rated');
     }
+  }
+
+  protected highlightsText(highlights: string[]): string {
+    return highlights.map((h) => this.#i18n.t('highlights.' + h)).join(', ');
   }
 
   protected cancelledBy(a: Appointment): string {

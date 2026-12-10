@@ -1,7 +1,7 @@
 export type AppointmentStatus = 'pending' | 'accepted' | 'completed' | 'cancelled' | 'rejected';
 
 export type AppointmentAction =
-  'accept' | 'reject' | 'cancel' | 'complete' | 'rate' | 'survey' | 'viewReview';
+  'accept' | 'reject' | 'cancel' | 'complete' | 'survey' | 'viewReview';
 
 export type RecordFieldKind = 'text' | 'number' | 'range' | 'boolean';
 
@@ -19,11 +19,6 @@ export interface SpecialtyRef {
   icon: string;
 }
 
-export interface RecordExtra {
-  key: string;
-  value: string;
-}
-
 export interface RecordFieldValue {
   fieldId: string;
   label: string;
@@ -33,11 +28,6 @@ export interface RecordFieldValue {
 }
 
 export interface ClinicalRecord {
-  heightCm: number;
-  weightKg: number;
-  temperatureC: number;
-  bloodPressure: string;
-  extras: RecordExtra[];
   fields: RecordFieldValue[];
 }
 
@@ -62,7 +52,6 @@ export interface Appointment {
   rejection: { reason: string; at: string } | null;
   review: string | null;
   record: ClinicalRecord | null;
-  rating: { stars: number; comment: string | null; at: string } | null;
   survey: Survey | null;
   createdAt: string;
   version: number;
@@ -101,11 +90,6 @@ export interface AppointmentsQuery {
 export interface CompleteBody {
   review: string;
   record: {
-    heightCm: number;
-    weightKg: number;
-    temperatureC: number;
-    bloodPressure: string;
-    extras: RecordExtra[];
     fields: { fieldId: string; value: string | number | boolean | null }[];
   };
   version: number;

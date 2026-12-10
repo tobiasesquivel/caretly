@@ -68,24 +68,6 @@ import { UserRow } from '../users-api';
           @if (p.bio) {
             <p class="mt-4 text-[14px] text-ink-2">{{ p.bio }}</p>
           }
-          @if (p.secondImageUrl) {
-            <div class="mt-4 flex gap-3">
-              <img
-                [src]="p.avatarUrl"
-                alt=""
-                class="size-24 rounded-2xl object-cover"
-                width="96"
-                height="96"
-              />
-              <img
-                [src]="p.secondImageUrl"
-                alt=""
-                class="size-24 rounded-2xl object-cover"
-                width="96"
-                height="96"
-              />
-            </div>
-          }
           @if (u.role === 'patient') {
             <a
               appButton

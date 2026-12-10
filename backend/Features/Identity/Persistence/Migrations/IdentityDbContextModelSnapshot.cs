@@ -125,10 +125,6 @@ namespace Clinica.Features.Identity.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("search_text");
 
-                    b.Property<Guid?>("SecondImageFileId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("second_image_file_id");
-
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(24)

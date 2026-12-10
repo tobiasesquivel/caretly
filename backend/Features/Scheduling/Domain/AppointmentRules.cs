@@ -27,8 +27,7 @@ internal static class AppointmentRules
             AppointmentAction.Cancel when isPatient && open => SchedulingErrors.TooLateToCancel,
             AppointmentAction.Complete when isSpecialist && a.Status == AppointmentStatus.Accepted && now >= a.StartsAt => Result.Success,
             AppointmentAction.Complete when isSpecialist && a.Status == AppointmentStatus.Accepted => SchedulingErrors.NotStartedYet,
-            AppointmentAction.Rate when isPatient && a.Status == AppointmentStatus.Completed && a.Rating is null => Result.Success,
-            AppointmentAction.Survey when isPatient && a.Status == AppointmentStatus.Completed && a.Review is not null && a.Survey is null => Result.Success,
+            AppointmentAction.Survey when isPatient && a.Status == AppointmentStatus.Completed && a.Survey is null => Result.Success,
             AppointmentAction.ViewReview when CanSee(a, viewer) && (a.Review is not null || a.Cancellation is not null || a.Rejection is not null) => Result.Success,
             _ => SchedulingErrors.ActionNotAllowed,
         };

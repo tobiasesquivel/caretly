@@ -16,7 +16,6 @@ internal sealed record ProfileResponse(
     int Age,
     string? Phone,
     string? AvatarUrl,
-    string? SecondImageUrl,
     InsuranceRef? Insurance,
     string? InsuranceNumber,
     string? Bio,
