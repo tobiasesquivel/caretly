@@ -1,19 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { latestCode } from './support';
 
-const png = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64',
-);
-
 test('a new patient registers, confirms the email code and lands in the app', async ({ page }) => {
   const stamp = Date.now();
   const email = `e2e.${stamp}@example.com`;
   await page.goto('/registro');
   await page.getByRole('link', { name: /Soy paciente/ }).click();
-  const files = page.locator('input[type=file]');
-  await files.nth(0).setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: png });
-  await files.nth(1).setInputFiles({ name: 'b.png', mimeType: 'image/png', buffer: png });
   await page.getByLabel('Nombre').fill('Prueba');
   await page.getByLabel('Apellido').fill('Automática');
   await page.getByLabel('DNI').fill(String(stamp).slice(-8));
