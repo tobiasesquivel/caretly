@@ -5,7 +5,7 @@ import { spring } from './spring';
 @Directive({ selector: '[appFlip]' })
 export class Flip {
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
-  #positions = new Map<string, DOMRect>();
+  #positions = new Map<string, LayoutPosition>();
   #first = true;
 
   constructor() {
@@ -13,19 +13,19 @@ export class Flip {
       read: () => {
         const container = this.#host.nativeElement;
         const items = Array.from(container.querySelectorAll<HTMLElement>(':scope > [data-flip]'));
-        const next = new Map<string, DOMRect>();
+        const next = new Map<string, LayoutPosition>();
         const reduce = prefersReducedMotion();
         for (const item of items) {
           const key = item.dataset['flip']!;
-          const rect = item.getBoundingClientRect();
-          next.set(key, rect);
+          const position = layoutPosition(container, item);
+          next.set(key, position);
           const before = this.#positions.get(key);
           if (reduce) {
             continue;
           }
           if (before) {
-            const dx = before.left - rect.left;
-            const dy = before.top - rect.top;
+            const dx = before.x - position.x;
+            const dy = before.y - position.y;
             if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
               item.animate(
                 [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
@@ -47,4 +47,16 @@ export class Flip {
       },
     });
   }
+}
+
+interface LayoutPosition {
+  x: number;
+  y: number;
+}
+
+function layoutPosition(container: HTMLElement, item: HTMLElement): LayoutPosition {
+  if (item.offsetParent === container) {
+    return { x: item.offsetLeft, y: item.offsetTop };
+  }
+  return { x: item.offsetLeft - container.offsetLeft, y: item.offsetTop - container.offsetTop };
 }

@@ -61,13 +61,9 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
           {{ caption() }}
         </text>
       </svg>
-      <ul class="min-w-40 flex-1 space-y-2">
+      <ul class="min-w-40 flex-1 space-y-2" (pointerleave)="active.set(null)">
         @for (slice of slices(); track slice.label) {
-          <li
-            class="flex items-center gap-2.5 text-sm"
-            (pointerenter)="active.set(slice.label)"
-            (pointerleave)="active.set(null)"
-          >
+          <li class="flex items-center gap-2.5 text-sm" (pointerenter)="active.set(slice.label)">
             <span class="size-2.5 shrink-0 rounded-full" [style.background]="slice.color"></span>
             <span class="min-w-0 flex-1 truncate text-ink-2">{{ slice.label }}</span>
             <span class="tabular font-semibold">{{ slice.value }}</span>

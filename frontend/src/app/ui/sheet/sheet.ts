@@ -63,8 +63,13 @@ export class Sheet {
     ) {
       return;
     }
-    (event.currentTarget as Element).setPointerCapture(event.pointerId);
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture(event.pointerId);
+    handle.addEventListener('pointermove', this.#onDragMove);
+    handle.addEventListener('pointerup', this.#onDragEnd);
+    handle.addEventListener('pointercancel', this.#onDragEnd);
     this.#drag = {
+      handle,
       pointerId: event.pointerId,
       startY: event.clientY,
       height: dialog.getBoundingClientRect().height,
@@ -74,7 +79,7 @@ export class Sheet {
     dialog.style.transition = 'none';
   }
 
-  protected onDragMove(event: PointerEvent): void {
+  readonly #onDragMove = (event: PointerEvent): void => {
     const drag = this.#drag;
     if (!drag || event.pointerId !== drag.pointerId) {
       return;
@@ -85,14 +90,17 @@ export class Sheet {
       (sample) => event.timeStamp - sample.t < 100,
     );
     this.dialog().nativeElement.style.translate = `0 ${drag.offset}px`;
-  }
+  };
 
-  protected onDragEnd(event: PointerEvent): void {
+  readonly #onDragEnd = (event: PointerEvent): void => {
     const drag = this.#drag;
     if (!drag || event.pointerId !== drag.pointerId) {
       return;
     }
     this.#drag = null;
+    drag.handle.removeEventListener('pointermove', this.#onDragMove);
+    drag.handle.removeEventListener('pointerup', this.#onDragEnd);
+    drag.handle.removeEventListener('pointercancel', this.#onDragEnd);
     const first = drag.samples[0];
     const last = drag.samples[drag.samples.length - 1];
     const elapsed = last.t - first.t;
@@ -104,10 +112,11 @@ export class Sheet {
     if (event.type === 'pointerup' && (projected > drag.height / 2 || velocity > 900)) {
       this.open.set(false);
     }
-  }
+  };
 }
 
 interface Drag {
+  handle: HTMLElement;
   pointerId: number;
   startY: number;
   height: number;

@@ -9,13 +9,7 @@
 >
   @if (open()) {
     <div class="flex max-h-[inherit] flex-col">
-      <div
-        class="shrink-0 max-sm:touch-none"
-        (pointerdown)="onDragStart($event)"
-        (pointermove)="onDragMove($event)"
-        (pointerup)="onDragEnd($event)"
-        (pointercancel)="onDragEnd($event)"
-      >
+      <div class="shrink-0 max-sm:touch-none" (pointerdown)="onDragStart($event)">
         <div
           class="mx-auto mt-2 h-1.5 w-10 shrink-0 rounded-full bg-line-strong sm:hidden"
           aria-hidden="true"
