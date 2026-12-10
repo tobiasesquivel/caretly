@@ -7,7 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { firstValueFrom } from 'rxjs';
 import { Clinic } from '../../../core/clinic/clinic';
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
@@ -38,8 +38,8 @@ export class SchedulePage {
   protected readonly i18n = inject(I18n);
   protected readonly clinic = inject(Clinic);
 
-  protected readonly remote = rxResource({ stream: () => this.#api.mine() });
-  protected readonly profile = rxResource({ stream: () => this.#profileApi.me() });
+  protected readonly remote = loader({ stream: () => this.#api.mine() });
+  protected readonly profile = loader({ stream: () => this.#profileApi.me() });
   protected readonly draft = signal<Schedule | null>(null);
   protected readonly saved = signal<string>('');
   protected readonly saving = signal(false);

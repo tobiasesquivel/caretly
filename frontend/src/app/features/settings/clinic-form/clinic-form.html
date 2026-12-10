@@ -75,7 +75,7 @@
           <button
             type="button"
             (click)="setColor(color)"
-            class="relative size-9 rounded-full transition-transform active:scale-90"
+            class="grid size-9 place-items-center rounded-full transition-transform active:scale-90"
             style="
               transition-timing-function: var(--ease-spring-bouncy);
               transition-duration: var(--duration-bouncy);
@@ -86,18 +86,15 @@
             [attr.aria-pressed]="model().brandColor === color"
           >
             @if (model().brandColor === color) {
-              <app-icon name="check" [size]="16" class="pop absolute inset-0 m-auto text-white" />
+              <app-icon name="check" [size]="16" class="pop text-white" />
             }
           </button>
         }
         <label
-          class="relative size-9 cursor-pointer overflow-hidden rounded-full ring-1 ring-line-strong"
+          class="relative grid size-9 cursor-pointer place-items-center overflow-hidden rounded-full bg-sunken text-ink-2 ring-1 ring-line-strong transition-colors hover:text-ink"
           [attr.aria-label]="'settings.brandColor' | t"
         >
-          <span
-            class="absolute inset-0"
-            style="background: conic-gradient(red, yellow, lime, aqua, blue, magenta, red)"
-          ></span>
+          <app-icon name="palette" [size]="18" />
           <input
             type="color"
             class="absolute inset-0 size-full cursor-pointer opacity-0"
@@ -181,7 +178,7 @@
           [value]="model().timeZone"
           (change)="model.set({ ...model(), timeZone: $any($event.target).value })"
         >
-          @for (zone of zones; track zone) {
+          @for (zone of zones(); track zone) {
             <option [value]="zone" [selected]="zone === model().timeZone">
               {{ zone.replaceAll('_', ' ') }}
             </option>

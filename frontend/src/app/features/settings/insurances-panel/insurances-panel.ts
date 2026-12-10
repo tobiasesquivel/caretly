@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { firstValueFrom } from 'rxjs';
 import { CatalogApi } from '../../../core/catalog/catalog-api';
 import { Insurance } from '../../../core/catalog/insurance';
@@ -61,7 +61,7 @@ export class InsurancesPanel {
   readonly #catalog = inject(CatalogApi);
   readonly #toaster = inject(Toaster);
   readonly #i18n = inject(I18n);
-  protected readonly list = rxResource({ stream: () => this.#catalog.insurances(true) });
+  protected readonly list = loader({ stream: () => this.#catalog.insurances(true) });
   readonly #patched = signal<Map<string, Insurance>>(new Map());
   protected readonly items = computed(() => {
     const base = this.list.value() ?? [];

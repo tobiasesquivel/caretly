@@ -4,7 +4,10 @@
     <meta charset="utf-8" />
     <title>Clínica</title>
     <base href="/" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
     <meta name="description" content="Turnos, agenda e historia clínica en un solo lugar." />
     <meta name="theme-color" content="#F5F7FA" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0A0D14" media="(prefers-color-scheme: dark)" />
@@ -18,6 +21,9 @@
             mode === 'dark' ||
             (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.content = dark ? '#0A0D14' : '#F5F7FA';
+          });
           var brand = localStorage.getItem('clinica.brand');
           if (brand && /^#[0-9a-f]{6}$/i.test(brand))
             document.documentElement.style.setProperty('--brand', brand);

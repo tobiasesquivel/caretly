@@ -63,6 +63,13 @@ export const pt: MessageShape<typeof es> = {
     cancelled: 'Cancelada',
     rejected: 'Recusada',
   },
+  statusPlural: {
+    pending: 'Pendentes',
+    accepted: 'Confirmadas',
+    completed: 'Realizadas',
+    cancelled: 'Canceladas',
+    rejected: 'Recusadas',
+  },
   accountStatus: {
     pendingVerification: 'Não verificada',
     pendingApproval: 'Aguardando aprovação',
@@ -374,7 +381,7 @@ export const pt: MessageShape<typeof es> = {
     patientsBySpecialty: 'Pacientes por especialidade',
     specialistsBySpecialty: 'Especialistas por especialidade',
     survey: 'Pesquisas de satisfação',
-    responses: '{count} resposta|{count} respostas',
+    responsesLabel: 'Respostas',
     averageOverall: 'Média geral',
     averageRecommend: 'Recomendação',
     recentComments: 'Comentários recentes',

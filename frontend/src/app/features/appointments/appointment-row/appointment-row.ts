@@ -34,14 +34,20 @@ import { Appointment } from '../api/appointment';
           <app-avatar [src]="other().avatarUrl" [name]="other().fullName" [size]="20" />
           <span class="truncate">{{ otherLabel() }}</span>
         </span>
+        <span class="mt-2 flex items-center gap-2 sm:hidden">
+          <app-status-pill [status]="appointment().status" />
+          @if (badge(); as b) {
+            <span class="truncate text-[12px] font-medium text-brand">{{ b | t }}</span>
+          }
+        </span>
       </span>
-      <span class="flex shrink-0 flex-col items-end gap-1.5">
+      <span class="flex shrink-0 flex-col items-end gap-1.5 max-sm:hidden">
         <app-status-pill [status]="appointment().status" />
         @if (badge(); as b) {
           <span class="text-[12px] font-medium text-brand">{{ b | t }}</span>
         }
       </span>
-      <app-icon name="chevron-right" [size]="18" class="hidden shrink-0 text-ink-3 sm:block" />
+      <app-icon name="chevron-right" [size]="18" class="shrink-0 text-ink-3" />
     </button>
   `,
   imports: [Avatar, Icon, LocalDatePipe, StatusPill, TranslatePipe],

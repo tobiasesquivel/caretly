@@ -13,14 +13,17 @@ import {
 import {
   Router,
   UrlTree,
+  PreloadAllModules,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
+  withPreloading,
   withRouterConfig,
   withViewTransitions,
 } from '@angular/router';
 import { routes } from './app.routes';
 import { Clinic } from './core/clinic/clinic';
+import { loadErrorInterceptor } from './core/http/load-error-interceptor';
 import { sessionInterceptor } from './core/http/session-interceptor';
 import { prefersReducedMotion } from './core/motion/reduced-motion';
 import { Session } from './core/session/session';
@@ -30,12 +33,13 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(
       withFetch(),
-      withInterceptors([sessionInterceptor]),
+      withInterceptors([sessionInterceptor, loadErrorInterceptor]),
       withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
     ),
     provideRouter(
       routes,
       withComponentInputBinding(),
+      withPreloading(PreloadAllModules),
       withRouterConfig({ paramsInheritanceStrategy: 'always' }),
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
       withViewTransitions({

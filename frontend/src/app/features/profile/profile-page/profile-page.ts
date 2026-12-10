@@ -7,7 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { FormField, form, maxLength, required, submit, validate } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { CatalogApi } from '../../../core/catalog/catalog-api';
@@ -59,10 +59,10 @@ export class ProfilePage {
   protected readonly i18n = inject(I18n);
   protected readonly session = inject(Session);
 
-  protected readonly remote = rxResource({ stream: () => this.#api.me() });
+  protected readonly remote = loader({ stream: () => this.#api.me() });
   protected readonly profile = signal<Profile | null>(null);
-  protected readonly insurances = rxResource({ stream: () => this.#catalog.insurances() });
-  protected readonly specialties = rxResource({ stream: () => this.#catalog.specialties() });
+  protected readonly insurances = loader({ stream: () => this.#catalog.insurances() });
+  protected readonly specialties = loader({ stream: () => this.#catalog.specialties() });
 
   protected readonly model = signal<PersonalModel>({
     firstName: '',

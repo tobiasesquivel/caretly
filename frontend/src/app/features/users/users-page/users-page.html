@@ -76,7 +76,7 @@
             }}
           </span>
         </button>
-        <app-status-pill kind="account" [status]="user.status" class="hidden sm:inline-flex" />
+        <app-status-pill kind="account" [status]="user.status" class="max-sm:hidden" />
         @if (user.id !== session.me()?.id) {
           @switch (user.status) {
             @case ('pendingApproval') {
@@ -96,8 +96,12 @@
                 variant="tinted"
                 [disabled]="busy().has(user.id)"
                 (click)="setStatus(user, 'active')"
+                [attr.aria-label]="'users.enable' | t"
               >
-                {{ 'users.enable' | t }}
+                <app-icon name="check-circle" [size]="18" class="sm:hidden" /><span
+                  class="max-sm:hidden"
+                  >{{ 'users.enable' | t }}</span
+                >
               </button>
             }
             @default {
@@ -107,8 +111,12 @@
                 variant="ghost"
                 [disabled]="busy().has(user.id)"
                 (click)="setStatus(user, 'disabled')"
+                [attr.aria-label]="'users.disable' | t"
               >
-                {{ 'users.disable' | t }}
+                <app-icon name="x-circle" [size]="18" class="sm:hidden" /><span
+                  class="max-sm:hidden"
+                  >{{ 'users.disable' | t }}</span
+                >
               </button>
             }
           }

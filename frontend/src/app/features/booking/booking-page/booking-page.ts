@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
 import { CatalogApi } from '../../../core/catalog/catalog-api';
@@ -71,17 +71,17 @@ export class BookingPage {
 
   protected readonly patientQuery = signal('');
   readonly #patientQuery = debounced(this.patientQuery, 250);
-  protected readonly patients = rxResource({
+  protected readonly patients = loader({
     params: () => (this.isAdmin() ? this.#patientQuery() : null),
     stream: ({ params }) =>
       params === null ? of([] as PatientOption[]) : this.#api.patients(params),
   });
-  protected readonly specialties = rxResource({ stream: () => this.#catalog.specialties() });
-  protected readonly specialists = rxResource({
+  protected readonly specialties = loader({ stream: () => this.#catalog.specialties() });
+  protected readonly specialists = loader({
     params: () => this.specialty()?.id,
     stream: ({ params }) => this.#api.specialists(params!),
   });
-  protected readonly slots = rxResource({
+  protected readonly slots = loader({
     params: () => {
       const specialist = this.specialist();
       const specialty = this.specialty();

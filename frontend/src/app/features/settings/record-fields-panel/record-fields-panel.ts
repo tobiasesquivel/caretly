@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { firstValueFrom } from 'rxjs';
 import { toProblem } from '../../../core/http/api-problem';
 import { I18n } from '../../../core/i18n/i18n';
@@ -120,7 +120,7 @@ export class RecordFieldsPanel {
   readonly #appointments = inject(AppointmentsApi);
   readonly #toaster = inject(Toaster);
   readonly #i18n = inject(I18n);
-  protected readonly list = rxResource({ stream: () => this.#appointments.recordFields(true) });
+  protected readonly list = loader({ stream: () => this.#appointments.recordFields(true) });
   readonly #patched = signal<Map<string, RecordField>>(new Map());
   protected readonly items = computed(() => {
     const base = this.list.value() ?? [];

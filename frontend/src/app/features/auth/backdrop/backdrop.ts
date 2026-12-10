@@ -9,7 +9,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
         style="background: radial-gradient(closest-side, color-mix(in oklab, var(--brand) 22%, transparent), transparent)"
       ></div>
       <div
-        class="drift absolute top-1/3 -right-40 h-[420px] w-[420px] rounded-full opacity-60 blur-3xl"
+        class="drift absolute top-[280px] -right-40 h-[420px] w-[420px] rounded-full opacity-60 blur-3xl"
         style="background: radial-gradient(closest-side, color-mix(in oklab, var(--sky) 22%, transparent), transparent)"
       ></div>
       <div

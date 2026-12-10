@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, model } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { RouterLink } from '@angular/router';
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
@@ -114,7 +114,7 @@ export class UserSheet {
   readonly #api = inject(ProfileApi);
   readonly user = input<UserRow | null>(null);
   readonly open = model(false);
-  protected readonly profile = rxResource({
+  protected readonly profile = loader({
     params: () => (this.open() ? this.user()?.id : undefined),
     stream: ({ params }) => this.#api.user(params!),
   });

@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { firstValueFrom } from 'rxjs';
 import { CatalogApi } from '../../../core/catalog/catalog-api';
 import { Specialty } from '../../../core/catalog/specialty';
@@ -165,7 +165,7 @@ export class SpecialtiesPanel {
   readonly #toaster = inject(Toaster);
   readonly #i18n = inject(I18n);
   protected readonly icons = ICONS;
-  protected readonly list = rxResource({ stream: () => this.#catalog.specialties(true) });
+  protected readonly list = loader({ stream: () => this.#catalog.specialties(true) });
   readonly #patched = signal<Map<string, Specialty>>(new Map());
   protected readonly items = computed(() => {
     const base = this.list.value() ?? [];

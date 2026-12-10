@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { RouterLink } from '@angular/router';
 import { CatalogApi } from '../../../core/catalog/catalog-api';
 import { Clinic } from '../../../core/clinic/clinic';
@@ -23,7 +23,7 @@ export class WelcomePage {
   readonly #i18n = inject(I18n);
   protected readonly clinic = inject(Clinic);
   protected readonly session = inject(Session);
-  protected readonly specialties = rxResource({ stream: () => this.#catalog.specialties() });
+  protected readonly specialties = loader({ stream: () => this.#catalog.specialties() });
 
   protected readonly hours = computed(() => {
     const settings = this.clinic.settings();

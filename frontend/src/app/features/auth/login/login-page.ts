@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { FormField, email, form, required, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
@@ -45,7 +45,7 @@ export class LoginPage {
   protected readonly shake = signal(0);
   protected readonly quickPending = signal<string | null>(null);
 
-  protected readonly demo = rxResource({
+  protected readonly demo = loader({
     stream: () => this.#api.demoAccounts().pipe(catchError(() => of([] as DemoAccount[]))),
   });
 

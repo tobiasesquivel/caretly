@@ -15,7 +15,7 @@ import { SurveyReport } from '../reports-api';
       <div class="grid grid-cols-3 gap-2">
         <div class="rounded-2xl bg-sunken p-3.5">
           <p class="text-[12px] text-ink-2">
-            {{ 'reports.responses' | t: { count: r.responses } }}
+            {{ 'reports.responsesLabel' | t }}
           </p>
           <p class="mt-1 text-[26px] font-semibold tracking-tight">
             <app-number-roll [value]="r.responses" [locale]="i18n.locale()" />
@@ -40,7 +40,7 @@ import { SurveyReport } from '../reports-api';
         </div>
       </div>
       <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <app-donut-chart #donut [points]="overall()" [caption]="'reports.averageOverall' | t" />
+        <app-donut-chart #donut [points]="overall()" [caption]="'reports.responsesLabel' | t" />
         <div class="space-y-6">
           <app-bar-chart [points]="punctuality()" color="var(--sky)" />
           <app-bar-chart [points]="highlights()" color="var(--success)" />

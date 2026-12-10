@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { loader } from '../../../core/http/loader';
 import { RouterLink } from '@angular/router';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { Clinic } from '../../../core/clinic/clinic';
@@ -59,18 +59,18 @@ export class DashboardPage {
   protected readonly session = inject(Session);
   protected readonly clinic = inject(Clinic);
 
-  protected readonly summary = rxResource({ stream: () => this.#api.summary() });
-  protected readonly upcoming = rxResource({
+  protected readonly summary = loader({ stream: () => this.#api.summary() });
+  protected readonly upcoming = loader({
     stream: () => this.#api.list({ view: 'upcoming', limit: 12 }),
   });
-  protected readonly trend = rxResource({
+  protected readonly trend = loader({
     params: () => this.session.role(),
     stream: ({ params }) =>
       params === 'admin'
         ? this.#http.get<DatePoint[]>('/api/v1/reports/appointments-by-day')
         : of([] as DatePoint[]),
   });
-  protected readonly pendingSpecialists = rxResource({
+  protected readonly pendingSpecialists = loader({
     params: () => this.session.role(),
     stream: ({ params }) =>
       params === 'admin'

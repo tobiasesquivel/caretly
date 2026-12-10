@@ -88,7 +88,7 @@
               ><app-number-roll [value]="tile.value" [locale]="i18n.locale()"
             /></span>
             <span class="block truncate text-[12px] text-ink-2">{{
-              'status.' + tile.key | t
+              'statusPlural.' + tile.key | t
             }}</span>
           </span>
         </div>
@@ -98,38 +98,6 @@
 </div>
 
 @if (session.role() === 'admin') {
-  @if (visiblePending().length) {
-    <section class="card enter mt-4 p-5 sm:p-6" style="--i: 2">
-      <div class="flex items-center gap-2">
-        <span class="grid size-8 place-items-center rounded-full bg-warning-soft text-warning"
-          ><app-icon name="shield" [size]="16"
-        /></span>
-        <h2 class="text-[17px] font-semibold">
-          {{ 'users.pendingBanner' | t: { count: visiblePending().length } }}
-        </h2>
-      </div>
-      <ul class="mt-3 divide-y divide-line" appFlip>
-        @for (person of visiblePending(); track person.id) {
-          <li
-            class="flex items-center gap-3 py-3"
-            [attr.data-flip]="person.id"
-            animate.leave="item-leave"
-          >
-            <app-avatar [src]="person.avatarUrl" [name]="person.fullName" [size]="40" />
-            <div class="min-w-0 flex-1">
-              <p class="truncate font-medium">{{ person.fullName }}</p>
-              <p class="truncate text-[13px] text-ink-2">
-                {{ person.specialties.join(', ') || person.email }}
-              </p>
-            </div>
-            <button appButton size="sm" (click)="approve(person)">
-              <app-icon name="check" [size]="16" />{{ 'users.approve' | t }}
-            </button>
-          </li>
-        }
-      </ul>
-    </section>
-  }
   <section class="card enter mt-4 p-5 sm:p-6" style="--i: 3">
     <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
       <div>
@@ -142,8 +110,8 @@
         'nav.reports' | t
       }}</a>
     </div>
-    @if (trend.value()?.length) {
-      <app-line-chart [points]="trend.value()!" [label]="'dashboard.lastDays' | t" />
+    @if (trend.value(); as points) {
+      <app-line-chart [points]="points" [label]="'dashboard.lastDays' | t" />
     } @else {
       <div class="skeleton h-[220px] w-full rounded-2xl"></div>
     }
@@ -191,3 +159,36 @@
   [(open)]="sheetOpen"
   (changed)="onChanged($event)"
 />
+
+@if (session.role() === 'admin' && visiblePending().length) {
+  <section class="card enter mt-8 p-5 sm:p-6" style="--i: 4">
+    <div class="flex items-center gap-2">
+      <span class="grid size-8 place-items-center rounded-full bg-warning-soft text-warning"
+        ><app-icon name="shield" [size]="16"
+      /></span>
+      <h2 class="text-[17px] font-semibold">
+        {{ 'users.pendingBanner' | t: { count: visiblePending().length } }}
+      </h2>
+    </div>
+    <ul class="mt-3 divide-y divide-line" appFlip>
+      @for (person of visiblePending(); track person.id) {
+        <li
+          class="flex items-center gap-3 py-3"
+          [attr.data-flip]="person.id"
+          animate.leave="item-leave"
+        >
+          <app-avatar [src]="person.avatarUrl" [name]="person.fullName" [size]="40" />
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-medium">{{ person.fullName }}</p>
+            <p class="truncate text-[13px] text-ink-2">
+              {{ person.specialties.join(', ') || person.email }}
+            </p>
+          </div>
+          <button appButton size="sm" (click)="approve(person)">
+            <app-icon name="check" [size]="16" />{{ 'users.approve' | t }}
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+}
