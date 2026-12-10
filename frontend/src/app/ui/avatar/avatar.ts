@@ -1,14 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { InitialsPipe } from '../../core/format/initials-pipe';
 
-const tones = [
-  ['#E0EDFF', '#0A58C9'],
-  ['#DDF4FB', '#03729A'],
-  ['#E3F6EC', '#0E7A41'],
-  ['#FFF1DD', '#9A5300'],
-  ['#F1E8FF', '#6B3FC4'],
-  ['#FFE7EC', '#B4234A'],
-];
+const tones = ['#0A6CF1', '#0891B2', '#12A150', '#D97706', '#7C3AED', '#DB2777'];
 
 @Component({
   selector: 'app-avatar',
@@ -27,8 +20,8 @@ const tones = [
     } @else {
       <span
         class="grid size-full place-items-center rounded-full font-semibold tracking-tight select-none"
-        [style.background]="tone()[0]"
-        [style.color]="tone()[1]"
+        [style.background]="'color-mix(in oklab, ' + tone() + ' 14%, var(--surface))'"
+        [style.color]="'color-mix(in oklab, ' + tone() + ' 72%, var(--ink))'"
         [style.font-size.px]="size() * 0.38"
         aria-hidden="true"
         >{{ name() | initials }}</span
