@@ -27,6 +27,7 @@ import { loadErrorInterceptor } from './core/http/load-error-interceptor';
 import { sessionInterceptor } from './core/http/session-interceptor';
 import { prefersReducedMotion } from './core/motion/reduced-motion';
 import { Session } from './core/session/session';
+import { sectionsOwner } from './layout/sections-owner';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -44,12 +45,13 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'top', anchorScrolling: 'enabled' }),
       withViewTransitions({
         skipInitialTransition: true,
-        onViewTransitionCreated: ({ transition }) => {
+        onViewTransitionCreated: ({ transition, from, to }) => {
           const router = inject(Router);
           const target = router.getCurrentNavigation()?.finalUrl;
           const path = (url: UrlTree) => url.root.children['primary']?.toString() ?? '';
           const samePage = !!target && path(router.parseUrl(router.url)) === path(target);
-          if (samePage || prefersReducedMotion()) {
+          const sameSections = !!sectionsOwner(from) && sectionsOwner(from) === sectionsOwner(to);
+          if (samePage || sameSections || prefersReducedMotion()) {
             transition.skipTransition();
           }
           transition.finished.catch(() => undefined);

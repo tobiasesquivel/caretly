@@ -1,0 +1,77 @@
+@if (draft.value(); as d) {
+  <section class="card max-w-2xl p-5 sm:p-6">
+    <h2 class="title">{{ 'schedule.timeOff' | t }}</h2>
+    <p class="mt-1 text-[13.5px] text-ink-2">{{ 'schedule.timeOffHint' | t }}</p>
+    <ul class="mt-4 space-y-2">
+      @for (off of d.timeOff; track $index; let i = $index) {
+        <li
+          class="enter flex items-center gap-3 rounded-[14px] bg-sunken p-3"
+          animate.leave="item-leave"
+        >
+          <app-icon name="calendar" [size]="18" class="text-ink-3" />
+          <span class="min-w-0 flex-1">
+            <span class="tabular block text-[14px] font-medium"
+              >{{ off.from | localDate: 'date' : true }} –
+              {{ off.to | localDate: 'date' : true }}</span
+            >
+            @if (off.note) {
+              <span class="block truncate text-[12.5px] text-ink-2">{{ off.note }}</span>
+            }
+          </span>
+          <button
+            type="button"
+            class="pressable grid size-9 place-items-center rounded-[10px] text-ink-3 hover:bg-danger-soft hover:text-danger"
+            (click)="draft.removeTimeOff(i)"
+            [attr.aria-label]="'common.remove' | t"
+          >
+            <app-icon name="trash" [size]="16" />
+          </button>
+        </li>
+      } @empty {
+        <li class="text-[13.5px] text-ink-3">{{ 'schedule.noTimeOff' | t }}</li>
+      }
+    </ul>
+    <div class="mt-4 grid grid-cols-2 gap-2">
+      <input
+        type="date"
+        class="input h-10"
+        [value]="newOff().from"
+        (change)="newOff.set({ ...newOff(), from: $any($event.target).value })"
+        [attr.aria-label]="'schedule.from' | t"
+      />
+      <input
+        type="date"
+        class="input h-10"
+        [value]="newOff().to"
+        [min]="newOff().from"
+        (change)="newOff.set({ ...newOff(), to: $any($event.target).value })"
+        [attr.aria-label]="'schedule.to' | t"
+      />
+      <input
+        class="input h-10"
+        maxlength="100"
+        [placeholder]="'schedule.notePlaceholder' | t"
+        [value]="newOff().note ?? ''"
+        (input)="newOff.set({ ...newOff(), note: $any($event.target).value })"
+        [attr.aria-label]="'schedule.note' | t"
+      />
+      <button
+        appButton
+        variant="secondary"
+        size="sm"
+        class="!h-10"
+        [disabled]="!newOff().from"
+        (click)="add()"
+      >
+        <app-icon name="plus" [size]="16" />{{ 'common.add' | t }}
+      </button>
+    </div>
+  </section>
+} @else {
+  <div class="card h-[300px] max-w-2xl p-6">
+    <div class="skeleton h-5 w-32"></div>
+    <div class="skeleton mt-3 h-4 w-64"></div>
+    <div class="skeleton mt-6 h-14 w-full rounded-[14px]"></div>
+    <div class="skeleton mt-6 h-10 w-full"></div>
+  </div>
+}

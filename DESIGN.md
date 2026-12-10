@@ -84,6 +84,7 @@ Reglas:
 | `button` | Botón con variantes `primary` (brand), `secondary` (sunken), `ghost`, `danger`; tamaños `sm`, `md`, `lg`; estado `pending` que conserva el ancho. |
 | `field`, `text-input`, `textarea` | Etiqueta arriba, ayuda o error abajo con altura reservada. El error aparece al salir del campo, no mientras escribís. |
 | `segmented` | Control de opciones excluyentes con pill deslizante. Reemplaza selects de 2 a 5 opciones. |
+| `section-nav` | Navegación entre las secciones de una pantalla, cada una con su ruta. Pestañas con subrayado deslizante arriba del contenido; con `vertical`, en escritorio pasa a una columna a la izquierda con grupos y un fondo que se desliza. En móvil siempre es una fila con scroll horizontal. |
 | `chip-group` | Selector de chips (días, especialidades, filtros) con selección deslizante. |
 | `switch`, `checkbox`, `slider`, `stars` | Controles con animación de estado. |
 | `otp-input` | Seis casillas para el código de verificación, con pegado, rueda de dígitos y reenvío con cuenta regresiva. |

@@ -1,0 +1,43 @@
+<section class="card max-w-2xl p-5 sm:p-6">
+  <h2 class="title mb-5">{{ 'profile.security' | t }}</h2>
+  <form (submit)="save($event)" novalidate>
+    <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+      <app-field [label]="'profile.currentPassword' | t" for="pw-current" [control]="form.current">
+        <input
+          id="pw-current"
+          type="password"
+          class="input"
+          autocomplete="current-password"
+          [formField]="form.current"
+        />
+      </app-field>
+      <app-field
+        [label]="'auth.newPassword' | t"
+        for="pw-next"
+        [hint]="'auth.passwordHint' | t"
+        [control]="form.next"
+      >
+        <input
+          id="pw-next"
+          type="password"
+          class="input"
+          autocomplete="new-password"
+          [formField]="form.next"
+        />
+      </app-field>
+    </div>
+    @if (error(); as message) {
+      <p
+        class="appear mb-3 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+        role="alert"
+      >
+        {{ message }}
+      </p>
+    }
+    <div class="flex justify-end">
+      <button appButton type="submit" variant="secondary" [pending]="saving()">
+        <app-icon name="lock" [size]="17" />{{ 'profile.changePassword' | t }}
+      </button>
+    </div>
+  </form>
+</section>

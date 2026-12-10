@@ -1,0 +1,82 @@
+@if (store.profile(); as p) {
+  <div class="max-w-2xl space-y-4">
+    <section class="card blur-in flex flex-wrap items-center gap-5 p-5 sm:p-6">
+      <div class="flex">
+        <app-image-picker
+          [current]="p.avatarUrl"
+          [name]="p.fullName"
+          [size]="80"
+          [label]="'auth.avatar' | t"
+          (valueChange)="replaceAvatar($event)"
+        />
+      </div>
+      <div class="min-w-0">
+        <h2 class="truncate text-[20px] font-semibold tracking-tight">{{ p.fullName }}</h2>
+        <p class="truncate text-[13.5px] text-ink-2">{{ 'roles.' + p.role | t }} · {{ p.email }}</p>
+        <p class="mt-1 text-[12.5px] text-ink-3">
+          {{ 'profile.memberSince' | t: { date: (p.createdAt | localDate: 'monthYear') } }}
+        </p>
+      </div>
+    </section>
+
+    <section class="card p-5 sm:p-6">
+      <h2 class="title mb-5">{{ 'profile.personal' | t }}</h2>
+      <form (submit)="save($event)" novalidate>
+        <div class="grid grid-cols-1 gap-x-3 sm:grid-cols-2">
+          <app-field [label]="'auth.firstName' | t" for="p-first" [control]="form.firstName"
+            ><input id="p-first" class="input" [formField]="form.firstName"
+          /></app-field>
+          <app-field [label]="'auth.lastName' | t" for="p-last" [control]="form.lastName"
+            ><input id="p-last" class="input" [formField]="form.lastName"
+          /></app-field>
+          <app-field [label]="'auth.nationalId' | t" for="p-dni"
+            ><input id="p-dni" class="input tabular" [value]="p.nationalId" disabled
+          /></app-field>
+          <app-field [label]="'auth.birthDate' | t" for="p-birth" [control]="form.birthDate"
+            ><input id="p-birth" type="date" class="input" [formField]="form.birthDate"
+          /></app-field>
+          <app-field [label]="'auth.phone' | t" for="p-phone" [optional]="true"
+            ><input id="p-phone" type="tel" class="input" [formField]="form.phone"
+          /></app-field>
+          @if (p.role === 'patient') {
+            <app-field [label]="'auth.insurance' | t" for="p-ins">
+              <select id="p-ins" class="input" [formField]="form.insuranceId">
+                @for (i of insurances.value() ?? []; track i.id) {
+                  <option [value]="i.id">{{ i.name }}</option>
+                }
+              </select>
+            </app-field>
+            <app-field [label]="'auth.insuranceNumber' | t" for="p-ins-n" [optional]="true"
+              ><input id="p-ins-n" class="input tabular" [formField]="form.insuranceNumber"
+            /></app-field>
+          }
+        </div>
+        @if (p.role === 'specialist') {
+          <app-field [label]="'auth.bio' | t" for="p-bio" [optional]="true" [control]="form.bio">
+            <textarea id="p-bio" class="input" rows="3" [formField]="form.bio"></textarea>
+          </app-field>
+        }
+        <div class="flex justify-end">
+          <button appButton type="submit" [pending]="saving()">
+            {{ 'common.save' | t }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+} @else {
+  <div class="max-w-2xl space-y-4">
+    <div class="card flex h-[132px] items-center gap-5 p-6">
+      <div class="skeleton size-20 rounded-full"></div>
+      <div class="space-y-2">
+        <div class="skeleton h-5 w-40"></div>
+        <div class="skeleton h-4 w-56"></div>
+      </div>
+    </div>
+    <div class="card h-96 p-6">
+      <div class="skeleton h-5 w-40"></div>
+      <div class="skeleton mt-6 h-11 w-full"></div>
+      <div class="skeleton mt-4 h-11 w-full"></div>
+    </div>
+  </div>
+}

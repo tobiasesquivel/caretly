@@ -28,3 +28,25 @@ test('an admin changes the brand color and the app follows it', async ({ page })
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Cambios guardados').first()).toBeVisible();
 });
+
+test('an admin keeps unsaved settings while moving between sections', async ({ page }) => {
+  await signIn(page, 'admin@demo.clinica');
+  await page.getByRole('link', { name: 'Configuración' }).first().click();
+  await page.getByRole('button', { name: '#0F766E' }).click();
+  const sections = page.getByRole('navigation', { name: 'Configuración' });
+  await sections.getByRole('link', { name: 'Horario de atención' }).click();
+  await expect(page).toHaveURL(/\/app\/configuracion\/horarios$/);
+  await expect(page.getByText('Tenés cambios sin guardar')).toBeVisible();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByText('Tenés cambios sin guardar')).toBeHidden();
+});
+
+test('an admin opens each report section from its tab', async ({ page }) => {
+  await signIn(page, 'admin@demo.clinica');
+  await page.getByRole('link', { name: 'Informes' }).first().click();
+  await expect(page).toHaveURL(/\/app\/informes\/resumen$/);
+  const sections = page.getByRole('navigation', { name: 'Informes' });
+  await sections.getByRole('link', { name: 'Ingresos' }).click();
+  await expect(page.getByRole('heading', { name: 'Registro de ingresos' })).toBeVisible();
+  await expect(page.getByText('Turnos por día')).toHaveCount(0);
+});
