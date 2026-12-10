@@ -18,7 +18,9 @@ export class Clinic {
 
   readonly settings = this.#settings.asReadonly();
   readonly name = computed(() => this.#settings()?.name ?? 'Clínica');
-  readonly timeZone = computed(() => this.#settings()?.timeZone ?? 'America/Argentina/Buenos_Aires');
+  readonly timeZone = computed(
+    () => this.#settings()?.timeZone ?? 'America/Argentina/Buenos_Aires',
+  );
 
   constructor() {
     effect(() => {

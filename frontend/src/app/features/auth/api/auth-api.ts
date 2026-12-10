@@ -20,7 +20,11 @@ export class AuthApi {
   }
 
   confirm(email: string, code: string) {
-    return this.#http.post<RegistrationResponse>('/api/v1/auth/verification/confirm', { email, code }, anonymous);
+    return this.#http.post<RegistrationResponse>(
+      '/api/v1/auth/verification/confirm',
+      { email, code },
+      anonymous,
+    );
   }
 
   resend(email: string) {
@@ -32,7 +36,11 @@ export class AuthApi {
   }
 
   reset(email: string, code: string, newPassword: string) {
-    return this.#http.post<void>('/api/v1/auth/password/reset', { email, code, newPassword }, anonymous);
+    return this.#http.post<void>(
+      '/api/v1/auth/password/reset',
+      { email, code, newPassword },
+      anonymous,
+    );
   }
 
   demoAccounts() {

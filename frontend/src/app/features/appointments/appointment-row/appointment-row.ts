@@ -10,10 +10,20 @@ import { Appointment } from '../api/appointment';
 @Component({
   selector: 'app-appointment-row',
   template: `
-    <button type="button" (click)="open.emit(appointment())" class="row-link flex w-full items-center gap-3.5 p-3 text-left sm:gap-4 sm:p-3.5">
-      <span class="flex w-14 shrink-0 flex-col items-center rounded-[14px] bg-sunken py-1.5 sm:w-16">
-        <span class="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">{{ appointment().startsAt | localDate: 'weekday' }}</span>
-        <span class="tabular text-[17px] leading-tight font-semibold">{{ appointment().startsAt | localDate: 'time' }}</span>
+    <button
+      type="button"
+      (click)="open.emit(appointment())"
+      class="row-link flex w-full items-center gap-3.5 p-3 text-left sm:gap-4 sm:p-3.5"
+    >
+      <span
+        class="flex w-14 shrink-0 flex-col items-center rounded-[14px] bg-sunken py-1.5 sm:w-16"
+      >
+        <span class="text-[11px] font-semibold tracking-wide text-ink-3 uppercase">{{
+          appointment().startsAt | localDate: 'weekday'
+        }}</span>
+        <span class="tabular text-[17px] leading-tight font-semibold">{{
+          appointment().startsAt | localDate: 'time'
+        }}</span>
       </span>
       <span class="min-w-0 flex-1">
         <span class="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight">
@@ -48,7 +58,9 @@ export class AppointmentRow {
   );
   protected readonly otherLabel = computed(() => {
     const a = this.appointment();
-    return this.viewer() === 'admin' ? `${a.patient.fullName} · ${a.specialist.fullName}` : this.other().fullName;
+    return this.viewer() === 'admin'
+      ? `${a.patient.fullName} · ${a.specialist.fullName}`
+      : this.other().fullName;
   });
   protected readonly badge = computed(() => {
     const actions = this.appointment().allowedActions;

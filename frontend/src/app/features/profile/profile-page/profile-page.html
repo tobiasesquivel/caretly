@@ -1,0 +1,180 @@
+<app-page-header [heading]="'profile.title' | t" [subheading]="'profile.subtitle' | t" />
+
+@if (!profile()) {
+  <div class="grid gap-4 lg:grid-cols-[320px_1fr]">
+    <div class="card h-72 p-6">
+      <div class="skeleton mx-auto size-24 rounded-full"></div>
+      <div class="skeleton mx-auto mt-5 h-5 w-40"></div>
+    </div>
+    <div class="card h-96 p-6">
+      <div class="skeleton h-5 w-40"></div>
+      <div class="skeleton mt-6 h-11 w-full"></div>
+      <div class="skeleton mt-4 h-11 w-full"></div>
+    </div>
+  </div>
+} @else {
+  @let p = profile()!;
+  <div class="grid items-start gap-4 lg:grid-cols-[320px_1fr]">
+    <aside class="space-y-4">
+      <section class="card blur-in p-6 text-center">
+        <div class="flex justify-center gap-6">
+          <app-image-picker
+            [current]="p.avatarUrl"
+            [name]="p.fullName"
+            [size]="96"
+            [label]="'auth.avatar' | t"
+            (valueChange)="replaceImage('avatar', $event)"
+          />
+          @if (p.role === 'patient') {
+            <app-image-picker
+              [current]="p.secondImageUrl"
+              [name]="p.fullName"
+              [size]="96"
+              [label]="'auth.secondImage' | t"
+              (valueChange)="replaceImage('second', $event)"
+            />
+          }
+        </div>
+        <h2 class="mt-4 text-[20px] font-semibold tracking-tight">{{ p.fullName }}</h2>
+        <p class="text-[13.5px] text-ink-2">{{ 'roles.' + p.role | t }} · {{ p.email }}</p>
+        <p class="mt-1 text-[12.5px] text-ink-3">
+          {{ 'profile.memberSince' | t: { date: (p.createdAt | localDate: 'monthYear') } }}
+        </p>
+      </section>
+      <section class="card p-5">
+        <h2 class="eyebrow mb-4">{{ 'profile.preferences' | t }}</h2>
+        <app-account-panel [preferencesOnly]="true" />
+      </section>
+    </aside>
+
+    <div class="space-y-4">
+      <section class="card p-5 sm:p-6">
+        <h2 class="title mb-5">{{ 'profile.personal' | t }}</h2>
+        <form (submit)="savePersonal($event)" novalidate>
+          <div class="grid gap-x-3 sm:grid-cols-2">
+            <app-field [label]="'auth.firstName' | t" for="p-first" [control]="form.firstName"
+              ><input id="p-first" class="input" [formField]="form.firstName"
+            /></app-field>
+            <app-field [label]="'auth.lastName' | t" for="p-last" [control]="form.lastName"
+              ><input id="p-last" class="input" [formField]="form.lastName"
+            /></app-field>
+            <app-field [label]="'auth.nationalId' | t" for="p-dni"
+              ><input id="p-dni" class="input tabular" [value]="p.nationalId" disabled
+            /></app-field>
+            <app-field [label]="'auth.birthDate' | t" for="p-birth" [control]="form.birthDate"
+              ><input id="p-birth" type="date" class="input" [formField]="form.birthDate"
+            /></app-field>
+            <app-field [label]="'auth.phone' | t" for="p-phone" [optional]="true"
+              ><input id="p-phone" type="tel" class="input" [formField]="form.phone"
+            /></app-field>
+            @if (p.role === 'patient') {
+              <app-field [label]="'auth.insurance' | t" for="p-ins">
+                <select id="p-ins" class="input" [formField]="form.insuranceId">
+                  @for (i of insurances.value() ?? []; track i.id) {
+                    <option [value]="i.id">{{ i.name }}</option>
+                  }
+                </select>
+              </app-field>
+              <app-field [label]="'auth.insuranceNumber' | t" for="p-ins-n" [optional]="true"
+                ><input id="p-ins-n" class="input tabular" [formField]="form.insuranceNumber"
+              /></app-field>
+            }
+          </div>
+          @if (p.role === 'specialist') {
+            <app-field [label]="'auth.bio' | t" for="p-bio" [optional]="true" [control]="form.bio">
+              <textarea id="p-bio" class="input" rows="3" [formField]="form.bio"></textarea>
+            </app-field>
+          }
+          <div class="flex justify-end">
+            <button appButton type="submit" [pending]="savingPersonal()">
+              {{ 'common.save' | t }}
+            </button>
+          </div>
+        </form>
+      </section>
+
+      @if (p.role === 'specialist') {
+        <section class="card p-5 sm:p-6">
+          <h2 class="title mb-1">{{ 'profile.specialties' | t }}</h2>
+          <p class="mb-4 text-[13.5px] text-ink-2">{{ 'auth.specialtiesHint' | t }}</p>
+          <div class="flex flex-wrap gap-2">
+            @for (s of specialties.value() ?? []; track s.id) {
+              <button
+                type="button"
+                (click)="toggleSpecialty(s.id)"
+                [attr.aria-pressed]="chosen().includes(s.id)"
+                class="pressable inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-colors"
+                [class.bg-brand]="chosen().includes(s.id)"
+                [class.text-brand-ink]="chosen().includes(s.id)"
+                [class.ring-transparent]="chosen().includes(s.id)"
+                [class.ring-line-strong]="!chosen().includes(s.id)"
+              >
+                <app-icon [name]="s.icon" [size]="15" />{{ s.name }}
+              </button>
+            }
+          </div>
+          @if (specialtiesDirty()) {
+            <div class="appear mt-4 flex justify-end">
+              <button
+                appButton
+                [pending]="savingSpecialties()"
+                [disabled]="chosen().length === 0"
+                (click)="saveSpecialties()"
+              >
+                {{ 'common.save' | t }}
+              </button>
+            </div>
+          }
+        </section>
+      }
+
+      <section class="card p-5 sm:p-6">
+        <h2 class="title mb-5">{{ 'profile.security' | t }}</h2>
+        <form (submit)="changePassword($event)" novalidate>
+          <div class="grid gap-x-3 sm:grid-cols-2">
+            <app-field
+              [label]="'profile.currentPassword' | t"
+              for="pw-current"
+              [control]="passwordForm.current"
+            >
+              <input
+                id="pw-current"
+                type="password"
+                class="input"
+                autocomplete="current-password"
+                [formField]="passwordForm.current"
+              />
+            </app-field>
+            <app-field
+              [label]="'auth.newPassword' | t"
+              for="pw-next"
+              [hint]="'auth.passwordHint' | t"
+              [control]="passwordForm.next"
+            >
+              <input
+                id="pw-next"
+                type="password"
+                class="input"
+                autocomplete="new-password"
+                [formField]="passwordForm.next"
+              />
+            </app-field>
+          </div>
+          @if (passwordError(); as message) {
+            <p
+              class="appear mb-3 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+              role="alert"
+            >
+              {{ message }}
+            </p>
+          }
+          <div class="flex justify-end">
+            <button appButton type="submit" variant="secondary" [pending]="savingPassword()">
+              <app-icon name="lock" [size]="17" />{{ 'profile.changePassword' | t }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+}

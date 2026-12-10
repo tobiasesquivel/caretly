@@ -68,7 +68,9 @@ export class RegisterPage {
     if (!settings || !this.rol()) {
       return false;
     }
-    return this.isPatient() ? !settings.allowPatientRegistration : !settings.allowSpecialistRegistration;
+    return this.isPatient()
+      ? !settings.allowPatientRegistration
+      : !settings.allowSpecialistRegistration;
   });
 
   protected readonly model = signal<RegisterModel>({
@@ -95,11 +97,17 @@ export class RegisterPage {
     email(p.email, { message: 'validation.email' });
     required(p.password, { message: 'validation.required' });
     validate(p.password, ({ value }) =>
-      /^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(value()) ? undefined : { kind: 'password', message: 'validation.password' },
+      /^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(value())
+        ? undefined
+        : { kind: 'password', message: 'validation.password' },
     );
-    applyWhen(p, () => this.isPatient(), (patient) => {
-      required(patient.insuranceId, { message: 'validation.required' });
-    });
+    applyWhen(
+      p,
+      () => this.isPatient(),
+      (patient) => {
+        required(patient.insuranceId, { message: 'validation.required' });
+      },
+    );
     maxLength(p.bio, 500);
   });
 
@@ -122,7 +130,9 @@ export class RegisterPage {
   );
 
   protected toggle(id: string): void {
-    this.chosen.update((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
+    this.chosen.update((list) =>
+      list.includes(id) ? list.filter((x) => x !== id) : [...list, id],
+    );
   }
 
   protected addNewName(): void {

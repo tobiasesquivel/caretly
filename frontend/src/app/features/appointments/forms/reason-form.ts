@@ -10,14 +10,28 @@ import { Field } from '../../../ui/field/field';
   template: `
     <form (submit)="onSubmit($event)" novalidate class="appear">
       @if (notice()) {
-        <p class="mb-4 rounded-xl bg-sunken px-3.5 py-2.5 text-[13.5px] text-ink-2">{{ notice() }}</p>
+        <p class="mb-4 rounded-xl bg-sunken px-3.5 py-2.5 text-[13.5px] text-ink-2">
+          {{ notice() }}
+        </p>
       }
       <app-field [label]="'appointments.reasonLabel' | t" for="reason" [control]="form.reason">
-        <textarea id="reason" class="input" rows="3" appAutofocus [placeholder]="'appointments.reasonPlaceholder' | t" [formField]="form.reason" [attr.aria-invalid]="form.reason().touched() && form.reason().invalid()"></textarea>
+        <textarea
+          id="reason"
+          class="input"
+          rows="3"
+          appAutofocus
+          [placeholder]="'appointments.reasonPlaceholder' | t"
+          [formField]="form.reason"
+          [attr.aria-invalid]="form.reason().touched() && form.reason().invalid()"
+        ></textarea>
       </app-field>
       <div class="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button appButton type="button" variant="secondary" (click)="back.emit()">{{ 'appointments.keep' | t }}</button>
-        <button appButton type="submit" variant="danger" [pending]="pending()">{{ confirmLabel() }}</button>
+        <button appButton type="button" variant="secondary" (click)="back.emit()">
+          {{ 'appointments.keep' | t }}
+        </button>
+        <button appButton type="submit" variant="danger" [pending]="pending()">
+          {{ confirmLabel() }}
+        </button>
       </div>
     </form>
   `,

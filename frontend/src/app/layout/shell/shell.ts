@@ -48,7 +48,9 @@ export class Shell {
     let best = -1;
     let bestLength = -1;
     this.items().forEach((item, index) => {
-      const match = item.exact ? path === item.path : path === item.path || path.startsWith(item.path + '/');
+      const match = item.exact
+        ? path === item.path
+        : path === item.path || path.startsWith(item.path + '/');
       if (match && item.path.length > bestLength) {
         best = index;
         bestLength = item.path.length;
@@ -68,8 +70,14 @@ export class Shell {
         const index = this.activeIndex();
         const side = this.sideLinks()[index]?.nativeElement;
         const tab = this.tabLinks()[index]?.nativeElement;
-        const sidePill = side && side.offsetHeight > 0 ? { y: side.offsetTop, height: side.offsetHeight, visible: true } : { ...untracked(this.sidePill), visible: false };
-        const tabPill = tab && tab.offsetWidth > 0 ? { x: tab.offsetLeft, width: tab.offsetWidth, visible: true } : { ...untracked(this.tabPill), visible: false };
+        const sidePill =
+          side && side.offsetHeight > 0
+            ? { y: side.offsetTop, height: side.offsetHeight, visible: true }
+            : { ...untracked(this.sidePill), visible: false };
+        const tabPill =
+          tab && tab.offsetWidth > 0
+            ? { x: tab.offsetLeft, width: tab.offsetWidth, visible: true }
+            : { ...untracked(this.tabPill), visible: false };
         if (JSON.stringify(sidePill) !== JSON.stringify(untracked(this.sidePill))) {
           this.sidePill.set(sidePill);
         }

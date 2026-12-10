@@ -27,8 +27,9 @@ export class Theme {
       if (root.dataset['theme'] === (dark ? 'dark' : 'light')) {
         return;
       }
-      const start = (this.#document as Document & { startViewTransition?: (cb: () => void) => unknown })
-        .startViewTransition;
+      const start = (
+        this.#document as Document & { startViewTransition?: (cb: () => void) => unknown }
+      ).startViewTransition;
       if (start && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         start.call(this.#document, apply);
       } else {

@@ -1,0 +1,134 @@
+<app-page-header [heading]="'users.title' | t" [subheading]="'users.subtitle' | t">
+  <button appButton variant="secondary" [pending]="exporting()" (click)="export()">
+    <app-icon name="download" [size]="18" />{{ 'common.exportExcel' | t }}
+  </button>
+  <button appButton (click)="createOpen.set(true)">
+    <app-icon name="plus" [size]="18" />{{ 'users.create' | t }}
+  </button>
+</app-page-header>
+
+<div class="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+  <app-segmented [options]="roles()" [(value)]="role" [label]="'users.role' | t" />
+  <label class="relative block w-full lg:max-w-sm">
+    <app-icon
+      name="search"
+      [size]="18"
+      class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3"
+    />
+    <input
+      type="search"
+      class="input pl-10"
+      [placeholder]="'users.search' | t"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+  </label>
+</div>
+<app-segmented class="mb-6" [options]="statuses()" [(value)]="status" size="sm" />
+
+@if (list.loading() && list.items().length === 0) {
+  <div class="card divide-y divide-line p-1.5">
+    @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+      <div class="flex items-center gap-3 p-3">
+        <div class="skeleton size-11 rounded-full"></div>
+        <div class="flex-1 space-y-2">
+          <div class="skeleton h-4 w-44"></div>
+          <div class="skeleton h-3.5 w-64"></div>
+        </div>
+        <div class="skeleton h-9 w-28 rounded-[10px]"></div>
+      </div>
+    }
+  </div>
+} @else if (list.items().length === 0) {
+  <div class="card"><app-empty-state icon="users" [heading]="'users.emptyTitle' | t" /></div>
+} @else {
+  <div class="card p-1.5 transition-opacity" [class.opacity-60]="list.loading()" appFlip>
+    @for (user of list.items(); track user.id) {
+      <div [attr.data-flip]="user.id" class="row-link flex items-center gap-3 p-3">
+        <button
+          type="button"
+          class="flex min-w-0 flex-1 items-center gap-3 text-left"
+          (click)="open(user)"
+        >
+          <app-avatar [src]="user.avatarUrl" [name]="user.fullName" [size]="44" />
+          <span class="min-w-0 flex-1">
+            <span class="flex items-center gap-2">
+              <span class="truncate font-semibold">{{ user.fullName }}</span>
+              <span
+                class="hidden shrink-0 rounded-full bg-sunken px-2 py-0.5 text-[11.5px] font-medium text-ink-2 sm:inline"
+                >{{ 'roles.' + user.role | t }}</span
+              >
+            </span>
+            <span class="block truncate text-[13px] text-ink-2">
+              {{ user.email }}
+              @if (user.specialties.length) {
+                · {{ user.specialties.join(', ') }}
+              } @else if (user.insurance) {
+                · {{ user.insurance }}
+              }
+            </span>
+          </span>
+          <span class="hidden w-36 shrink-0 text-right text-[12.5px] text-ink-3 md:block">
+            {{
+              user.lastLoginAt
+                ? ('users.lastLogin' | t: { date: (user.lastLoginAt | relativeTime) })
+                : ('users.never' | t)
+            }}
+          </span>
+        </button>
+        <app-status-pill kind="account" [status]="user.status" class="hidden sm:inline-flex" />
+        @if (user.id !== session.me()?.id) {
+          @switch (user.status) {
+            @case ('pendingApproval') {
+              <button
+                appButton
+                size="sm"
+                [disabled]="busy().has(user.id)"
+                (click)="setStatus(user, 'active')"
+              >
+                {{ 'users.approve' | t }}
+              </button>
+            }
+            @case ('disabled') {
+              <button
+                appButton
+                size="sm"
+                variant="tinted"
+                [disabled]="busy().has(user.id)"
+                (click)="setStatus(user, 'active')"
+              >
+                {{ 'users.enable' | t }}
+              </button>
+            }
+            @default {
+              <button
+                appButton
+                size="sm"
+                variant="ghost"
+                [disabled]="busy().has(user.id)"
+                (click)="setStatus(user, 'disabled')"
+              >
+                {{ 'users.disable' | t }}
+              </button>
+            }
+          }
+        }
+      </div>
+    }
+  </div>
+  @if (list.hasMore()) {
+    <div class="mt-6 flex justify-center" (appInfiniteScroll)="list.loadMore()">
+      <button
+        appButton
+        variant="secondary"
+        [pending]="list.loadingMore()"
+        (click)="list.loadMore()"
+      >
+        {{ 'common.loadMore' | t }}
+      </button>
+    </div>
+  }
+}
+
+<app-create-user-sheet [(open)]="createOpen" (created)="onCreated()" />
+<app-user-sheet [user]="detail()" [(open)]="detailOpen" />

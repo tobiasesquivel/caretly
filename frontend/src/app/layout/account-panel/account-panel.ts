@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { I18n } from '../../core/i18n/i18n';
 import { LANGUAGES, Language } from '../../core/i18n/language';
@@ -23,6 +23,7 @@ export class AccountPanel {
   protected readonly theme = inject(Theme);
   protected readonly i18n = inject(I18n);
   readonly navigated = output<void>();
+  readonly preferencesOnly = input(false);
 
   protected readonly themes = computed<SegmentOption<ThemeMode>[]>(() => [
     { value: 'light', label: this.i18n.t('theme.light'), icon: 'sun' },

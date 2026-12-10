@@ -1,3 +1,1 @@
-import { Routes } from '@angular/router';
-
-export const scheduleRoutes: Routes = [];
+export { scheduleRoutes } from './schedule.routes';

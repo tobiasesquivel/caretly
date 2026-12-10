@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { Button } from '../../../ui/button/button';
@@ -57,15 +65,34 @@ import { Punctuality, Survey } from '../api/appointment';
           class="w-full accent-[var(--brand)]"
           [attr.aria-label]="'appointments.surveyRecommend' | t"
         />
-        <div class="tabular mt-1 flex justify-between text-[11px] text-ink-3"><span>0</span><span>5</span><span>10</span></div>
+        <div class="tabular mt-1 flex justify-between text-[11px] text-ink-3">
+          <span>0</span><span>5</span><span>10</span>
+        </div>
       </section>
       <section>
         <p class="mb-2.5 text-[15px] font-medium">{{ 'appointments.surveyComment' | t }}</p>
-        <textarea class="input" rows="3" maxlength="500" [value]="comment()" (input)="comment.set($any($event.target).value)" [attr.aria-label]="'appointments.surveyComment' | t"></textarea>
+        <textarea
+          class="input"
+          rows="3"
+          maxlength="500"
+          [value]="comment()"
+          (input)="comment.set($any($event.target).value)"
+          [attr.aria-label]="'appointments.surveyComment' | t"
+        ></textarea>
       </section>
       <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button appButton type="button" variant="secondary" (click)="back.emit()">{{ 'common.back' | t }}</button>
-        <button appButton type="button" [disabled]="overall() === 0" [pending]="pending()" (click)="send()">{{ 'appointments.send' | t }}</button>
+        <button appButton type="button" variant="secondary" (click)="back.emit()">
+          {{ 'common.back' | t }}
+        </button>
+        <button
+          appButton
+          type="button"
+          [disabled]="overall() === 0"
+          [pending]="pending()"
+          (click)="send()"
+        >
+          {{ 'appointments.send' | t }}
+        </button>
       </div>
     </div>
   `,
@@ -78,7 +105,13 @@ export class SurveyForm {
   readonly confirmed = output<Omit<Survey, 'at'>>();
   readonly back = output<void>();
 
-  protected readonly highlightOptions = ['kindness', 'clarity', 'cleanliness', 'facilities', 'punctuality'];
+  protected readonly highlightOptions = [
+    'kindness',
+    'clarity',
+    'cleanliness',
+    'facilities',
+    'punctuality',
+  ];
   protected readonly overall = signal(0);
   protected readonly punctuality = signal<Punctuality>('onTime');
   protected readonly highlights = signal<string[]>([]);
@@ -91,7 +124,9 @@ export class SurveyForm {
   ]);
 
   protected toggle(option: string): void {
-    this.highlights.update((list) => (list.includes(option) ? list.filter((h) => h !== option) : [...list, option]));
+    this.highlights.update((list) =>
+      list.includes(option) ? list.filter((h) => h !== option) : [...list, option],
+    );
   }
 
   protected send(): void {

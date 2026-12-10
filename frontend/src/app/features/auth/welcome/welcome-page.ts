@@ -30,7 +30,10 @@ export class WelcomePage {
     if (!settings) {
       return [];
     }
-    const format = new Intl.DateTimeFormat(this.#i18n.locale(), { weekday: 'long', timeZone: 'UTC' });
+    const format = new Intl.DateTimeFormat(this.#i18n.locale(), {
+      weekday: 'long',
+      timeZone: 'UTC',
+    });
     const order = [1, 2, 3, 4, 5, 6, 0];
     return order.map((day) => {
       const row = settings.openingHours.find((h) => h.day === day)!;
@@ -42,6 +45,10 @@ export class WelcomePage {
   protected readonly preview = computed(() => {
     const date = new Date();
     date.setDate(date.getDate() + 2);
-    return new Intl.DateTimeFormat(this.#i18n.locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+    return new Intl.DateTimeFormat(this.#i18n.locale(), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(date);
   });
 }

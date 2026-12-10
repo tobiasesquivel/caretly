@@ -28,8 +28,16 @@ const ROW = 46;
     >
       @for (row of rows(); track row.label; let i = $index) {
         <g [attr.transform]="'translate(0,' + i * ${ROW} + ')'">
-          <text x="0" y="14" class="fill-ink-2 text-[13px]" font-family="inherit">{{ row.label }}</text>
-          <text [attr.x]="width()" y="14" text-anchor="end" class="tabular fill-ink text-[13px] font-semibold" font-family="inherit">
+          <text x="0" y="14" class="fill-ink-2 text-[13px]" font-family="inherit">
+            {{ row.label }}
+          </text>
+          <text
+            [attr.x]="width()"
+            y="14"
+            text-anchor="end"
+            class="tabular fill-ink text-[13px] font-semibold"
+            font-family="inherit"
+          >
             {{ row.display }}
           </text>
           <rect x="0" y="22" [attr.width]="width()" height="10" rx="5" class="fill-sunken" />
@@ -41,7 +49,9 @@ const ROW = 46;
             rx="5"
             [style.fill]="color() ?? palette[i % palette.length]"
             class="origin-left"
-            [style.transition]="'width var(--duration-smooth) var(--ease-spring-smooth) ' + i * 40 + 'ms'"
+            [style.transition]="
+              'width var(--duration-smooth) var(--ease-spring-smooth) ' + i * 40 + 'ms'
+            "
           />
         </g>
       }

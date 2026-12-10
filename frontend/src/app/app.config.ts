@@ -1,4 +1,9 @@
-import { provideHttpClient, withFetch, withInterceptors, withXsrfConfiguration } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+  withXsrfConfiguration,
+} from '@angular/common/http';
 import {
   ApplicationConfig,
   inject,
@@ -7,6 +12,7 @@ import {
 } from '@angular/core';
 import {
   Router,
+  UrlTree,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,
@@ -37,7 +43,8 @@ export const appConfig: ApplicationConfig = {
         onViewTransitionCreated: ({ transition }) => {
           const router = inject(Router);
           const target = router.getCurrentNavigation()?.finalUrl;
-          const samePage = target && router.parseUrl(router.url).root.toString() === target.root.toString();
+          const path = (url: UrlTree) => url.root.children['primary']?.toString() ?? '';
+          const samePage = !!target && path(router.parseUrl(router.url)) === path(target);
           if (samePage || prefersReducedMotion()) {
             transition.skipTransition();
           }

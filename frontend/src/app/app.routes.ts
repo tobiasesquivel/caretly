@@ -19,8 +19,14 @@ export const routes: Routes = [
     canMatch: [signedInGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
-      { path: '', loadChildren: () => import('./features/dashboard').then((m) => m.dashboardRoutes) },
-      { path: 'turnos', loadChildren: () => import('./features/appointments').then((m) => m.appointmentsRoutes) },
+      {
+        path: '',
+        loadChildren: () => import('./features/dashboard').then((m) => m.dashboardRoutes),
+      },
+      {
+        path: 'turnos',
+        loadChildren: () => import('./features/appointments').then((m) => m.appointmentsRoutes),
+      },
       {
         path: 'pedir-turno',
         canMatch: [roleGuard('patient', 'admin')],
@@ -56,7 +62,10 @@ export const routes: Routes = [
         canMatch: [roleGuard('admin')],
         loadChildren: () => import('./features/settings').then((m) => m.settingsRoutes),
       },
-      { path: 'perfil', loadChildren: () => import('./features/profile').then((m) => m.profileRoutes) },
+      {
+        path: 'perfil',
+        loadChildren: () => import('./features/profile').then((m) => m.profileRoutes),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

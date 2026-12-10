@@ -38,7 +38,8 @@ export class LineChart {
 
   protected readonly max = computed(() => {
     const top = Math.max(1, ...this.points().map((p) => p.value));
-    const step = top <= 5 ? 1 : top <= 20 ? 5 : top <= 50 ? 10 : Math.pow(10, Math.floor(Math.log10(top)));
+    const step =
+      top <= 5 ? 1 : top <= 20 ? 5 : top <= 50 ? 10 : Math.pow(10, Math.floor(Math.log10(top)));
     return Math.ceil(top / step) * step;
   });
 
@@ -81,8 +82,15 @@ export class LineChart {
 
   protected readonly ticks = computed(() => {
     const coords = this.coords();
-    const every = Math.max(1, Math.ceil(coords.length / Math.max(2, Math.floor(this.width() / 90))));
-    const format = new Intl.DateTimeFormat(this.#i18n.locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const every = Math.max(
+      1,
+      Math.ceil(coords.length / Math.max(2, Math.floor(this.width() / 90))),
+    );
+    const format = new Intl.DateTimeFormat(this.#i18n.locale(), {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    });
     return coords
       .filter((_, i) => i % every === 0)
       .map((c) => ({ x: c.x, label: format.format(new Date(`${c.point.date}T12:00:00Z`)) }));

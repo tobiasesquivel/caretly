@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, model, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
 import { resizeImage } from '../../core/files/resize-image';
 import { Avatar } from '../avatar/avatar';
 import { Icon } from '../icon/icon';
@@ -11,7 +19,11 @@ import { Spinner } from '../spinner/spinner';
       class="group relative flex cursor-pointer flex-col items-center gap-2 text-center"
       [class.pointer-events-none]="busy()"
     >
-      <span class="pressable relative block rounded-full" [class.ring-2]="invalid()" [class.ring-danger]="invalid()">
+      <span
+        class="pressable relative block rounded-full"
+        [class.ring-2]="invalid()"
+        [class.ring-danger]="invalid()"
+      >
         @if (preview() || current()) {
           <app-avatar [src]="preview() ?? current()" [name]="name()" [size]="size()" />
         } @else {
@@ -34,7 +46,12 @@ import { Spinner } from '../spinner/spinner';
         </span>
       </span>
       <span class="text-[13px] font-medium text-ink-2">{{ label() }}</span>
-      <input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" (change)="onPick($event)" />
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        class="sr-only"
+        (change)="onPick($event)"
+      />
     </label>
   `,
   imports: [Avatar, Icon, Spinner],

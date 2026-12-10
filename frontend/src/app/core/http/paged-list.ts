@@ -49,7 +49,8 @@ export function pagedList<T extends Identified, P>(options: {
     const patches = overrides();
     return base.map((item) => {
       const patch = patches.get(item.id);
-      return patch && (patch.version === undefined || item.version === undefined || patch.version >= item.version)
+      return patch &&
+        (patch.version === undefined || item.version === undefined || patch.version >= item.version)
         ? patch
         : item;
     });

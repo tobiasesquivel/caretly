@@ -54,7 +54,9 @@ export class I18n {
       text = this.#plurals().select(Number(params?.['count'] ?? 0)) === 'one' ? one : other;
     }
 
-    return params ? text.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? '')) : text;
+    return params
+      ? text.replace(/\{(\w+)\}/g, (_, name: string) => String(params[name] ?? ''))
+      : text;
   }
 
   has(key: string): boolean {

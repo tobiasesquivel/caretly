@@ -7,7 +7,8 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 const variants: Record<ButtonVariant, string> = {
   primary: 'bg-brand text-brand-ink shadow-[0_1px_2px_rgb(15_23_42/0.12)] hover:bg-brand-hover',
   secondary: 'bg-sunken text-ink hover:bg-[color-mix(in_oklab,var(--sunken)_80%,var(--ink)_6%)]',
-  tinted: 'bg-brand-soft text-brand-strong hover:bg-[color-mix(in_oklab,var(--brand)_16%,transparent)]',
+  tinted:
+    'bg-brand-soft text-brand-strong hover:bg-[color-mix(in_oklab,var(--brand)_16%,transparent)]',
   ghost: 'text-ink-2 hover:bg-sunken hover:text-ink',
   danger: 'bg-danger-soft text-danger hover:bg-[color-mix(in_oklab,var(--danger)_18%,transparent)]',
 };

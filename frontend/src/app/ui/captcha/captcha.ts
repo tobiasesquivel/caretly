@@ -16,7 +16,9 @@ import { CaptchaValue } from './captcha-value';
       <div class="flex items-center gap-2.5">
         <label class="min-w-0 flex-1 text-[15px] font-medium" [attr.for]="id">
           @if (question(); as q) {
-            <span class="appear inline-block">{{ 'auth.captchaQuestion' | t: { question: q } }}</span>
+            <span class="appear inline-block">{{
+              'auth.captchaQuestion' | t: { question: q }
+            }}</span>
           } @else {
             <span class="skeleton inline-block h-5 w-36 align-middle"></span>
           }

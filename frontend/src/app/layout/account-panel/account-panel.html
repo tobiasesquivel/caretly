@@ -1,12 +1,14 @@
 @if (session.me(); as me) {
-  <div class="flex items-center gap-3">
-    <app-avatar [src]="me.avatarUrl" [name]="me.fullName" [size]="44" />
-    <div class="min-w-0">
-      <p class="truncate font-semibold">{{ me.fullName }}</p>
-      <p class="truncate text-[13px] text-ink-2">{{ me.email }}</p>
+  @if (!preferencesOnly()) {
+    <div class="flex items-center gap-3">
+      <app-avatar [src]="me.avatarUrl" [name]="me.fullName" [size]="44" />
+      <div class="min-w-0">
+        <p class="truncate font-semibold">{{ me.fullName }}</p>
+        <p class="truncate text-[13px] text-ink-2">{{ me.email }}</p>
+      </div>
     </div>
-  </div>
-  <div class="mt-5 space-y-4">
+  }
+  <div class="space-y-4" [class.mt-5]="!preferencesOnly()">
     <div>
       <p class="eyebrow mb-2">{{ 'theme.title' | t }}</p>
       <app-segmented
@@ -30,18 +32,24 @@
       />
     </div>
   </div>
-  <div class="mt-5 -mx-2 border-t border-line pt-2">
-    @if (me.role === 'admin') {
-      <a
-        routerLink="/app/perfil"
-        (click)="navigated.emit()"
-        class="row-link flex items-center gap-3 px-2 py-2.5 text-[15px]"
+  @if (!preferencesOnly()) {
+    <div class="mt-5 -mx-2 border-t border-line pt-2">
+      @if (me.role === 'admin') {
+        <a
+          routerLink="/app/perfil"
+          (click)="navigated.emit()"
+          class="row-link flex items-center gap-3 px-2 py-2.5 text-[15px]"
+        >
+          <app-icon name="user" class="text-ink-2" />{{ 'nav.profile' | t }}
+        </a>
+      }
+      <button
+        type="button"
+        (click)="signOut()"
+        class="row-link flex w-full items-center gap-3 px-2 py-2.5 text-left text-[15px] text-danger"
       >
-        <app-icon name="user" class="text-ink-2" />{{ 'nav.profile' | t }}
-      </a>
-    }
-    <button type="button" (click)="signOut()" class="row-link flex w-full items-center gap-3 px-2 py-2.5 text-left text-[15px] text-danger">
-      <app-icon name="logout" />{{ 'common.signOut' | t }}
-    </button>
-  </div>
+        <app-icon name="logout" />{{ 'common.signOut' | t }}
+      </button>
+    </div>
+  }
 }

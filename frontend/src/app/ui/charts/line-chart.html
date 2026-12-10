@@ -17,11 +17,31 @@
       </linearGradient>
     </defs>
     @for (line of grid(); track line.y) {
-      <line [attr.x1]="28" [attr.x2]="width()" [attr.y1]="line.y" [attr.y2]="line.y" class="stroke-line" stroke-dasharray="3 4" />
-      <text x="0" [attr.y]="line.y + 4" class="tabular fill-ink-3 text-[11px]" font-family="inherit">{{ line.label }}</text>
+      <line
+        [attr.x1]="28"
+        [attr.x2]="width()"
+        [attr.y1]="line.y"
+        [attr.y2]="line.y"
+        class="stroke-line"
+        stroke-dasharray="3 4"
+      />
+      <text
+        x="0"
+        [attr.y]="line.y + 4"
+        class="tabular fill-ink-3 text-[11px]"
+        font-family="inherit"
+      >
+        {{ line.label }}
+      </text>
     }
     @for (tick of ticks(); track tick.x) {
-      <text [attr.x]="tick.x" [attr.y]="height - 6" text-anchor="middle" class="fill-ink-3 text-[11px]" font-family="inherit">
+      <text
+        [attr.x]="tick.x"
+        [attr.y]="height - 6"
+        text-anchor="middle"
+        class="fill-ink-3 text-[11px]"
+        font-family="inherit"
+      >
         {{ tick.label }}
       </text>
     }
@@ -37,8 +57,21 @@
       class="chart-draw"
     />
     @if (tooltip(); as t) {
-      <line [attr.x1]="t.x" [attr.x2]="t.x" y1="12" [attr.y2]="height - 26" class="stroke-line-strong" />
-      <circle [attr.cx]="t.x" [attr.cy]="t.y" r="5" class="fill-surface" [style.stroke]="color()" stroke-width="2.5" />
+      <line
+        [attr.x1]="t.x"
+        [attr.x2]="t.x"
+        y1="12"
+        [attr.y2]="height - 26"
+        class="stroke-line-strong"
+      />
+      <circle
+        [attr.cx]="t.x"
+        [attr.cy]="t.y"
+        r="5"
+        class="fill-surface"
+        [style.stroke]="color()"
+        stroke-width="2.5"
+      />
     }
   </svg>
   @if (tooltip(); as t) {

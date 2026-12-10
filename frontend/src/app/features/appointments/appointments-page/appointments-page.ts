@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Clinic } from '../../../core/clinic/clinic';
@@ -58,7 +66,13 @@ export class AppointmentsPage {
   protected readonly list = pagedList({
     params: () => ({ view: this.view(), status: this.status(), q: this.#query().trim() }),
     load: (p, cursor) =>
-      this.#api.list({ view: p.view, status: p.status === 'all' ? undefined : p.status, q: p.q, cursor, limit: 20 }),
+      this.#api.list({
+        view: p.view,
+        status: p.status === 'all' ? undefined : p.status,
+        q: p.q,
+        cursor,
+        limit: 20,
+      }),
   });
 
   protected readonly groups = computed(() =>
@@ -80,8 +94,12 @@ export class AppointmentsPage {
       label: this.i18n.t('status.' + s),
     })),
   ]);
-  protected readonly subtitle = computed(() => `appointments.${this.session.role() ?? 'patient'}Subtitle`);
-  protected readonly filtered = computed(() => this.status() !== 'all' || this.#query().trim() !== '');
+  protected readonly subtitle = computed(
+    () => `appointments.${this.session.role() ?? 'patient'}Subtitle`,
+  );
+  protected readonly filtered = computed(
+    () => this.status() !== 'all' || this.#query().trim() !== '',
+  );
 
   protected readonly selected = signal<Appointment | null>(null);
   protected readonly sheetOpen = signal(false);
@@ -95,7 +113,11 @@ export class AppointmentsPage {
       try {
         this.open(await firstValueFrom(this.#api.get(id)));
       } catch {}
-      void this.#router.navigate([], { queryParams: { turno: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      void this.#router.navigate([], {
+        queryParams: { turno: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
     });
   }
 

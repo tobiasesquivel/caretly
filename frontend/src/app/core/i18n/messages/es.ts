@@ -348,7 +348,8 @@ export const es = {
     emptyTitle: 'No hay usuarios con estos filtros',
     role: 'Rol',
     viewHistory: 'Historia clínica',
-    pendingBanner: '{count} especialista espera aprobación|{count} especialistas esperan aprobación',
+    pendingBanner:
+      '{count} especialista espera aprobación|{count} especialistas esperan aprobación',
   },
   reports: {
     title: 'Informes',
@@ -483,13 +484,15 @@ export const es = {
     'File.NotAnImage': 'El archivo tiene que ser una imagen JPG, PNG o WebP.',
     'Specialist.NoSpecialties': 'Elegí al menos una especialidad.',
     'Specialist.TooManySpecialties': 'Podés atender hasta 8 especialidades.',
-    'Specialist.InvalidMinutes': 'La duración tiene que respetar el mínimo de la clínica, en pasos de 5 minutos.',
+    'Specialist.InvalidMinutes':
+      'La duración tiene que respetar el mínimo de la clínica, en pasos de 5 minutos.',
     'Specialty.Duplicate': 'Ya existe una especialidad con ese nombre.',
     'Specialty.Conflict': 'Alguien más cambió esta especialidad. Recargá y probá de nuevo.',
     'Insurance.Duplicate': 'Ya existe una obra social con ese nombre.',
     'Insurance.Conflict': 'Alguien más cambió esta obra social. Recargá y probá de nuevo.',
     'Clinic.Conflict': 'Alguien más cambió la configuración. Recargá y probá de nuevo.',
-    'Clinic.InvalidHours': 'Cada día abierto necesita una hora de apertura anterior a la de cierre.',
+    'Clinic.InvalidHours':
+      'Cada día abierto necesita una hora de apertura anterior a la de cierre.',
     'Appointment.NotFound': 'El turno no existe.',
     'Appointment.Conflict': 'Este turno cambió en otra ventana. Recargá y probá de nuevo.',
     'Appointment.ActionNotAllowed': 'Esta acción ya no está disponible para este turno.',

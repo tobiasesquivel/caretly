@@ -25,7 +25,9 @@ const tones: Record<string, string> = {
 export class StatusPill {
   readonly status = input.required<string>();
   readonly kind = input<'appointment' | 'account'>('appointment');
-  protected readonly prefix = computed(() => (this.kind() === 'account' ? 'accountStatus.' : 'status.'));
+  protected readonly prefix = computed(() =>
+    this.kind() === 'account' ? 'accountStatus.' : 'status.',
+  );
   protected readonly classes = computed(
     () =>
       `inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-300 ${tones[this.status()] ?? tones['cancelled']}`,

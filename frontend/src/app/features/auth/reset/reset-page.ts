@@ -21,21 +21,46 @@ import { AuthApi } from '../api/auth-api';
       <form class="mt-7" (submit)="onSubmit($event)" novalidate>
         <p class="mb-3 text-[13px] font-medium text-ink-2">{{ 'auth.verifyCode' | t }}</p>
         <app-otp-input [(value)]="code" [label]="'auth.verifyCode' | t" [invalid]="!!error()" />
-        <app-field [label]="'auth.newPassword' | t" for="reset-password" [hint]="'auth.passwordHint' | t" [control]="form.password" class="mt-6">
-          <input id="reset-password" type="password" class="input" autocomplete="new-password" [formField]="form.password" [attr.aria-invalid]="form.password().touched() && form.password().invalid()" />
+        <app-field
+          [label]="'auth.newPassword' | t"
+          for="reset-password"
+          [hint]="'auth.passwordHint' | t"
+          [control]="form.password"
+          class="mt-6"
+        >
+          <input
+            id="reset-password"
+            type="password"
+            class="input"
+            autocomplete="new-password"
+            [formField]="form.password"
+            [attr.aria-invalid]="form.password().touched() && form.password().invalid()"
+          />
         </app-field>
         @if (error(); as message) {
-          <p class="appear mb-4 flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger" role="alert">
+          <p
+            class="appear mb-4 flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+            role="alert"
+          >
             <app-icon name="alert" [size]="18" class="mt-px" />{{ message }}
           </p>
         }
-        <button appButton type="submit" size="lg" [block]="true" [pending]="pending()" [disabled]="code().length < 6">
+        <button
+          appButton
+          type="submit"
+          size="lg"
+          [block]="true"
+          [pending]="pending()"
+          [disabled]="code().length < 6"
+        >
           {{ 'common.save' | t }}
         </button>
       </form>
     </div>
     <p class="mt-5 text-center text-sm">
-      <a routerLink="/ingresar" class="font-medium text-ink-2 hover:text-ink">{{ 'auth.backToLogin' | t }}</a>
+      <a routerLink="/ingresar" class="font-medium text-ink-2 hover:text-ink">{{
+        'auth.backToLogin' | t
+      }}</a>
     </p>
   `,
   imports: [Button, Field, FormField, Icon, OtpInput, RouterLink, TranslatePipe],
@@ -53,7 +78,9 @@ export class ResetPage {
   protected readonly form = form(this.model, (p) => {
     required(p.password, { message: 'validation.required' });
     validate(p.password, ({ value }) =>
-      /^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(value()) ? undefined : { kind: 'password', message: 'validation.password' },
+      /^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(value())
+        ? undefined
+        : { kind: 'password', message: 'validation.password' },
     );
   });
   protected readonly pending = signal(false);
@@ -65,7 +92,9 @@ export class ResetPage {
       this.pending.set(true);
       this.error.set(null);
       try {
-        await firstValueFrom(this.#api.reset(this.email() ?? '', this.code(), this.model().password));
+        await firstValueFrom(
+          this.#api.reset(this.email() ?? '', this.code(), this.model().password),
+        );
         this.#toaster.success(this.#i18n.t('auth.resetDone'));
         await this.#router.navigateByUrl('/ingresar');
       } catch (error) {

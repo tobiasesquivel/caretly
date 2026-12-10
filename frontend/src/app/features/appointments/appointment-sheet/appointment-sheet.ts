@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Clinic } from '../../../core/clinic/clinic';
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
@@ -56,7 +66,9 @@ export class AppointmentSheet {
   protected readonly pending = signal(false);
   protected readonly durationMinutes = computed(() => {
     const a = this.appointment();
-    return a ? Math.round((new Date(a.endsAt).getTime() - new Date(a.startsAt).getTime()) / 60000) : 0;
+    return a
+      ? Math.round((new Date(a.endsAt).getTime() - new Date(a.startsAt).getTime()) / 60000)
+      : 0;
   });
   protected readonly heading = computed(() => {
     const titles: Record<Mode, string> = {
@@ -72,7 +84,9 @@ export class AppointmentSheet {
   protected readonly can = computed(() => new Set(this.appointment()?.allowedActions ?? []));
   protected readonly cancelNotice = computed(() =>
     this.session.role() === 'patient'
-      ? this.#i18n.t('appointments.cancelNotice', { hours: this.clinic.settings()?.cancellationNoticeHours ?? 24 })
+      ? this.#i18n.t('appointments.cancelNotice', {
+          hours: this.clinic.settings()?.cancellationNoticeHours ?? 24,
+        })
       : '',
   );
 
@@ -97,9 +111,15 @@ export class AppointmentSheet {
     const a = this.appointment();
     if (a) {
       this.open.set(false);
-      await this.#optimistic(a, 'rejected', () => this.#api.reject(a, reason), 'appointments.rejected', {
-        rejection: { reason, at: new Date().toISOString() },
-      });
+      await this.#optimistic(
+        a,
+        'rejected',
+        () => this.#api.reject(a, reason),
+        'appointments.rejected',
+        {
+          rejection: { reason, at: new Date().toISOString() },
+        },
+      );
     }
   }
 
@@ -108,9 +128,15 @@ export class AppointmentSheet {
     const role = this.session.role();
     if (a && role) {
       this.open.set(false);
-      await this.#optimistic(a, 'cancelled', () => this.#api.cancel(a, reason), 'appointments.cancelled', {
-        cancellation: { reason, by: role, at: new Date().toISOString() },
-      });
+      await this.#optimistic(
+        a,
+        'cancelled',
+        () => this.#api.cancel(a, reason),
+        'appointments.cancelled',
+        {
+          cancellation: { reason, by: role, at: new Date().toISOString() },
+        },
+      );
     }
   }
 
@@ -124,7 +150,10 @@ export class AppointmentSheet {
   protected async rate(value: { stars: number; comment: string | null }): Promise<void> {
     const a = this.appointment();
     if (a) {
-      await this.#confirmed(() => this.#api.rate(a, value.stars, value.comment), 'appointments.rated');
+      await this.#confirmed(
+        () => this.#api.rate(a, value.stars, value.comment),
+        'appointments.rated',
+      );
     }
   }
 
@@ -136,7 +165,9 @@ export class AppointmentSheet {
   }
 
   protected cancelledBy(a: Appointment): string {
-    return this.#i18n.t('appointments.cancellation', { by: this.#i18n.t('roles.' + (a.cancellation?.by ?? 'admin')).toLowerCase() });
+    return this.#i18n.t('appointments.cancellation', {
+      by: this.#i18n.t('roles.' + (a.cancellation?.by ?? 'admin')).toLowerCase(),
+    });
   }
 
   async #optimistic(
@@ -158,7 +189,10 @@ export class AppointmentSheet {
     }
   }
 
-  async #confirmed(call: () => ReturnType<AppointmentsApi['accept']>, message: string): Promise<void> {
+  async #confirmed(
+    call: () => ReturnType<AppointmentsApi['accept']>,
+    message: string,
+  ): Promise<void> {
     this.pending.set(true);
     try {
       const updated = await firstValueFrom(call());

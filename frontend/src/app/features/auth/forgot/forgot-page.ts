@@ -16,18 +16,34 @@ import { AuthApi } from '../api/auth-api';
   selector: 'app-forgot-page',
   template: `
     <div class="card appear p-6 shadow-raised sm:p-8">
-      <span class="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand"><app-icon name="key" [size]="22" /></span>
-      <h1 class="mt-5 text-[26px] font-semibold tracking-[-0.022em]">{{ 'auth.forgotTitle' | t }}</h1>
+      <span class="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand"
+        ><app-icon name="key" [size]="22"
+      /></span>
+      <h1 class="mt-5 text-[26px] font-semibold tracking-[-0.022em]">
+        {{ 'auth.forgotTitle' | t }}
+      </h1>
       <p class="mt-1.5 text-ink-2">{{ 'auth.forgotSubtitle' | t }}</p>
       <form class="mt-6" (submit)="onSubmit($event)" novalidate>
         <app-field [label]="'auth.email' | t" for="f-email" [control]="form.email">
-          <input id="f-email" type="email" class="input" autocomplete="email" appAutofocus [formField]="form.email" [attr.aria-invalid]="form.email().touched() && form.email().invalid()" />
+          <input
+            id="f-email"
+            type="email"
+            class="input"
+            autocomplete="email"
+            appAutofocus
+            [formField]="form.email"
+            [attr.aria-invalid]="form.email().touched() && form.email().invalid()"
+          />
         </app-field>
-        <button appButton type="submit" size="lg" [block]="true" [pending]="pending()">{{ 'auth.sendCode' | t }}</button>
+        <button appButton type="submit" size="lg" [block]="true" [pending]="pending()">
+          {{ 'auth.sendCode' | t }}
+        </button>
       </form>
     </div>
     <p class="mt-5 text-center text-sm">
-      <a routerLink="/ingresar" class="font-medium text-ink-2 hover:text-ink">{{ 'auth.backToLogin' | t }}</a>
+      <a routerLink="/ingresar" class="font-medium text-ink-2 hover:text-ink">{{
+        'auth.backToLogin' | t
+      }}</a>
     </p>
   `,
   imports: [Autofocus, Button, Field, FormField, Icon, RouterLink, TranslatePipe],
@@ -52,7 +68,9 @@ export class ForgotPage {
       this.pending.set(true);
       try {
         await firstValueFrom(this.#api.forgot(this.model().email.trim()));
-        await this.#router.navigate(['/restablecer'], { queryParams: { email: this.model().email.trim() } });
+        await this.#router.navigate(['/restablecer'], {
+          queryParams: { email: this.model().email.trim() },
+        });
       } catch (error) {
         const problem = toProblem(error);
         this.#toaster.error(this.#i18n.error(problem.code, problem.title));

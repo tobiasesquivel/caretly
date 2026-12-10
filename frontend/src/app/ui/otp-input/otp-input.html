@@ -24,9 +24,11 @@
         class="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden text-2xl font-semibold text-ink"
       >
         @if (digit) {
-          <span class="tabular block" style="animation: digit-in var(--duration-snappy) var(--ease-spring-bouncy) both">{{
-            digit
-          }}</span>
+          <span
+            class="tabular block"
+            style="animation: digit-in var(--duration-snappy) var(--ease-spring-bouncy) both"
+            >{{ digit }}</span
+          >
         }
       </span>
     </div>

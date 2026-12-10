@@ -20,7 +20,11 @@
         [style.height.px]="sidePill().height"
         [style.transform]="'translateY(' + sidePill().y + 'px)'"
         [style.opacity]="sidePill().visible ? 1 : 0"
-        style="transition: transform var(--duration-snappy) var(--ease-spring-snappy), opacity 200ms ease"
+        style="
+          transition:
+            transform var(--duration-snappy) var(--ease-spring-snappy),
+            opacity 200ms ease;
+        "
       ></span>
       @for (item of items(); track item.path; let i = $index) {
         <a
@@ -81,7 +85,12 @@
     >
       <a routerLink="/app" class="min-w-0"><app-clinic-mark /></a>
       @if (session.me(); as me) {
-        <button type="button" (click)="accountOpen.set(true)" class="pressable rounded-full" [attr.aria-label]="'common.menu' | t">
+        <button
+          type="button"
+          (click)="accountOpen.set(true)"
+          class="pressable rounded-full"
+          [attr.aria-label]="'common.menu' | t"
+        >
           <app-avatar [src]="me.avatarUrl" [name]="me.fullName" [size]="34" />
         </button>
       }
@@ -103,14 +112,22 @@
   style="view-transition-name: tabbar"
   [attr.aria-label]="'common.menu' | t"
 >
-  <div class="relative mx-auto grid max-w-lg px-2 pt-1.5 pb-1" [style.grid-template-columns]="'repeat(' + items().length + ', minmax(0, 1fr))'">
+  <div
+    class="relative mx-auto grid max-w-lg px-2 pt-1.5 pb-1"
+    [style.grid-template-columns]="'repeat(' + items().length + ', minmax(0, 1fr))'"
+  >
     <span
       aria-hidden="true"
       class="absolute top-1.5 left-0 h-8 rounded-full bg-brand-soft"
       [style.width.px]="tabPill().width - 24"
       [style.transform]="'translateX(' + (tabPill().x + 12) + 'px)'"
       [style.opacity]="tabPill().visible ? 1 : 0"
-      style="transition: transform var(--duration-snappy) var(--ease-spring-snappy), width var(--duration-snappy) var(--ease-spring-snappy), opacity 200ms ease"
+      style="
+        transition:
+          transform var(--duration-snappy) var(--ease-spring-snappy),
+          width var(--duration-snappy) var(--ease-spring-snappy),
+          opacity 200ms ease;
+      "
     ></span>
     @for (item of items(); track item.path; let i = $index) {
       <a
@@ -118,11 +135,17 @@
         [routerLink]="item.path"
         [attr.aria-current]="activeIndex() === i ? 'page' : null"
         class="relative flex flex-col items-center gap-0.5 pb-1 text-[10.5px] font-medium transition-colors active:scale-95"
-        style="transition: transform var(--duration-snappy) var(--ease-spring-snappy), color 200ms ease"
+        style="
+          transition:
+            transform var(--duration-snappy) var(--ease-spring-snappy),
+            color 200ms ease;
+        "
         [class.text-brand-strong]="activeIndex() === i"
         [class.text-ink-3]="activeIndex() !== i"
       >
-        <span class="grid h-8 place-items-center"><app-icon [name]="item.icon" [size]="22" [stroke]="activeIndex() === i ? 2 : 1.75" /></span>
+        <span class="grid h-8 place-items-center"
+          ><app-icon [name]="item.icon" [size]="22" [stroke]="activeIndex() === i ? 2 : 1.75"
+        /></span>
         <span class="max-w-full truncate">{{ item.label | t }}</span>
       </a>
     }

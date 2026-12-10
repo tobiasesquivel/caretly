@@ -17,7 +17,15 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
   selector: 'app-donut-chart',
   template: `
     <div class="flex flex-wrap items-center gap-6">
-      <svg #svg width="180" height="180" viewBox="0 0 180 180" role="img" [attr.aria-label]="label()" class="shrink-0">
+      <svg
+        #svg
+        width="180"
+        height="180"
+        viewBox="0 0 180 180"
+        role="img"
+        [attr.aria-label]="label()"
+        class="shrink-0"
+      >
         <circle cx="90" cy="90" r="${RADIUS}" fill="none" class="stroke-sunken" stroke-width="22" />
         @for (slice of slices(); track slice.label) {
           <circle
@@ -34,10 +42,24 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
             style="transition: stroke-dasharray var(--duration-smooth) var(--ease-spring-smooth), opacity 200ms ease"
           />
         }
-        <text x="90" y="86" text-anchor="middle" class="tabular fill-ink text-[26px] font-semibold" font-family="inherit">
+        <text
+          x="90"
+          y="86"
+          text-anchor="middle"
+          class="tabular fill-ink text-[26px] font-semibold"
+          font-family="inherit"
+        >
           {{ total() }}
         </text>
-        <text x="90" y="108" text-anchor="middle" class="fill-ink-3 text-[12px]" font-family="inherit">{{ caption() }}</text>
+        <text
+          x="90"
+          y="108"
+          text-anchor="middle"
+          class="fill-ink-3 text-[12px]"
+          font-family="inherit"
+        >
+          {{ caption() }}
+        </text>
       </svg>
       <ul class="min-w-40 flex-1 space-y-2">
         @for (slice of slices(); track slice.label) {

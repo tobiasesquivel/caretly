@@ -15,7 +15,8 @@ export class Session {
   readonly #i18n = inject(I18n);
   readonly #me = signal<Me | null>(null);
   readonly #expired = signal(false);
-  readonly #channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('session');
+  readonly #channel =
+    typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel('session');
 
   readonly me = this.#me.asReadonly();
   readonly expired = this.#expired.asReadonly();
@@ -24,7 +25,8 @@ export class Session {
 
   constructor() {
     if (this.#channel) {
-      this.#channel.onmessage = (event: MessageEvent<SessionMessage>) => this.#onMessage(event.data);
+      this.#channel.onmessage = (event: MessageEvent<SessionMessage>) =>
+        this.#onMessage(event.data);
       inject(DestroyRef).onDestroy(() => this.#channel?.close());
     }
   }
@@ -32,7 +34,9 @@ export class Session {
   async restore(): Promise<void> {
     try {
       const { me } = await firstValueFrom(
-        this.#http.get<{ me: Me | null }>('/api/v1/auth/session', { context: new HttpContext().set(SKIP_SESSION, true) }),
+        this.#http.get<{ me: Me | null }>('/api/v1/auth/session', {
+          context: new HttpContext().set(SKIP_SESSION, true),
+        }),
       );
       if (me) {
         this.#set(me);
@@ -57,7 +61,9 @@ export class Session {
   async signOut(): Promise<void> {
     try {
       await firstValueFrom(
-        this.#http.post('/api/v1/auth/logout', null, { context: new HttpContext().set(SKIP_SESSION, true) }),
+        this.#http.post('/api/v1/auth/logout', null, {
+          context: new HttpContext().set(SKIP_SESSION, true),
+        }),
       );
     } catch {}
     this.#me.set(null);

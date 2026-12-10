@@ -14,10 +14,13 @@
       (function () {
         try {
           var mode = localStorage.getItem('clinica.theme') || 'system';
-          var dark = mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          var dark =
+            mode === 'dark' ||
+            (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
           var brand = localStorage.getItem('clinica.brand');
-          if (brand && /^#[0-9a-f]{6}$/i.test(brand)) document.documentElement.style.setProperty('--brand', brand);
+          if (brand && /^#[0-9a-f]{6}$/i.test(brand))
+            document.documentElement.style.setProperty('--brand', brand);
           var lang = localStorage.getItem('clinica.language');
           if (lang) document.documentElement.lang = lang;
         } catch (e) {

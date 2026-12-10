@@ -29,7 +29,11 @@ export class Segmented<T extends string = string> {
   readonly stretch = input(false);
 
   protected readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('option');
-  protected readonly pill = signal<{ x: number; width: number; ready: boolean }>({ x: 0, width: 0, ready: false });
+  protected readonly pill = signal<{ x: number; width: number; ready: boolean }>({
+    x: 0,
+    width: 0,
+    ready: false,
+  });
 
   constructor() {
     afterRenderEffect({
@@ -39,12 +43,19 @@ export class Segmented<T extends string = string> {
         if (!button) {
           return;
         }
-        const next = { x: button.offsetLeft, width: button.offsetWidth, ready: button.offsetWidth > 0 };
+        const next = {
+          x: button.offsetLeft,
+          width: button.offsetWidth,
+          ready: button.offsetWidth > 0,
+        };
         const current = untracked(this.pill);
         if (current.x !== next.x || current.width !== next.width || current.ready !== next.ready) {
           this.pill.set(next);
         }
-        if (button.scrollIntoView && this.#host.nativeElement.scrollWidth > this.#host.nativeElement.clientWidth) {
+        if (
+          button.scrollIntoView &&
+          this.#host.nativeElement.scrollWidth > this.#host.nativeElement.clientWidth
+        ) {
           button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
         }
       },

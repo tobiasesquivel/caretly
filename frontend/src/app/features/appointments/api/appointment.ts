@@ -1,6 +1,7 @@
 export type AppointmentStatus = 'pending' | 'accepted' | 'completed' | 'cancelled' | 'rejected';
 
-export type AppointmentAction = 'accept' | 'reject' | 'cancel' | 'complete' | 'rate' | 'survey' | 'viewReview';
+export type AppointmentAction =
+  'accept' | 'reject' | 'cancel' | 'complete' | 'rate' | 'survey' | 'viewReview';
 
 export type RecordFieldKind = 'text' | 'number' | 'range' | 'boolean';
 

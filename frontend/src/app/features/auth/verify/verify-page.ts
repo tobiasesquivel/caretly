@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { toProblem } from '../../../core/http/api-problem';
@@ -20,15 +27,37 @@ const COOLDOWN = 30;
       <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand">
         <app-icon name="mail" [size]="26" />
       </span>
-      <h1 class="mt-5 text-[26px] font-semibold tracking-[-0.022em]">{{ 'auth.verifyTitle' | t }}</h1>
-      <p class="mx-auto mt-2 max-w-sm text-ink-2">{{ 'auth.verifySubtitle' | t: { email: email() ?? '' } }}</p>
+      <h1 class="mt-5 text-[26px] font-semibold tracking-[-0.022em]">
+        {{ 'auth.verifyTitle' | t }}
+      </h1>
+      <p class="mx-auto mt-2 max-w-sm text-ink-2">
+        {{ 'auth.verifySubtitle' | t: { email: email() ?? '' } }}
+      </p>
 
-      <div class="mt-8" [style.animation]="shake() ? 'shake 420ms var(--ease-out-soft)' : null" (animationend)="shake.set(false)">
-        <app-otp-input [(value)]="code" (completed)="confirm()" [invalid]="!!error()" [label]="'auth.verifyCode' | t" />
+      <div
+        class="mt-8"
+        [style.animation]="shake() ? 'shake 420ms var(--ease-out-soft)' : null"
+        (animationend)="shake.set(false)"
+      >
+        <app-otp-input
+          [(value)]="code"
+          (completed)="confirm()"
+          [invalid]="!!error()"
+          [label]="'auth.verifyCode' | t"
+        />
       </div>
       <p class="mt-3 min-h-5 text-sm text-danger" aria-live="polite">{{ error() }}</p>
 
-      <button appButton type="button" size="lg" [block]="true" class="mt-3" [pending]="pending()" [disabled]="code().length < 6" (click)="confirm()">
+      <button
+        appButton
+        type="button"
+        size="lg"
+        [block]="true"
+        class="mt-3"
+        [pending]="pending()"
+        [disabled]="code().length < 6"
+        (click)="confirm()"
+      >
         {{ 'auth.verify' | t }}
       </button>
 
@@ -46,7 +75,9 @@ const COOLDOWN = 30;
       </button>
     </div>
     <p class="mt-5 text-center text-sm">
-      <a routerLink="/ingresar" class="font-medium text-ink-2 hover:text-ink">{{ 'auth.backToLogin' | t }}</a>
+      <a routerLink="/ingresar" class="font-medium text-ink-2 hover:text-ink">{{
+        'auth.backToLogin' | t
+      }}</a>
     </p>
   `,
   imports: [Button, Icon, OtpInput, RouterLink, TranslatePipe],

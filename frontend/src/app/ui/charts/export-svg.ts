@@ -1,8 +1,21 @@
 import { saveBlob } from '../../core/http/download';
 
-const PROPS = ['fill', 'stroke', 'stroke-width', 'opacity', 'font-size', 'font-weight', 'font-family', 'stop-color'];
+const PROPS = [
+  'fill',
+  'stroke',
+  'stroke-width',
+  'opacity',
+  'font-size',
+  'font-weight',
+  'font-family',
+  'stop-color',
+];
 
-export async function exportSvgAsPng(svg: SVGSVGElement, fileName: string, title?: string): Promise<void> {
+export async function exportSvgAsPng(
+  svg: SVGSVGElement,
+  fileName: string,
+  title?: string,
+): Promise<void> {
   const blob = await svgToPngBlob(svg, title);
   if (blob) {
     saveBlob(blob, fileName);
@@ -34,10 +47,14 @@ export async function svgToPngBlob(svg: SVGSVGElement, title?: string): Promise<
 
   const header = title ? 48 : 0;
   const scale = 2;
-  const background = getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#fff';
-  const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#0b1220';
+  const background =
+    getComputedStyle(document.documentElement).getPropertyValue('--surface').trim() || '#fff';
+  const ink =
+    getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#0b1220';
   const image = new Image();
-  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
+  const url = URL.createObjectURL(
+    new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }),
+  );
   try {
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve();

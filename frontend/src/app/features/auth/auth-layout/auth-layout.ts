@@ -8,7 +8,9 @@ import { Backdrop } from '../backdrop/backdrop';
   template: `
     <div class="relative flex min-h-dvh flex-col overflow-hidden">
       <app-backdrop />
-      <header class="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+      <header
+        class="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8"
+      >
         <a routerLink="/" class="rounded-xl"><app-clinic-mark /></a>
       </header>
       <main

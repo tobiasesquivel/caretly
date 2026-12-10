@@ -7,7 +7,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     <span aria-hidden="true" class="tabular inline-flex overflow-hidden">
       @for (char of chars(); track $index) {
         @if (char.digit === null) {
-          <span>{{ char.value }}</span>
+          <span class="inline-block h-[1.15em] leading-[1.15]">{{ char.value }}</span>
         } @else {
           <span class="relative inline-block h-[1.15em] w-[0.62em] overflow-hidden leading-[1.15]">
             <span

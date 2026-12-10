@@ -1,3 +1,1 @@
-import { Routes } from '@angular/router';
-
-export const bookingRoutes: Routes = [];
+export { bookingRoutes } from './booking.routes';

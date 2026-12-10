@@ -48,11 +48,18 @@ export class AppointmentsApi {
   }
 
   complete(a: Appointment, body: Omit<CompleteBody, 'version'>) {
-    return this.#http.post<Appointment>(`${base}/${a.id}/complete`, { ...body, version: a.version });
+    return this.#http.post<Appointment>(`${base}/${a.id}/complete`, {
+      ...body,
+      version: a.version,
+    });
   }
 
   rate(a: Appointment, stars: number, comment: string | null) {
-    return this.#http.post<Appointment>(`${base}/${a.id}/rating`, { stars, comment, version: a.version });
+    return this.#http.post<Appointment>(`${base}/${a.id}/rating`, {
+      stars,
+      comment,
+      version: a.version,
+    });
   }
 
   survey(a: Appointment, survey: Omit<Survey, 'at'>) {

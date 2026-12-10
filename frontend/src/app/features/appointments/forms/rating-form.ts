@@ -8,7 +8,12 @@ import { Stars } from '../../../ui/stars/stars';
   template: `
     <div class="appear text-center">
       <p class="text-[17px] font-semibold">{{ 'appointments.rateTitle' | t }}</p>
-      <app-stars class="mt-4" [(value)]="stars" [size]="38" [label]="'appointments.rateTitle' | t" />
+      <app-stars
+        class="mt-4"
+        [(value)]="stars"
+        [size]="38"
+        [label]="'appointments.rateTitle' | t"
+      />
       <textarea
         class="input mt-5 text-left"
         rows="3"
@@ -19,8 +24,16 @@ import { Stars } from '../../../ui/stars/stars';
         [attr.aria-label]="'appointments.rateComment' | t"
       ></textarea>
       <div class="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button appButton type="button" variant="secondary" (click)="back.emit()">{{ 'common.back' | t }}</button>
-        <button appButton type="button" [disabled]="stars() === 0" [pending]="pending()" (click)="confirmed.emit({ stars: stars(), comment: comment().trim() || null })">
+        <button appButton type="button" variant="secondary" (click)="back.emit()">
+          {{ 'common.back' | t }}
+        </button>
+        <button
+          appButton
+          type="button"
+          [disabled]="stars() === 0"
+          [pending]="pending()"
+          (click)="confirmed.emit({ stars: stars(), comment: comment().trim() || null })"
+        >
           {{ 'appointments.send' | t }}
         </button>
       </div>

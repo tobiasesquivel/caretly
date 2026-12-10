@@ -2,7 +2,8 @@ import { Pipe, PipeTransform, inject } from '@angular/core';
 import { Clinic } from '../clinic/clinic';
 import { I18n } from '../i18n/i18n';
 
-export type DateStyle = 'date' | 'dateShort' | 'time' | 'dateTime' | 'weekday' | 'dayMonth' | 'long' | 'monthYear';
+export type DateStyle =
+  'date' | 'dateShort' | 'time' | 'dateTime' | 'weekday' | 'dayMonth' | 'long' | 'monthYear';
 
 const formats: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   date: { day: 'numeric', month: 'short', year: 'numeric' },
@@ -21,17 +22,26 @@ export class LocalDatePipe implements PipeTransform {
   readonly #clinic = inject(Clinic);
   readonly #cache = new Map<string, Intl.DateTimeFormat>();
 
-  transform(value: string | Date | null | undefined, style: DateStyle = 'date', dateOnly = false): string {
+  transform(
+    value: string | Date | null | undefined,
+    style: DateStyle = 'date',
+    dateOnly = false,
+  ): string {
     if (!value) {
       return '';
     }
-    const date = typeof value === 'string' ? new Date(dateOnly ? `${value}T12:00:00Z` : value) : value;
+    const date =
+      typeof value === 'string' ? new Date(dateOnly ? `${value}T12:00:00Z` : value) : value;
     const timeZone = dateOnly ? 'UTC' : this.#clinic.timeZone();
     const key = `${this.#i18n.locale()}|${timeZone}|${style}`;
     let format = this.#cache.get(key);
     if (!format) {
       const hour12 = this.#i18n.language() === 'en';
-      format = new Intl.DateTimeFormat(this.#i18n.locale(), { ...formats[style], timeZone, ...(formats[style].hour ? { hourCycle: hour12 ? 'h12' : 'h23' } : {}) });
+      format = new Intl.DateTimeFormat(this.#i18n.locale(), {
+        ...formats[style],
+        timeZone,
+        ...(formats[style].hour ? { hourCycle: hour12 ? 'h12' : 'h23' } : {}),
+      });
       this.#cache.set(key, format);
     }
     const text = format.format(date);

@@ -32,7 +32,8 @@ export class Field {
     if (!state.touched() || !state.invalid()) {
       return null;
     }
-    const first = state.errors()[0] as unknown as { kind: string; message?: string; [key: string]: unknown } | undefined;
+    const first = state.errors()[0] as unknown as
+      { kind: string; message?: string; [key: string]: unknown } | undefined;
     if (!first) {
       return null;
     }

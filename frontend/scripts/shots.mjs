@@ -31,7 +31,7 @@ if (as) {
   await page.getByLabel('Email').fill(as);
   await page.getByLabel('Contraseña', { exact: true }).fill(process.env.PASSWORD ?? 'Demo1234');
   await page.getByRole('button', { name: 'Ingresar' }).click();
-  await page.waitForURL('**/app**');
+  await page.waitForURL('**/app');
 }
 for (const route of routes) {
   await page.goto(base + route);

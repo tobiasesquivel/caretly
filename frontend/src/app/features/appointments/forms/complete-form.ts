@@ -1,6 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { FormField, form, max, maxLength, min, minLength, pattern, required, submit } from '@angular/forms/signals';
+import {
+  FormField,
+  form,
+  max,
+  maxLength,
+  min,
+  minLength,
+  pattern,
+  required,
+  submit,
+} from '@angular/forms/signals';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { Autofocus } from '../../../core/motion/autofocus';
 import { Button } from '../../../ui/button/button';
@@ -31,7 +41,13 @@ export class CompleteForm {
   readonly back = output<void>();
 
   protected readonly fields = rxResource({ stream: () => this.#api.recordFields() });
-  protected readonly model = signal<Vitals>({ review: '', heightCm: 170, weightKg: 70, temperatureC: 36.5, bloodPressure: '120/80' });
+  protected readonly model = signal<Vitals>({
+    review: '',
+    heightCm: 170,
+    weightKg: 70,
+    temperatureC: 36.5,
+    bloodPressure: '120/80',
+  });
   protected readonly form = form(this.model, (p) => {
     required(p.review, { message: 'validation.required' });
     minLength(p.review, 10);
@@ -82,7 +98,9 @@ export class CompleteForm {
           weightKg: Number(m.weightKg),
           temperatureC: Number(m.temperatureC),
           bloodPressure: m.bloodPressure.trim(),
-          extras: this.extras().filter((e) => e.key.trim() && e.value.trim()).map((e) => ({ key: e.key.trim(), value: e.value.trim() })),
+          extras: this.extras()
+            .filter((e) => e.key.trim() && e.value.trim())
+            .map((e) => ({ key: e.key.trim(), value: e.value.trim() })),
           fields: Object.entries(this.values())
             .filter(([, value]) => value !== null && value !== '')
             .map(([fieldId, value]) => ({ fieldId, value })),
