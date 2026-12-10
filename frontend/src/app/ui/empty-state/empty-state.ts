@@ -5,7 +5,7 @@ import { Icon } from '../icon/icon';
   selector: 'app-empty-state',
   template: `
     <div class="appear mx-auto flex max-w-sm flex-col items-center px-6 py-12 text-center">
-      <span class="mb-4 grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand">
+      <span class="mb-4 inline-flex text-ink-3">
         <app-icon [name]="icon()" [size]="26" />
       </span>
       <h3 class="text-[17px] font-semibold tracking-tight">{{ heading() }}</h3>

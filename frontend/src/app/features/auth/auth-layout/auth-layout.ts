@@ -1,13 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { ClinicMark } from '../../../layout/clinic-mark/clinic-mark';
-import { Backdrop } from '../backdrop/backdrop';
 
 @Component({
   selector: 'app-auth-layout',
   template: `
     <div class="relative flex min-h-dvh flex-col overflow-hidden">
-      <app-backdrop />
       <header
         class="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8"
       >
@@ -21,7 +19,7 @@ import { Backdrop } from '../backdrop/backdrop';
       </main>
     </div>
   `,
-  imports: [Backdrop, ClinicMark, RouterLink, RouterOutlet],
+  imports: [ClinicMark, RouterLink, RouterOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AuthLayout {}

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { pagedList } from '../../../core/http/paged-list';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { Icon } from '../../../ui/icon/icon';
 import { Pagination } from '../../../ui/pagination/pagination';
 import { Range, ReportsApi } from '../reports-api';
 
@@ -41,12 +42,14 @@ import { Range, ReportsApi } from '../reports-api';
               <td class="px-2 py-2.5 text-ink-2">{{ e.role ? ('roles.' + e.role | t) : '—' }}</td>
               <td class="px-2 py-2.5">
                 <span
-                  class="inline-flex h-6 items-center rounded-full px-2.5 text-[12px] font-medium"
-                  [class]="
-                    e.succeeded ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger'
-                  "
+                  class="inline-flex items-center gap-1.5 text-[13px] whitespace-nowrap"
+                  [class]="e.succeeded ? 'text-ink-2' : 'font-medium text-danger'"
                 >
-                  {{ (e.succeeded ? 'reports.loginOk' : 'reports.loginFailed') | t }}
+                  <app-icon
+                    [name]="e.succeeded ? 'check' : 'x-circle'"
+                    [size]="15"
+                    [class]="e.succeeded ? 'text-success' : ''"
+                  />{{ (e.succeeded ? 'reports.loginOk' : 'reports.loginFailed') | t }}
                 </span>
               </td>
               <td class="tabular px-2 py-2.5 text-ink-3">{{ e.ipAddress }}</td>
@@ -57,7 +60,7 @@ import { Range, ReportsApi } from '../reports-api';
     </div>
     <app-pagination class="mt-4" [list]="list" [anchor]="top" />
   `,
-  imports: [LocalDatePipe, Pagination, TranslatePipe],
+  imports: [Icon, LocalDatePipe, Pagination, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginsCard {

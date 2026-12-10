@@ -19,6 +19,7 @@ import { DatePoint } from '../../../ui/charts/date-point';
 import { LineChart } from '../../../ui/charts/line-chart';
 import { Icon } from '../../../ui/icon/icon';
 import { NumberRoll } from '../../../ui/number-roll/number-roll';
+import { StatusGlyph } from '../../../ui/status-pill/status-glyph';
 import { StatusPill } from '../../../ui/status-pill/status-pill';
 import { Appointment, AppointmentRow, AppointmentSheet, AppointmentsApi } from '../../appointments';
 
@@ -46,6 +47,7 @@ interface PendingSpecialist {
     NumberRoll,
     RelativeTimePipe,
     RouterLink,
+    StatusGlyph,
     StatusPill,
     TranslatePipe,
   ],
@@ -111,26 +113,18 @@ export class DashboardPage {
     return [
       {
         key: 'pending',
-        icon: 'clock',
-        tone: 'bg-warning-soft text-warning',
         value: counts?.pending ?? 0,
       },
       {
         key: 'accepted',
-        icon: 'check-circle',
-        tone: 'bg-brand-soft text-brand',
         value: counts?.accepted ?? 0,
       },
       {
         key: 'completed',
-        icon: 'clipboard',
-        tone: 'bg-success-soft text-success',
         value: counts?.completed ?? 0,
       },
       {
         key: 'cancelled',
-        icon: 'x-circle',
-        tone: 'bg-sunken text-ink-2',
         value: (counts?.cancelled ?? 0) + (counts?.rejected ?? 0),
       },
     ];

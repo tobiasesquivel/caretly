@@ -27,7 +27,7 @@ import { SettingsApi } from '../settings-api';
           }
           @for (f of items(); track f.id) {
             <li class="flex items-center gap-3 py-3">
-              <span class="grid size-9 place-items-center rounded-xl bg-sky-soft text-sky"
+              <span class="grid size-6 place-items-center text-ink-2"
                 ><app-icon [name]="kindIcon(f.kind)" [size]="17"
               /></span>
               <span class="min-w-0 flex-1 transition-opacity" [class.opacity-50]="!f.isActive">
