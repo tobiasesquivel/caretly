@@ -4,19 +4,18 @@ import { debounced } from '../../../core/format/debounced';
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { pagedList } from '../../../core/http/paged-list';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
-import { InfiniteScroll } from '../../../core/motion/infinite-scroll';
 import { Avatar } from '../../../ui/avatar/avatar';
-import { Button } from '../../../ui/button/button';
 import { EmptyState } from '../../../ui/empty-state/empty-state';
 import { Icon } from '../../../ui/icon/icon';
 import { PageHeader } from '../../../ui/page-header/page-header';
+import { Pagination } from '../../../ui/pagination/pagination';
 import { PatientsApi } from '../patients-api';
 
 @Component({
   selector: 'app-patients-page',
   template: `
     <app-page-header [heading]="'patients.title' | t" [subheading]="'patients.subtitle' | t" />
-    <label class="relative mb-6 block max-w-md">
+    <label #top class="relative mb-6 block max-w-md scroll-mt-20">
       <app-icon
         name="search"
         [size]="18"
@@ -94,28 +93,16 @@ import { PatientsApi } from '../patients-api';
           </a>
         }
       </div>
-      @if (list.hasMore()) {
-        <div class="mt-6 flex justify-center" (appInfiniteScroll)="list.loadMore()">
-          <button
-            appButton
-            variant="secondary"
-            [pending]="list.loadingMore()"
-            (click)="list.loadMore()"
-          >
-            {{ 'common.loadMore' | t }}
-          </button>
-        </div>
-      }
+      <app-pagination class="mt-6" [list]="list" [anchor]="top" />
     }
   `,
   imports: [
     Avatar,
-    Button,
     EmptyState,
     Icon,
-    InfiniteScroll,
     LocalDatePipe,
     PageHeader,
+    Pagination,
     RouterLink,
     TranslatePipe,
   ],

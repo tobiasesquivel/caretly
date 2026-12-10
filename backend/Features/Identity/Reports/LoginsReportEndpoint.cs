@@ -30,6 +30,7 @@ internal static class LoginsReportEndpoint
             }
 
             var take = new PageQuery(query.Cursor, query.Limit).Take;
+            var total = await source.CountAsync(cancellationToken);
             if (Cursor.Decode<LoginsCursor>(query.Cursor) is { } after)
             {
                 source = source.Where(e => EF.Functions.LessThan(ValueTuple.Create(e.OccurredAt, e.Id), ValueTuple.Create(after.OccurredAt, after.Id)));
@@ -41,7 +42,7 @@ internal static class LoginsReportEndpoint
                 .Take(take + 1)
                 .Select(e => new LoginEventResponse(e.Id, e.OccurredAt, e.Email, e.FullName, e.Role, e.Succeeded, e.FailureCode, e.IpAddress, e.UserAgent))
                 .ToListAsync(cancellationToken);
-            return TypedResults.Ok(Cursor.ToPage(rows, take, r => new LoginsCursor(r.OccurredAt, r.Id)));
+            return TypedResults.Ok(Cursor.ToPage(rows, take, total, r => new LoginsCursor(r.OccurredAt, r.Id)));
         })
         .WithTags("Reports")
         .RequireAuthorization(Policies.Admin);

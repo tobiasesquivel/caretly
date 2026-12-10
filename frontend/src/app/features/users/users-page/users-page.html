@@ -26,6 +26,7 @@
 </div>
 <app-segmented class="mb-6" [options]="statuses()" [(value)]="status" size="sm" />
 
+<div #top class="scroll-mt-20"></div>
 @if (list.loading() && list.items().length === 0) {
   <div class="card divide-y divide-line p-1.5">
     @for (n of [1, 2, 3, 4, 5, 6]; track n) {
@@ -124,18 +125,7 @@
       </div>
     }
   </div>
-  @if (list.hasMore()) {
-    <div class="mt-6 flex justify-center" (appInfiniteScroll)="list.loadMore()">
-      <button
-        appButton
-        variant="secondary"
-        [pending]="list.loadingMore()"
-        (click)="list.loadMore()"
-      >
-        {{ 'common.loadMore' | t }}
-      </button>
-    </div>
-  }
+  <app-pagination class="mt-6" [list]="list" [anchor]="top" />
 }
 
 <app-create-user-sheet [(open)]="createOpen" (created)="onCreated()" />

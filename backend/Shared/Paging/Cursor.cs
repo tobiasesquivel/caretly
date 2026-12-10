@@ -29,14 +29,15 @@ public static class Cursor
     public static Page<TItem> ToPage<TItem, TKey>(
         List<TItem> fetched,
         int take,
+        int total,
         Func<TItem, TKey> key)
     {
         if (fetched.Count <= take)
         {
-            return new Page<TItem>(fetched, null);
+            return new Page<TItem>(fetched, null, total);
         }
 
         fetched.RemoveAt(fetched.Count - 1);
-        return new Page<TItem>(fetched, Encode(key(fetched[^1])));
+        return new Page<TItem>(fetched, Encode(key(fetched[^1])), total);
     }
 }

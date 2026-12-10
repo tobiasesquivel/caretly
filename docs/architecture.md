@@ -99,7 +99,8 @@ Todo `POST` que crea un recurso acepta el header `Idempotency-Key` (un UUID que 
 
 ## Listas
 
-- Paginación **keyset**: el cliente manda `cursor` (opaco, base64) y `limit`; la respuesta trae `items` y `nextCursor`. Nunca `Skip`/`OFFSET`.
+- Paginación **keyset**: el cliente manda `cursor` (opaco, base64) y `limit`; la respuesta trae `items`, `nextCursor` y `total` (un `COUNT` con los mismos filtros). Nunca `Skip`/`OFFSET`.
+- En pantalla, una lista se recorre por páginas con "Anterior" y "Siguiente" (`pagedList` y `<app-pagination>`). El frontend guarda la pila de cursores visitados para volver atrás. Nunca scroll infinito.
 - Las lecturas proyectan directo a la respuesta (`Select`) con `AsNoTracking`.
 - La búsqueda de turnos usa una columna `search_text` (texto normalizado sin acentos con nombres, especialidad, estado, reseña y registro clínico) con índice trigram (`pg_trgm`).
 

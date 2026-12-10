@@ -32,6 +32,7 @@
   [label]="'appointments.allStatuses' | t"
 />
 
+<div #top class="scroll-mt-20"></div>
 @if (list.loading() && list.items().length === 0) {
   <div class="card divide-y divide-line p-2">
     @for (n of [1, 2, 3, 4, 5]; track n) {
@@ -75,18 +76,7 @@
       </section>
     }
   </div>
-  @if (list.hasMore()) {
-    <div class="mt-6 flex justify-center" (appInfiniteScroll)="list.loadMore()">
-      <button
-        appButton
-        variant="secondary"
-        [pending]="list.loadingMore()"
-        (click)="list.loadMore()"
-      >
-        {{ 'common.loadMore' | t }}
-      </button>
-    </div>
-  }
+  <app-pagination class="mt-6" [list]="list" [anchor]="top" />
 }
 
 <app-appointment-sheet

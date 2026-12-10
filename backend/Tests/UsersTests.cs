@@ -9,7 +9,7 @@ public sealed class UsersTests(ClinicaFixture fixture)
     private readonly ClinicHarness harness = new(fixture);
 
     [Fact]
-    public async Task Admin_pages_through_the_users_list_with_the_cursor()
+    public async Task Admin_pages_through_the_users_list_with_the_cursor_and_sees_the_total_on_every_page()
     {
         var admin = await harness.StartAsync();
         var marker = "pagina" + Guid.NewGuid().ToString("N")[..10];
@@ -23,6 +23,7 @@ public sealed class UsersTests(ClinicaFixture fixture)
         var seen = new List<string>();
         string? cursor = null;
         var pageSizes = new List<int>();
+        var totals = new List<int>();
         do
         {
             var path = $"/api/v1/users?role=patient&q={marker}&limit=2" + (cursor is null ? string.Empty : $"&cursor={Uri.EscapeDataString(cursor)}");
@@ -31,12 +32,14 @@ public sealed class UsersTests(ClinicaFixture fixture)
             var body = await response.ReadJsonAsync();
             var items = body["items"]!.AsArray();
             pageSizes.Add(items.Count);
+            totals.Add(body["total"]!.GetValue<int>());
             seen.AddRange(items.Select(item => item!["id"]!.GetValue<string>()));
             cursor = body["nextCursor"]?.GetValue<string>();
         }
         while (cursor is not null);
 
         Assert.Equal([2, 2, 1], pageSizes);
+        Assert.Equal([5, 5, 5], totals);
         Assert.Equal(registered.OrderBy(x => x), seen.OrderBy(x => x));
     }
 

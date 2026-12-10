@@ -1,6 +1,6 @@
-import { Signal, computed, signal } from '@angular/core';
+import { Signal, computed, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { Observable, firstValueFrom } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { Page } from './page';
 
 interface Identified {
@@ -8,19 +8,28 @@ interface Identified {
   version?: number;
 }
 
-interface Extra<T> {
-  key: string;
-  items: T[];
+interface Stop {
   cursor: string | null;
+  offset: number;
+}
+
+interface Shown<T> {
+  page: Page<T>;
+  offset: number;
 }
 
 export interface PagedList<T extends Identified> {
   items: Signal<T[]>;
   loading: Signal<boolean>;
-  loadingMore: Signal<boolean>;
-  hasMore: Signal<boolean>;
   error: Signal<unknown>;
-  loadMore(): Promise<void>;
+  from: Signal<number>;
+  to: Signal<number>;
+  total: Signal<number>;
+  page: Signal<number>;
+  hasPrevious: Signal<boolean>;
+  hasNext: Signal<boolean>;
+  next(): void;
+  previous(): void;
   upsert(item: T): void;
   reload(): void;
 }
@@ -30,26 +39,29 @@ export function pagedList<T extends Identified, P>(options: {
   load: (params: P, cursor: string | null) => Observable<Page<T>>;
 }): PagedList<T> {
   const key = computed(() => JSON.stringify(options.params()));
-  const extra = signal<Extra<T> | null>(null);
+  const trail = linkedSignal<string, Stop[]>({
+    source: key,
+    computation: () => [{ cursor: null, offset: 0 }],
+  });
+  const stop = computed(() => trail()[trail().length - 1]);
   const overrides = signal<Map<string, T>>(new Map());
-  const loadingMore = signal(false);
 
-  const first = rxResource({
-    params: () => ({ key: key(), value: options.params() }),
-    stream: ({ params }) => options.load(params.value, null),
+  const resource = rxResource({
+    params: () => ({ key: key(), value: options.params(), stop: stop() }),
+    stream: ({ params }) =>
+      options
+        .load(params.value, params.stop.cursor)
+        .pipe(map((page): Shown<T> => ({ page, offset: params.stop.offset }))),
   });
 
-  const current = computed(() => {
-    const value = extra();
-    return value && value.key === key() ? value : null;
+  const shown = linkedSignal<Shown<T> | undefined, Shown<T> | undefined>({
+    source: () => (resource.hasValue() ? resource.value() : undefined),
+    computation: (current, previous) => current ?? previous?.value,
   });
-
-  const firstPage = computed(() => (first.hasValue() ? first.value() : undefined));
 
   const items = computed(() => {
-    const base = [...(firstPage()?.items ?? []), ...(current()?.items ?? [])];
     const patches = overrides();
-    return base.map((item) => {
+    return (shown()?.page.items ?? []).map((item) => {
       const patch = patches.get(item.id);
       return patch &&
         (patch.version === undefined || item.version === undefined || patch.version >= item.version)
@@ -58,43 +70,40 @@ export function pagedList<T extends Identified, P>(options: {
     });
   });
 
-  const nextCursor = computed(() => {
-    const more = current();
-    return more ? more.cursor : (firstPage()?.nextCursor ?? null);
-  });
+  const loading = resource.isLoading;
+  const offset = computed(() => shown()?.offset ?? 0);
 
   return {
     items,
-    loading: first.isLoading,
-    loadingMore,
-    hasMore: computed(() => nextCursor() !== null && !first.isLoading()),
-    error: first.error,
-    async loadMore() {
-      const from = nextCursor();
-      if (!from || loadingMore()) {
+    loading,
+    error: resource.error,
+    from: computed(() => (items().length ? offset() + 1 : 0)),
+    to: computed(() => offset() + items().length),
+    total: computed(() => shown()?.page.total ?? 0),
+    page: computed(() => trail().length),
+    hasPrevious: computed(() => trail().length > 1),
+    hasNext: computed(() => !!shown()?.page.nextCursor),
+    next() {
+      const current = shown();
+      if (loading() || !current?.page.nextCursor) {
         return;
       }
-      const started = key();
-      loadingMore.set(true);
-      try {
-        const page = await firstValueFrom(options.load(options.params(), from));
-        if (started === key()) {
-          extra.update((value) => ({
-            key: started,
-            items: [...(value && value.key === started ? value.items : []), ...page.items],
-            cursor: page.nextCursor,
-          }));
-        }
-      } finally {
-        loadingMore.set(false);
+      trail.update((stops) => [
+        ...stops,
+        { cursor: current.page.nextCursor, offset: current.offset + current.page.items.length },
+      ]);
+    },
+    previous() {
+      if (loading() || trail().length < 2) {
+        return;
       }
+      trail.update((stops) => stops.slice(0, -1));
     },
     upsert(item: T) {
-      overrides.update((map) => new Map(map).set(item.id, item));
+      overrides.update((patches) => new Map(patches).set(item.id, item));
     },
     reload() {
-      extra.set(null);
-      first.reload();
+      trail.set([{ cursor: null, offset: 0 }]);
     },
   };
 }

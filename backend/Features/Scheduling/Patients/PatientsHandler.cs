@@ -20,6 +20,7 @@ internal sealed class PatientsHandler(SchedulingDbContext db, IIdentityModule id
         var grouped = source
             .GroupBy(a => a.PatientId)
             .Select(g => new { PatientId = g.Key, Visits = g.Count(), LastVisitAt = g.Max(a => a.StartsAt), Name = g.Max(a => a.PatientName) });
+        var total = await grouped.CountAsync(cancellationToken);
         if (Cursor.Decode<PatientsCursor>(cursor) is { } after)
         {
             grouped = grouped.Where(x => EF.Functions.LessThan(ValueTuple.Create(x.LastVisitAt, x.PatientId), ValueTuple.Create(after.LastVisitAt, after.Id)));
@@ -42,7 +43,7 @@ internal sealed class PatientsHandler(SchedulingDbContext db, IIdentityModule id
             r.Visits,
             r.LastVisitAt,
             [.. recent.Where(x => x.PatientId == r.PatientId).Take(3).Select(x => x.Visit)])).ToList();
-        return new Page<PatientSummaryResponse>(items, hasMore ? Cursor.Encode(new PatientsCursor(rows[^1].LastVisitAt, rows[^1].PatientId)) : null);
+        return new Page<PatientSummaryResponse>(items, hasMore ? Cursor.Encode(new PatientsCursor(rows[^1].LastVisitAt, rows[^1].PatientId)) : null, total);
     }
 
     public async Task<ErrorOr<ClinicalHistoryResponse>> HistoryAsync(Guid patientId, CancellationToken cancellationToken)
