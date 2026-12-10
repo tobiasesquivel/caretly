@@ -1,4 +1,5 @@
 <div
+  #group
   role="radiogroup"
   [attr.aria-label]="label() || null"
   class="scroll-x relative max-w-full !gap-0 rounded-[12px] bg-sunken p-1"
@@ -30,7 +31,8 @@
       class="relative z-[1] inline-flex shrink-0 snap-start items-center justify-center gap-1.5 rounded-[9px] font-medium whitespace-nowrap transition-colors duration-200 active:scale-[0.97] motion-safe:transition-[color,transform]"
       [class.flex-1]="stretch()"
       [class.h-8]="size() === 'sm'"
-      [class.px-3]="size() === 'sm'"
+      [class.px-3]="size() === 'sm' && !stretch()"
+      [class.px-2]="size() === 'sm' && stretch()"
       [class.text-[13px]]="size() === 'sm'"
       [class.h-9]="size() === 'md'"
       [class.px-4]="size() === 'md'"
