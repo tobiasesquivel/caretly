@@ -23,7 +23,15 @@ export class Theme {
       const mode = this.#mode();
       const dark = mode === 'dark' || (mode === 'system' && this.#systemDark());
       const root = this.#document.documentElement;
-      const apply = () => (root.dataset['theme'] = dark ? 'dark' : 'light');
+      const apply = () => {
+        root.dataset['theme'] = dark ? 'dark' : 'light';
+        const canvas = getComputedStyle(root).getPropertyValue('--canvas').trim();
+        for (const meta of this.#document.querySelectorAll<HTMLMetaElement>(
+          'meta[name="theme-color"]',
+        )) {
+          meta.content = canvas;
+        }
+      };
       if (root.dataset['theme'] === (dark ? 'dark' : 'light')) {
         return;
       }

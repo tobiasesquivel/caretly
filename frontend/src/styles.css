@@ -380,8 +380,10 @@
     background-position: right 0.85rem center;
   }
 
-  .input:hover {
-    border-color: var(--line);
+  @media (hover: hover) and (pointer: fine) {
+    .input:hover {
+      border-color: var(--line);
+    }
   }
 
   .input:focus {
@@ -419,8 +421,10 @@
       transform var(--duration-snappy) var(--ease-spring-snappy);
   }
 
-  .row-link:hover {
-    background: color-mix(in oklab, var(--ink) 3%, transparent);
+  @media (hover: hover) and (pointer: fine) {
+    .row-link:hover {
+      background: color-mix(in oklab, var(--ink) 3%, transparent);
+    }
   }
 
   .row-link:active {
