@@ -153,12 +153,14 @@ Features del frontend y su ruta (las rutas están en español porque son lo que 
 | `dashboard` | `/app` | todos |
 | `appointments` | `/app/turnos` | todos |
 | `booking` | `/app/pedir-turno` | paciente, admin |
-| `schedule` | `/app/agenda` | especialista |
+| `schedule` | `/app/agenda` (`semana`, `ausencias`, `duracion`) | especialista |
 | `patients` | `/app/pacientes`, `/app/pacientes/:id` (historia clínica) | especialista; admin entra a `:id` desde Usuarios |
 | `patients` | `/app/mi-historia` | paciente |
 | `users` | `/app/usuarios` | admin |
-| `reports` | `/app/informes` | admin |
-| `settings` | `/app/configuracion` (clínica, especialidades, obras sociales, campos clínicos) | admin |
-| `profile` | `/app/perfil` | todos |
+| `reports` | `/app/informes` (`resumen`, `turnos`, `profesionales`, `pacientes`, `encuestas`, `ingresos`) | admin |
+| `settings` | `/app/configuracion` (`clinica`, `contacto`, `region`, `horarios`, `turnos`, `especialidades`, `obras-sociales`, `registro-clinico`, `acceso`) | admin |
+| `profile` | `/app/perfil` (`datos`, `especialidades` solo especialista, `seguridad`, `preferencias`) | todos |
 
-Los guards por rol viven en `app.routes.ts` (`roleGuard`, `signedInGuard`, `guestGuard` de `core/session`). Un `*.routes.ts` de feature no lleva guards.
+Los guards por rol viven en `app.routes.ts` (`roleGuard`, `signedInGuard`, `guestGuard` de `core/session`). Un `*.routes.ts` de feature no lleva guards, salvo una sección interna que existe para un solo rol (`/app/perfil/especialidades`, solo especialista).
+
+Una pantalla que junta temas distintos se parte en secciones con ruta propia, las que figuran entre paréntesis en la tabla. La ruta padre carga un layout con el título, la navegación de secciones (`ui/section-nav`) y un `<router-outlet>`; `''` redirige a la primera sección. Si varias secciones editan el mismo dato y se guardan juntas, el estado vive en un servicio con `@Service({ autoProvided: false })` que la ruta padre declara en `providers` (`ClinicDraft`, `ScheduleDraft`, `ReportRange`, `ProfileStore`). Así el borrador y la barra de "cambios sin guardar" sobreviven al pasar de una sección a otra, y se descartan al salir de la pantalla. La ruta padre lleva `data: { sections: true }`: `app.config.ts` lo usa para no animar la transición de página entre secciones de la misma pantalla.

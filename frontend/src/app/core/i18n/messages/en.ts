@@ -461,7 +461,8 @@ export const en: MessageShape<typeof es> = {
     contactHint: 'How patients reach you. Shown in emails and on the sign-in page.',
     localeHint: 'Dates, times, and emails use this time zone and language.',
     hoursHint: 'Appointments can’t be booked outside these hours.',
-    rulesHint: 'The shortest appointment, how far ahead patients can book, and how much notice a cancellation needs.',
+    rulesHint:
+      'The shortest appointment, how far ahead patients can book, and how much notice a cancellation needs.',
     access: 'Sign-up and security',
     accessHint: 'Who can create an account and which checks they pass before signing in.',
   },

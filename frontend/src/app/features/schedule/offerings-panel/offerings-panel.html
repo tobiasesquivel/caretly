@@ -1,0 +1,37 @@
+@if (draft.offeringsLoaded()) {
+  <section class="card max-w-2xl p-5 sm:p-6">
+    <h2 class="title">{{ 'schedule.offerings' | t }}</h2>
+    <p class="mt-1 text-[13.5px] text-ink-2">{{ 'schedule.offeringsHint' | t }}</p>
+    <ul class="mt-4 divide-y divide-line">
+      @for (o of draft.offerings(); track o.specialtyId) {
+        <li class="flex items-center gap-3 py-3">
+          <span class="grid size-9 place-items-center rounded-xl bg-brand-soft text-brand"
+            ><app-icon [name]="o.icon" [size]="18"
+          /></span>
+          <span class="min-w-0 flex-1 truncate font-medium">{{ o.name }}</span>
+          <select
+            class="input tabular h-10 w-28"
+            [value]="o.minutes"
+            [disabled]="draft.savingOfferings() !== null"
+            (change)="draft.setMinutes(o, +$any($event.target).value)"
+            [attr.aria-label]="o.name"
+          >
+            @for (m of draft.minuteOptions(); track m) {
+              <option [value]="m" [selected]="m === o.minutes">
+                {{ 'common.minutes' | t: { count: m } }}
+              </option>
+            }
+          </select>
+        </li>
+      }
+    </ul>
+  </section>
+} @else {
+  <div class="card h-[260px] max-w-2xl p-6">
+    <div class="skeleton h-5 w-40"></div>
+    <div class="skeleton mt-3 h-4 w-64"></div>
+    @for (n of [1, 2]; track n) {
+      <div class="skeleton mt-5 h-10 w-full"></div>
+    }
+  </div>
+}

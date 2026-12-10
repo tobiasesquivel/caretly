@@ -1,13 +1,43 @@
+@if (vertical()) {
+  <label class="block lg:hidden">
+    <span class="sr-only">{{ label() }}</span>
+    <select
+      class="input cursor-pointer font-medium"
+      [value]="current()"
+      (change)="go($any($event.target).value)"
+    >
+      @for (group of groups(); track group.label) {
+        @if (group.label) {
+          <optgroup [label]="group.label">
+            @for (link of group.links; track link.path) {
+              <option [value]="link.path" [selected]="link.path === current()">
+                {{ link.label }}
+              </option>
+            }
+          </optgroup>
+        } @else {
+          @for (link of group.links; track link.path) {
+            <option [value]="link.path" [selected]="link.path === current()">
+              {{ link.label }}
+            </option>
+          }
+        }
+      }
+    </select>
+  </label>
+}
 <nav
   #nav
   [attr.aria-label]="label()"
-  class="relative flex max-w-full gap-1 overflow-x-auto overscroll-x-contain border-b border-line [scrollbar-width:none]"
-  [class]="vertical() ? verticalClasses : ''"
+  class="relative max-w-full gap-1 overflow-x-auto overscroll-x-contain border-b border-line [scrollbar-width:none]"
+  [class]="vertical() ? verticalClasses : 'flex'"
+  [style.mask-image]="fade()"
+  (scroll)="edges()"
 >
   <span
     aria-hidden="true"
     class="pointer-events-none absolute top-0 left-0"
-    [class]="mark().vertical ? 'rounded-[10px] bg-sunken' : 'rounded-full bg-brand'"
+    [class]="vertical() ? 'rounded-[10px] bg-sunken' : 'rounded-full bg-brand'"
     [style.width.px]="mark().width"
     [style.height.px]="mark().height"
     [style.transform]="'translate(' + mark().x + 'px, ' + mark().y + 'px)'"
@@ -20,10 +50,7 @@
   ></span>
   @for (link of links(); track link.path; let i = $index) {
     @if (vertical() && link.group && link.group !== links()[i - 1]?.group) {
-      <p
-        class="hidden px-3 pb-1.5 text-[12px] font-medium text-ink-3 lg:block"
-        [class.lg:pt-5]="i > 0"
-      >
+      <p class="px-3 pb-1.5 text-[12px] font-medium text-ink-3" [class.pt-5]="i > 0">
         {{ link.group }}
       </p>
     }

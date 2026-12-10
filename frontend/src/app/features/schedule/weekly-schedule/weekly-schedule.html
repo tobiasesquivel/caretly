@@ -1,0 +1,110 @@
+@if (draft.value()) {
+  <section>
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      @for (d of days(); track d.day; let i = $index) {
+        <article
+          class="card enter p-4 sm:p-5"
+          [style.--i]="i"
+          [class.opacity-60]="!d.hours?.isOpen"
+        >
+          <header class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-[16px] font-semibold">{{ d.name }}</h3>
+              <p class="tabular text-[12.5px] text-ink-3">
+                @if (d.hours?.isOpen) {
+                  {{
+                    'schedule.clinicHours'
+                      | t: { opens: d.hours?.opens ?? '', closes: d.hours?.closes ?? '' }
+                  }}
+                } @else {
+                  {{ 'schedule.closedDay' | t }}
+                }
+              </p>
+            </div>
+            @if (d.hours?.isOpen && draft.offerings().length) {
+              <button
+                type="button"
+                class="pressable inline-flex h-9 items-center gap-1 rounded-[10px] px-2.5 text-[13px] font-medium text-brand hover:bg-brand-soft"
+                (click)="draft.addWindow(d.day)"
+              >
+                <app-icon name="plus" [size]="16" />{{ 'schedule.addWindow' | t }}
+              </button>
+            }
+          </header>
+          <div class="mt-3 space-y-2">
+            @for (item of d.windows; track item.index) {
+              <div
+                class="enter flex flex-wrap items-center gap-2 rounded-[14px] bg-sunken p-2"
+                animate.leave="item-leave"
+              >
+                <app-time-select
+                  [value]="item.w.starts"
+                  [min]="d.hours?.opens ?? '00:00'"
+                  [max]="d.hours?.closes ?? '23:45'"
+                  (valueChange)="draft.setWindow(item.index, { starts: $event })"
+                  [label]="'schedule.from' | t"
+                />
+                <span class="text-ink-3">–</span>
+                <app-time-select
+                  [value]="item.w.ends"
+                  [min]="d.hours?.opens ?? '00:00'"
+                  [max]="d.hours?.closes ?? '23:45'"
+                  (valueChange)="draft.setWindow(item.index, { ends: $event })"
+                  [label]="'schedule.to' | t"
+                />
+                @if (draft.offerings().length > 1) {
+                  <select
+                    class="input h-10 min-w-0 flex-1 bg-surface"
+                    [value]="item.w.specialtyId"
+                    (change)="
+                      draft.setWindow(item.index, { specialtyId: $any($event.target).value })
+                    "
+                    [attr.aria-label]="'schedule.specialty' | t"
+                  >
+                    @for (o of draft.offerings(); track o.specialtyId) {
+                      <option
+                        [value]="o.specialtyId"
+                        [selected]="o.specialtyId === item.w.specialtyId"
+                      >
+                        {{ o.name }}
+                      </option>
+                    }
+                  </select>
+                } @else {
+                  <span class="flex-1 truncate px-1 text-[13px] text-ink-2">{{
+                    draft.specialtyName(item.w.specialtyId)
+                  }}</span>
+                }
+                <button
+                  type="button"
+                  class="pressable grid size-10 place-items-center rounded-control text-ink-3 hover:bg-danger-soft hover:text-danger"
+                  (click)="draft.removeWindow(item.index)"
+                  [attr.aria-label]="'common.remove' | t"
+                >
+                  <app-icon name="trash" [size]="17" />
+                </button>
+              </div>
+            } @empty {
+              @if (d.hours?.isOpen) {
+                <p
+                  class="rounded-[14px] border border-dashed border-line-strong px-3 py-3 text-center text-[13px] text-ink-3"
+                >
+                  {{ 'schedule.noWindows' | t }}
+                </p>
+              }
+            }
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+} @else {
+  <div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
+    @for (n of [1, 2, 3, 4]; track n) {
+      <div class="card h-36 p-5">
+        <div class="skeleton h-5 w-32"></div>
+        <div class="skeleton mt-5 h-11 w-full"></div>
+      </div>
+    }
+  </div>
+}

@@ -461,7 +461,8 @@ export const pt: MessageShape<typeof es> = {
     contactHint: 'Como os pacientes encontram você. Aparece nos e-mails e na entrada.',
     localeHint: 'Datas, horários e e-mails usam este fuso e idioma.',
     hoursHint: 'Fora deste horário não é possível agendar consultas.',
-    rulesHint: 'A duração mínima de uma consulta, com quanta antecedência se agenda e com quanto aviso se cancela.',
+    rulesHint:
+      'A duração mínima de uma consulta, com quanta antecedência se agenda e com quanto aviso se cancela.',
     access: 'Cadastro e segurança',
     accessHint: 'Quem pode criar uma conta e quais verificações passa antes de entrar.',
   },

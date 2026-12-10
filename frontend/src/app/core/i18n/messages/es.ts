@@ -457,7 +457,8 @@ export const es = {
     contactHint: 'Cómo te encuentran los pacientes. Aparece en los correos y en el ingreso.',
     localeHint: 'Las fechas, los horarios y los correos usan esta zona e idioma.',
     hoursHint: 'Fuera de este horario no se pueden pedir turnos.',
-    rulesHint: 'Cuánto dura un turno como mínimo, hasta cuándo se reserva y con cuánto aviso se cancela.',
+    rulesHint:
+      'Cuánto dura un turno como mínimo, hasta cuándo se reserva y con cuánto aviso se cancela.',
     access: 'Registro y seguridad',
     accessHint: 'Quién puede crear una cuenta y qué controles pasa antes de entrar.',
   },

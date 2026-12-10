@@ -6,7 +6,8 @@ import { SegmentOption } from '../../../ui/segmented/segment-option';
 import { Segmented } from '../../../ui/segmented/segmented';
 import { ClinicDraft } from '../clinic-draft/clinic-draft';
 
-const ZONES = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+const ZONES =
+  typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
 
 @Component({
   selector: 'app-clinic-region',
