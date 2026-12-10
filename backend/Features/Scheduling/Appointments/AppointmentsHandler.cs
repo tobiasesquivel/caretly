@@ -36,11 +36,20 @@ internal sealed class AppointmentsHandler(SchedulingDbContext db, AppointmentRea
             source = source.Where(a => EF.Functions.ILike(a.SearchText, pattern));
         }
 
+        if (query.View == "upcoming")
+        {
+            source = source.Where(a => a.EndsAt >= now);
+        }
+        else if (query.View == "past")
+        {
+            source = source.Where(a => a.EndsAt < now);
+        }
+
+        var total = await source.CountAsync(cancellationToken);
         var after = Cursor.Decode<AppointmentsCursor>(query.Cursor);
         List<Appointment> rows;
         if (query.View == "upcoming")
         {
-            source = source.Where(a => a.EndsAt >= now);
             if (after is not null)
             {
                 source = source.Where(a => EF.Functions.GreaterThan(ValueTuple.Create(a.StartsAt, a.Id), ValueTuple.Create(after.StartsAt, after.Id)));
@@ -50,11 +59,6 @@ internal sealed class AppointmentsHandler(SchedulingDbContext db, AppointmentRea
         }
         else
         {
-            if (query.View == "past")
-            {
-                source = source.Where(a => a.EndsAt < now);
-            }
-
             if (after is not null)
             {
                 source = source.Where(a => EF.Functions.LessThan(ValueTuple.Create(a.StartsAt, a.Id), ValueTuple.Create(after.StartsAt, after.Id)));
@@ -66,7 +70,7 @@ internal sealed class AppointmentsHandler(SchedulingDbContext db, AppointmentRea
         var hasMore = rows.Count > take;
         var page = rows.Take(take).ToList();
         var items = await reader.ReadAsync(page, cancellationToken);
-        return new Page<AppointmentResponse>(items, hasMore ? Cursor.Encode(new AppointmentsCursor(page[^1].StartsAt, page[^1].Id)) : null);
+        return new Page<AppointmentResponse>(items, hasMore ? Cursor.Encode(new AppointmentsCursor(page[^1].StartsAt, page[^1].Id)) : null, total);
     }
 
     public async Task<ErrorOr<AppointmentResponse>> GetAsync(Guid id, CancellationToken cancellationToken)

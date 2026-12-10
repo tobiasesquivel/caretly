@@ -34,7 +34,9 @@ public sealed class QueryCountTests(ClinicaFixture fixture)
         {
             using var page = await patient.Client.GetAsync("/api/v1/appointments?limit=20");
             Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-            Assert.Equal(20, (await page.ReadJsonAsync())["items"]!.AsArray().Count);
+            var body = await page.ReadJsonAsync();
+            Assert.Equal(20, body["items"]!.AsArray().Count);
+            Assert.Equal(20, body["total"]!.GetValue<int>());
             twentyQueries = scope.Count;
         }
 
@@ -43,7 +45,9 @@ public sealed class QueryCountTests(ClinicaFixture fixture)
         {
             using var page = await patient.Client.GetAsync("/api/v1/appointments?limit=5");
             Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-            Assert.Equal(5, (await page.ReadJsonAsync())["items"]!.AsArray().Count);
+            var body = await page.ReadJsonAsync();
+            Assert.Equal(5, body["items"]!.AsArray().Count);
+            Assert.Equal(20, body["total"]!.GetValue<int>());
             fiveQueries = scope.Count;
         }
 

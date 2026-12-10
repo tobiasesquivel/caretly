@@ -23,6 +23,7 @@ internal sealed class UsersHandler(
     {
         var take = new PageQuery(query.Cursor, query.Limit).Take;
         var source = Filter(query);
+        var total = await source.CountAsync(cancellationToken);
         if (Cursor.Decode<UsersCursor>(query.Cursor) is { } after)
         {
             source = source.Where(a => EF.Functions.LessThan(ValueTuple.Create(a.CreatedAt, a.Id), ValueTuple.Create(after.CreatedAt, after.Id)));
@@ -34,7 +35,7 @@ internal sealed class UsersHandler(
             .Take(take + 1)
             .ToListAsync(cancellationToken);
         var rows = await ToRowsAsync(accounts, cancellationToken);
-        return Cursor.ToPage(rows, take, r => new UsersCursor(r.CreatedAt, r.Id));
+        return Cursor.ToPage(rows, take, total, r => new UsersCursor(r.CreatedAt, r.Id));
     }
 
     public async Task<IReadOnlyList<UserRowResponse>> ExportAsync(UsersQuery query, CancellationToken cancellationToken)

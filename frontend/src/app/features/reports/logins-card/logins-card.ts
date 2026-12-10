@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { pagedList } from '../../../core/http/paged-list';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
-import { Button } from '../../../ui/button/button';
+import { Pagination } from '../../../ui/pagination/pagination';
 import { Range, ReportsApi } from '../reports-api';
 
 @Component({
   selector: 'app-logins-card',
   template: `
-    <div class="-mx-2 overflow-x-auto">
+    <div #top class="-mx-2 scroll-mt-20 overflow-x-auto">
       <table class="w-full min-w-[560px] text-left text-[13.5px]">
         <thead>
           <tr class="text-[12px] text-ink-3">
@@ -55,21 +55,9 @@ import { Range, ReportsApi } from '../reports-api';
         </tbody>
       </table>
     </div>
-    @if (list.hasMore()) {
-      <div class="mt-4 flex justify-center">
-        <button
-          appButton
-          variant="secondary"
-          size="sm"
-          [pending]="list.loadingMore()"
-          (click)="list.loadMore()"
-        >
-          {{ 'common.loadMore' | t }}
-        </button>
-      </div>
-    }
+    <app-pagination class="mt-4" [list]="list" [anchor]="top" />
   `,
-  imports: [Button, LocalDatePipe, TranslatePipe],
+  imports: [LocalDatePipe, Pagination, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginsCard {

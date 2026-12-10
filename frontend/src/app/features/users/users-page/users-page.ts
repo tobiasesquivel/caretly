@@ -8,7 +8,6 @@ import { pagedList } from '../../../core/http/paged-list';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { Flip } from '../../../core/motion/flip';
-import { InfiniteScroll } from '../../../core/motion/infinite-scroll';
 import { Session } from '../../../core/session/session';
 import { Toaster } from '../../../core/toast/toaster';
 import { Avatar } from '../../../ui/avatar/avatar';
@@ -16,6 +15,7 @@ import { Button } from '../../../ui/button/button';
 import { EmptyState } from '../../../ui/empty-state/empty-state';
 import { Icon } from '../../../ui/icon/icon';
 import { PageHeader } from '../../../ui/page-header/page-header';
+import { Pagination } from '../../../ui/pagination/pagination';
 import { SegmentOption } from '../../../ui/segmented/segment-option';
 import { Segmented } from '../../../ui/segmented/segmented';
 import { StatusPill } from '../../../ui/status-pill/status-pill';
@@ -33,8 +33,8 @@ import { UserRow, UsersApi } from '../users-api';
     EmptyState,
     Flip,
     Icon,
-    InfiniteScroll,
     PageHeader,
+    Pagination,
     RelativeTimePipe,
     Segmented,
     StatusPill,

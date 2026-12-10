@@ -8,7 +8,7 @@ Prefijo de todas las rutas: `/api/v1`. Backend y frontend cumplen este archivo i
 - **Fechas:** un instante es ISO 8601 en UTC (`"2026-12-10T12:30:00Z"`). Una fecha local es `"2026-12-10"`. Una hora local es `"09:30"`. Los días de la semana van de `0` (domingo) a `6` (sábado).
 - **Sesión:** cookie `clinica.session`. Toda escritura manda `X-XSRF-TOKEN` con el valor de la cookie `XSRF-TOKEN` (Angular lo hace solo). Sin él: `403 Csrf.Invalid`.
 - **Errores:** `application/problem+json` con `status`, `title`, `detail` y `code` (por ejemplo `Appointment.SlotTaken`). Un 400 de validación trae además `errors: { campo: [mensajes] }` y `code: "Validation.Failed"`. `401` = sin sesión. `403` = sin permiso. `404` = no existe o no es tuyo. `409` = conflicto (versión vieja o dato tomado). `429` = demasiados intentos, con `Retry-After`.
-- **Listas paginadas:** `?cursor=&limit=` (limit 1 a 100, por defecto 20). Respuesta `{ "items": [...], "nextCursor": "..." | null }`.
+- **Listas paginadas:** `?cursor=&limit=` (limit 1 a 100, por defecto 20). Respuesta `{ "items": [...], "nextCursor": "..." | null, "total": 137 }`. `total` cuenta todos los elementos que cumplen los filtros, sin importar el cursor.
 - **Altas idempotentes:** todo `POST` que crea algo acepta `Idempotency-Key: <uuid>`. Un reintento con la misma clave devuelve la misma respuesta y `Idempotent-Replayed: true`.
 - **Ediciones:** llevan `version` en el cuerpo. Si no coincide con la guardada: `409` con code `<Entidad>.Conflict`. Toda respuesta de un recurso editable trae su `version`.
 - **Exportar:** los informes y la lista de usuarios aceptan `?format=xlsx` y responden un Excel.
