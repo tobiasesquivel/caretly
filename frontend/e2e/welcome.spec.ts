@@ -47,3 +47,27 @@ test('the welcome page can recover when the specialty list fails to load', async
   await specialties.getByRole('button', { name: 'Reintentar' }).click();
   await expect(specialties.getByRole('link', { name: /Cardiología/ })).toBeVisible();
 });
+
+test('clinic contact links and keyboard navigation work from the welcome page', async ({
+  page,
+}) => {
+  await useSpanish(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const contact = page.getByRole('link', { name: 'Contacto', exact: true });
+  await contact.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Contacto' })).toBeFocused();
+  await expect(page.locator('address a[href^="tel:"]')).toBeVisible();
+  await expect(page.locator('address a[href^="mailto:"]')).toBeVisible();
+  const directions = page.getByRole('link', { name: 'Cómo llegar', exact: true });
+  const address = await page
+    .getByRole('heading', { name: 'Ubicación' })
+    .locator('..')
+    .locator('p')
+    .innerText();
+  expect(new URL((await directions.getAttribute('href'))!).searchParams.get('query')).toBe(address);
+  await page.getByRole('link', { name: 'Volver arriba' }).click();
+  await expect(page.locator('header a').first()).toBeFocused();
+  await expect(page.locator('header').first()).toBeInViewport();
+});
