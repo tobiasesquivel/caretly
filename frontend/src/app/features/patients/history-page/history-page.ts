@@ -6,18 +6,29 @@ import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { saveBlob } from '../../../core/http/download';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { SharedElement } from '../../../core/motion/shared-element';
 import { Session } from '../../../core/session/session';
 import { Avatar } from '../../../ui/avatar/avatar';
 import { Button } from '../../../ui/button/button';
 import { EmptyState } from '../../../ui/empty-state/empty-state';
 import { Icon } from '../../../ui/icon/icon';
 import { PatientsApi } from '../patients-api';
+import { PatientsMemory } from '../patients-memory';
 import { buildHistoryPdf } from './history-pdf';
 
 @Component({
   selector: 'app-history-page',
   templateUrl: './history-page.html',
-  imports: [Avatar, Button, EmptyState, Icon, LocalDatePipe, RouterLink, TranslatePipe],
+  imports: [
+    Avatar,
+    Button,
+    EmptyState,
+    Icon,
+    LocalDatePipe,
+    RouterLink,
+    SharedElement,
+    TranslatePipe,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HistoryPage {
@@ -26,12 +37,17 @@ export class HistoryPage {
   protected readonly i18n = inject(I18n);
   protected readonly session = inject(Session);
   readonly id = input<string>();
+  readonly #memory = inject(PatientsMemory);
 
   protected readonly history = loader({
     params: () => ({ id: this.id() ?? null }),
     stream: ({ params }) => this.#api.history(params.id),
   });
   protected readonly mine = computed(() => !this.id());
+  protected readonly sharedKey = computed(() => (this.id() ? `/app/pacientes/${this.id()}` : ''));
+  protected readonly person = computed(
+    () => this.history.value()?.patient ?? this.#memory.find(this.id()),
+  );
   protected readonly exporting = signal(false);
   protected readonly age = computed(() => {
     const birth = this.history.value()?.patient.birthDate;

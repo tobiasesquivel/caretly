@@ -14,6 +14,7 @@ import { Specialty } from '../../../core/catalog/specialty';
 import { Clinic } from '../../../core/clinic/clinic';
 import { debounced } from '../../../core/format/debounced';
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
+import { Haptics } from '../../../core/haptics/haptics';
 import { toProblem } from '../../../core/http/api-problem';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
@@ -43,6 +44,7 @@ export class BookingPage {
   readonly #appointments = inject(AppointmentsApi);
   readonly #catalog = inject(CatalogApi);
   readonly #toaster = inject(Toaster);
+  readonly #haptics = inject(Haptics);
   protected readonly i18n = inject(I18n);
   protected readonly clinic = inject(Clinic);
   protected readonly session = inject(Session);
@@ -178,6 +180,7 @@ export class BookingPage {
       this.booked.set(appointment);
       this.direction.set('forward');
       this.step.set('done');
+      this.#haptics.play('booked');
     } catch (error) {
       const problem = toProblem(error);
       this.#toaster.error(this.i18n.error(problem.code, problem.title));

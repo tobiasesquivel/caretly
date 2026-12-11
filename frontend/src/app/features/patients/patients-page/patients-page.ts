@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { debounced } from '../../../core/format/debounced';
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { pagedList } from '../../../core/http/paged-list';
+import { SharedElement } from '../../../core/motion/shared-element';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { Enter } from '../../../core/motion/enter';
 import { Avatar } from '../../../ui/avatar/avatar';
@@ -11,6 +12,7 @@ import { Icon } from '../../../ui/icon/icon';
 import { PageHeader } from '../../../ui/page-header/page-header';
 import { Pagination } from '../../../ui/pagination/pagination';
 import { PatientsApi } from '../patients-api';
+import { PatientsMemory } from '../patients-memory';
 
 @Component({
   selector: 'app-patients-page',
@@ -62,14 +64,25 @@ import { PatientsApi } from '../patients-api';
         @for (p of list.items(); track p.id; let i = $index) {
           <a
             [routerLink]="['/app/pacientes', p.id]"
-            [appEnter]="!list.replaced()"
+            [appEnter]="!list.replaced() && !restored.has(p.id)"
             class="card pressable group flex flex-col p-5 transition-shadow hover:shadow-raised"
             [style.--i]="i"
           >
             <span class="flex items-center gap-3">
-              <app-avatar [src]="p.avatarUrl" [name]="p.fullName" [size]="48" />
+              <app-avatar
+                [appShared]="'/app/pacientes/' + p.id"
+                sharedPart="avatar"
+                [src]="p.avatarUrl"
+                [name]="p.fullName"
+                [size]="48"
+              />
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-[16px] font-semibold">{{ p.fullName }}</span>
+                <span
+                  [appShared]="'/app/pacientes/' + p.id"
+                  sharedPart="name"
+                  class="block w-fit max-w-full truncate text-[16px] font-semibold"
+                  >{{ p.fullName }}</span
+                >
                 <span class="block text-[13px] text-ink-2">{{
                   'patients.visits' | t: { count: p.visits }
                 }}</span>
@@ -107,16 +120,20 @@ import { PatientsApi } from '../patients-api';
     PageHeader,
     Pagination,
     RouterLink,
+    SharedElement,
     TranslatePipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PatientsPage {
   readonly #api = inject(PatientsApi);
-  protected readonly search = signal('');
+  readonly #memory = inject(PatientsMemory);
+  protected readonly search = this.#memory.search;
+  protected readonly restored = new Set(this.#memory.page()?.page.items.map((p) => p.id));
   readonly #query = debounced(this.search, 280);
   protected readonly list = pagedList({
-    params: () => this.#query().trim(),
-    load: (q, cursor) => this.#api.list(q, cursor),
+    params: () => ({ q: this.#query().trim(), owner: this.#memory.owner() }),
+    load: ({ q }, cursor) => this.#api.list(q, cursor),
+    memory: this.#memory.page,
   });
 }

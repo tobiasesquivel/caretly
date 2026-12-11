@@ -32,6 +32,19 @@
         [label]="'profile.language' | t"
       />
     </div>
+    @if (haptics.supported) {
+      <div class="flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <p class="text-[15px] font-medium">{{ 'haptics.title' | t }}</p>
+          <p class="text-[13px] text-ink-2">{{ 'haptics.hint' | t }}</p>
+        </div>
+        <app-switch
+          [checked]="haptics.enabled()"
+          (checkedChange)="haptics.set($event)"
+          [label]="'haptics.title' | t"
+        />
+      </div>
+    }
   </div>
   @if (!preferencesOnly()) {
     <div class="mt-5 -mx-2 border-t border-line pt-2">

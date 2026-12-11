@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Subject } from 'rxjs';
 import { Page } from './page';
 import { PagedList, pagedList } from './paged-list';
+import { PagedMemory } from './paged-memory';
 
 interface Row {
   id: string;
@@ -214,5 +215,44 @@ describe('pagedList', () => {
     expect(ids()).toEqual(['3', '4']);
     await answer({ items: rows('0', '1'), nextCursor: 'a1', total: 6 });
     expect([ids(), list.page(), list.total()]).toEqual([['0', '1'], 1, 6]);
+  });
+
+  it('shows the remembered page at once and refreshes it without counting as loading', async () => {
+    const memory = signal<PagedMemory<Row> | undefined>(undefined);
+    const remembered = TestBed.runInInjectionContext(() =>
+      pagedList({
+        params: () => filter(),
+        load: (value, cursor) => {
+          const reply = new Subject<Page<Row>>();
+          calls.push({ filter: value, cursor, reply });
+          return reply;
+        },
+        memory,
+      }),
+    );
+    await settle();
+    await answer({ items: rows('1', '2'), nextCursor: 'a2', total: 5 });
+    remembered.next();
+    await settle();
+    await answer({ items: rows('3', '4'), nextCursor: 'a4', total: 5 });
+
+    const returning = TestBed.runInInjectionContext(() =>
+      pagedList({
+        params: () => filter(),
+        load: (value, cursor) => {
+          const reply = new Subject<Page<Row>>();
+          calls.push({ filter: value, cursor, reply });
+          return reply;
+        },
+        memory,
+      }),
+    );
+    await settle();
+
+    expect(returning.items().map((row) => row.id)).toEqual(['3', '4']);
+    expect([returning.page(), returning.loading()]).toEqual([2, false]);
+    expect(lastCall()).toMatchObject({ filter: 'a', cursor: 'a2' });
+    await answer({ items: rows('3', '5'), nextCursor: 'a5', total: 5 });
+    expect(returning.items().map((row) => row.id)).toEqual(['3', '5']);
   });
 });

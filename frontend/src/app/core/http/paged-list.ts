@@ -1,8 +1,9 @@
-import { Signal, computed, linkedSignal, signal } from '@angular/core';
+import { Signal, WritableSignal, computed, linkedSignal, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, map, tap } from 'rxjs';
 import { afterDelay } from '../format/after-delay';
 import { Page } from './page';
+import { PagedMemory } from './paged-memory';
 
 interface Identified {
   id: string;
@@ -12,12 +13,6 @@ interface Identified {
 interface Stop {
   cursor: string | null;
   offset: number;
-}
-
-interface Loaded<T> {
-  key: string;
-  stops: Stop[];
-  page: Page<T>;
 }
 
 const FIRST: Stop[] = [{ cursor: null, offset: 0 }];
@@ -44,19 +39,26 @@ export interface PagedList<T extends Identified> {
 export function pagedList<T extends Identified, P>(options: {
   params: () => P;
   load: (params: P, cursor: string | null) => Observable<Page<T>>;
+  memory?: WritableSignal<PagedMemory<T> | undefined>;
 }): PagedList<T> {
   const key = computed(() => JSON.stringify(options.params()));
-  const wanted = linkedSignal<string, Stop[]>({ source: key, computation: () => FIRST });
+  const last = options.memory ?? signal<PagedMemory<T> | undefined>(undefined);
+  const wanted = linkedSignal<string, Stop[]>({
+    source: key,
+    computation: (current) => {
+      const kept = untracked(last);
+      return kept?.key === current ? kept.stops : FIRST;
+    },
+  });
   const overrides = signal<Map<string, T>>(new Map());
 
-  const last = signal<Loaded<T> | undefined>(undefined);
   const replaced = signal(false);
 
   const resource = rxResource({
     params: () => ({ key: key(), value: options.params(), stops: wanted() }),
     stream: ({ params }) =>
       options.load(params.value, params.stops[params.stops.length - 1].cursor).pipe(
-        map((page): Loaded<T> => ({ key: params.key, stops: params.stops, page })),
+        map((page): PagedMemory<T> => ({ key: params.key, stops: params.stops, page })),
         tap({
           next: (loaded) => {
             const previous = last();
@@ -72,10 +74,10 @@ export function pagedList<T extends Identified, P>(options: {
       ),
   });
 
-  const loading = resource.isLoading;
+  const busy = resource.isLoading;
   const shown = computed(() => {
     const loaded = last();
-    return loaded?.key === key() || loading() ? loaded : undefined;
+    return loaded?.key === key() || busy() ? loaded : undefined;
   });
   const stops = computed(() => shown()?.stops ?? FIRST);
   const offset = computed(() => stops()[stops().length - 1].offset);
@@ -89,6 +91,11 @@ export function pagedList<T extends Identified, P>(options: {
         ? patch
         : item;
     });
+  });
+
+  const loading = computed(() => {
+    const current = shown();
+    return busy() && (current?.key !== key() || current.stops !== wanted());
   });
 
   return {

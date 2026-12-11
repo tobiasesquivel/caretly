@@ -95,6 +95,10 @@ export const es = {
     dark: 'Oscuro',
     system: 'Sistema',
   },
+  haptics: {
+    title: 'Vibración',
+    hint: 'Vibra al reservar un turno y al verificar un código.',
+  },
   welcome: {
     title: 'Pedí tu turno en {clinic}.',
     subtitle:

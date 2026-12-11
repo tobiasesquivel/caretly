@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { Haptics } from '../../../core/haptics/haptics';
 import { toProblem } from '../../../core/http/api-problem';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
@@ -90,6 +91,7 @@ export class VerifyPage {
   readonly #session = inject(Session);
   readonly #i18n = inject(I18n);
   readonly #toaster = inject(Toaster);
+  readonly #haptics = inject(Haptics);
   readonly email = input<string>();
 
   protected readonly code = signal('');
@@ -113,6 +115,7 @@ export class VerifyPage {
     this.error.set(null);
     try {
       const result = await firstValueFrom(this.#api.confirm(email, this.code()));
+      this.#haptics.play('codeAccepted');
       if (result.status === 'active' && result.me) {
         this.#session.signIn(result.me);
         await this.#router.navigateByUrl('/app');
@@ -123,6 +126,7 @@ export class VerifyPage {
       const problem = toProblem(error);
       this.error.set(this.#i18n.error(problem.code, problem.title));
       this.shake.set(true);
+      this.#haptics.play('codeRejected');
       this.code.set('');
     } finally {
       this.pending.set(false);

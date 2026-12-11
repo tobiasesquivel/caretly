@@ -605,6 +605,29 @@
   animation: page-in var(--duration-smooth) var(--ease-spring-smooth) both;
 }
 
+::view-transition-group(shared-avatar),
+::view-transition-group(shared-name) {
+  animation-duration: var(--duration-snappy);
+  animation-timing-function: var(--ease-spring-snappy);
+}
+
+::view-transition-old(shared-name),
+::view-transition-new(shared-name) {
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
+}
+
+::view-transition-old(shared-avatar):only-child,
+::view-transition-old(shared-name):only-child {
+  animation: page-out 140ms var(--ease-out-soft) both;
+}
+
+::view-transition-new(shared-avatar):only-child,
+::view-transition-new(shared-name):only-child {
+  animation: page-in var(--duration-smooth) var(--ease-spring-smooth) both;
+}
+
 :root[data-theme-switch] * {
   view-transition-name: none !important;
 }
