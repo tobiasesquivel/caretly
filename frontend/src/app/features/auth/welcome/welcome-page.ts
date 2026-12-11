@@ -10,7 +10,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
+import { map, timer } from 'rxjs';
 import { CatalogApi } from '../../../core/catalog/catalog-api';
 import { Clinic } from '../../../core/clinic/clinic';
 import { loader } from '../../../core/http/loader';
@@ -22,6 +24,7 @@ import { Session } from '../../../core/session/session';
 import { ClinicMark } from '../../../layout/clinic-mark/clinic-mark';
 import { Icon } from '../../../ui/icon/icon';
 import { Sheet } from '../../../ui/sheet/sheet';
+import { visitHours } from './visit-hours';
 
 const illustrations = new Set([
   'heart',
@@ -54,9 +57,31 @@ export class WelcomePage {
     const settings = this.clinic.settings();
     return !settings || settings.allowPatientRegistration || settings.allowSpecialistRegistration;
   });
-  protected readonly hasContact = computed(() => {
+  protected readonly contacts = computed(() => {
     const settings = this.clinic.settings();
-    return settings?.address || settings?.phone || settings?.email || settings?.website;
+    const links = [];
+    if (settings?.phone) {
+      links.push({
+        icon: 'phone',
+        label: 'settings.phone',
+        value: settings.phone,
+        href: 'tel:' + settings.phone,
+      });
+    }
+    if (settings?.email) {
+      links.push({
+        icon: 'mail',
+        label: 'settings.email',
+        value: settings.email,
+        href: 'mailto:' + settings.email,
+      });
+    }
+    if (settings?.website) {
+      const value = settings.website.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+      const href = /^https?:\/\//i.test(settings.website) ? settings.website : 'https://' + value;
+      links.push({ icon: 'globe', label: 'settings.website', value, href });
+    }
+    return links;
   });
   protected readonly mapLink = computed(
     () =>
@@ -67,7 +92,9 @@ export class WelcomePage {
     { id: 'especialidades', label: 'welcome.specialtiesTitle' },
     { id: 'portal', label: 'welcome.portal' },
     ...(this.clinic.settings() ? [{ id: 'horarios', label: 'welcome.hoursNav' }] : []),
-    ...(this.hasContact() ? [{ id: 'contacto', label: 'welcome.contact' }] : []),
+    ...(this.contacts().length || this.clinic.settings()?.address
+      ? [{ id: 'contacto', label: 'welcome.contact' }]
+      : []),
   ]);
 
   protected readonly specialties = loader({ stream: () => this.#catalog.specialties() });
@@ -121,7 +148,9 @@ export class WelcomePage {
     this.menuOpen.set(false);
     requestAnimationFrame(() => {
       const section = document.getElementById(id);
-      section?.focus({ preventScroll: true });
+      section
+        ?.querySelector<HTMLElement>(id === 'inicio' ? 'header a' : 'h1, h2')
+        ?.focus({ preventScroll: true });
       section?.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
     });
   }
@@ -140,29 +169,14 @@ export class WelcomePage {
     });
   }
 
+  readonly #now = toSignal(
+    timer(60_000 - (Date.now() % 60_000), 60_000).pipe(map(() => new Date())),
+    { initialValue: new Date() },
+  );
   protected readonly hours = computed(() => {
     const settings = this.clinic.settings();
-    if (!settings) return [];
-    const weekday = new Intl.DateTimeFormat(this.#i18n.locale(), {
-      weekday: 'long',
-      timeZone: 'UTC',
-    });
-    const hour12 = this.#i18n.language() === 'en';
-    const time = new Intl.DateTimeFormat(this.#i18n.locale(), {
-      hour: hour12 ? 'numeric' : '2-digit',
-      minute: '2-digit',
-      hourCycle: hour12 ? 'h12' : 'h23',
-      timeZone: 'UTC',
-    });
-    const format = (value: string) => time.format(new Date('2024-01-01T' + value + 'Z'));
-    return [1, 2, 3, 4, 5, 6, 0].map((day) => {
-      const row = settings.openingHours.find((h) => h.day === day);
-      const name = weekday.format(new Date(Date.UTC(2024, 0, 7 + day)));
-      return {
-        day,
-        name: name.charAt(0).toUpperCase() + name.slice(1),
-        range: row?.isOpen ? format(row.opens) + ' – ' + format(row.closes) : null,
-      };
-    });
+    return settings
+      ? visitHours(settings.openingHours, settings.timeZone, this.#now(), this.#i18n)
+      : null;
   });
 }
