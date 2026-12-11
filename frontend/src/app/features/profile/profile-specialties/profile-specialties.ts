@@ -46,7 +46,7 @@ import { ProfileStore } from '../profile-store/profile-store';
         </div>
       }
       @if (dirty()) {
-        <div class="appear mt-4 flex justify-end">
+        <div class="appear mt-4 flex justify-end" animate.leave="banner-leave">
           <button
             appButton
             [pending]="saving()"

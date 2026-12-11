@@ -20,7 +20,7 @@ import { ReportRange } from '../report-range/report-range';
         [label]="'reports.period' | t"
       />
       @if (range.preset() === 'custom') {
-        <div class="appear flex items-center gap-2">
+        <div class="appear flex items-center gap-2" animate.leave="fade-leave">
           <input
             type="date"
             class="input h-10 w-auto"

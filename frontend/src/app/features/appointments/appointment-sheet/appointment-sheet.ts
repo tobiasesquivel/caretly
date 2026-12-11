@@ -8,6 +8,7 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Clinic } from '../../../core/clinic/clinic';
@@ -88,12 +89,13 @@ export class AppointmentSheet {
   );
 
   constructor() {
+    let wasOpen = false;
     effect(() => {
-      this.appointment()?.id;
-      if (this.open()) {
-        return;
+      const open = this.open();
+      if (open && !wasOpen) {
+        untracked(() => this.mode.set('detail'));
       }
-      this.mode.set('detail');
+      wasOpen = open;
     });
   }
 
