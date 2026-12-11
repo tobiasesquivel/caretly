@@ -10,7 +10,7 @@ internal sealed class ClinicSettings : IVersioned
 
     public string Name { get; set; } = "Mi clínica";
 
-    public string? Tagline { get; set; } = "Tu salud, a un toque.";
+    public string? Tagline { get; set; }
 
     public Guid? LogoFileId { get; set; }
 
