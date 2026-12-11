@@ -78,7 +78,7 @@ Todas están en [`.env.example`](../.env.example) con su explicación. Las que i
 
 | Variable | Qué hace |
 |---|---|
-| `CLINIC_NAME`, `CLINIC_TIMEZONE` | Nombre y zona horaria (IANA) de la clínica en el primer arranque. Después se cambian desde Configuración. |
+| `CLINIC_NAME`, `CLINIC_TIMEZONE` | Nombre y zona horaria (IANA) de la clínica en el primer arranque. Después se cambian desde Configuración. Sin nombre, la clínica se llama "Mi clínica" (con la demo prendida, "Clínica del Parque"). |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer administrador. Se crea solo si no hay ninguno. |
 | `POSTGRES_PASSWORD` | Clave de la base. |
 | `DEMO_ENABLED` | `true` carga datos de demostración y muestra accesos rápidos en el ingreso. En una clínica real va `false`. |
@@ -159,7 +159,7 @@ cd frontend
 node scripts/readme-shots.mjs
 ```
 
-Escribe en `docs/screenshots/` las de escritorio en los dos temas (`<pantalla>-<light|dark>.png`) y las de celular (`mobile-<pantalla>-<tema>.png`), con los mismos nombres que usa el README.
+Escribe en `docs/screenshots/` las de escritorio en tema claro (`<pantalla>-light.png`), dos muestras en tema oscuro (`dashboard-patient-dark.png` y `reports-dark.png`) y las de celular en tema claro (`mobile-<pantalla>-light.png`), con los mismos nombres que usa el README. El tema claro es el principal, por eso el README muestra ese.
 
 ## Problemas comunes
 

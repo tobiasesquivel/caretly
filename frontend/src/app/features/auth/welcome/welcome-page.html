@@ -194,7 +194,7 @@
       class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-[13px] text-ink-3 sm:px-8"
     >
       <span>© {{ clinic.name() }}</span>
-      <span>{{ 'common.poweredBy' | t }}</span>
+      <span>{{ 'common.poweredBy' | t: { product: productName } }}</span>
     </div>
   </footer>
 </div>

@@ -36,7 +36,7 @@ export const es = {
     details: 'Detalle',
     menu: 'Menú',
     skipToContent: 'Ir al contenido',
-    poweredBy: 'Plataforma Integral de Gestión Médica',
+    poweredBy: 'Funciona con {product}',
   },
   nav: {
     home: 'Inicio',

@@ -2,7 +2,7 @@
 
 <img src="frontend/public/favicon.svg" width="72" height="72" alt="">
 
-# Plataforma Integral de Gestión Médica
+# Caretly
 
 **Turnos, agendas, historia clínica, encuestas e informes para clínicas.**
 Una sola app web para pacientes, especialistas y administración, lista para instalar con Docker.
@@ -18,16 +18,13 @@ Una sola app web para pacientes, especialistas y administración, lista para ins
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-patient-dark.png">
-  <img src="docs/screenshots/dashboard-patient-light.png" alt="Inicio del paciente: próximo turno, accesos y resumen de turnos" width="100%">
-</picture>
+<img src="docs/screenshots/dashboard-patient-light.png" alt="Inicio del paciente: próximo turno, accesos y resumen de turnos" width="100%">
 
 </div>
 
 ## Por qué
 
-Una clínica chica o mediana suele repartir su día entre una agenda en papel, un WhatsApp y una planilla. Esta plataforma junta todo en un lugar:
+Una clínica chica o mediana suele repartir su día entre una agenda en papel, un WhatsApp y una planilla. Caretly junta todo en un lugar:
 
 - **El paciente** pide su turno solo, en cualquier momento, y ve su historia clínica.
 - **El especialista** arma su agenda una vez y atiende con el registro clínico a mano.
@@ -81,86 +78,56 @@ Cada clínica la adapta desde la propia app: nombre, logo, color, horarios, regl
 
 ## Capturas
 
-Cada captura se ve en el tema de tu sistema (claro u oscuro).
+Las capturas usan el tema claro, que es el principal. Al final hay una muestra del tema oscuro.
 
 <table>
 <tr>
 <td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/welcome-dark.png">
-  <img src="docs/screenshots/welcome-light.png" alt="Bienvenida con la marca de la clínica">
-</picture>
+<img src="docs/screenshots/welcome-light.png" alt="Bienvenida con la marca de la clínica">
 <p align="center"><b>Bienvenida</b> con la marca de la clínica</p>
 </td>
 <td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/login-dark.png">
-  <img src="docs/screenshots/login-light.png" alt="Ingreso">
-</picture>
+<img src="docs/screenshots/login-light.png" alt="Ingreso">
 <p align="center"><b>Ingreso</b>, con accesos rápidos en modo demo</p>
 </td>
 </tr>
 <tr>
 <td>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/booking-dark.png">
-  <img src="docs/screenshots/booking-light.png" alt="Pedido de turno por pasos">
-</picture>
+<img src="docs/screenshots/booking-light.png" alt="Pedido de turno por pasos">
 <p align="center"><b>Pedir turno</b>: especialidad, profesional, día y horario</p>
 </td>
 <td>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/appointments-dark.png">
-  <img src="docs/screenshots/appointments-light.png" alt="Lista de turnos">
-</picture>
+<img src="docs/screenshots/appointments-light.png" alt="Lista de turnos">
 <p align="center"><b>Turnos</b> con búsqueda, filtros y acciones</p>
 </td>
 </tr>
 <tr>
 <td>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/schedule-dark.png">
-  <img src="docs/screenshots/schedule-light.png" alt="Agenda semanal del especialista">
-</picture>
+<img src="docs/screenshots/schedule-light.png" alt="Agenda semanal del especialista">
 <p align="center"><b>Agenda</b> semanal del especialista</p>
 </td>
 <td>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/history-dark.png">
-  <img src="docs/screenshots/history-light.png" alt="Historia clínica">
-</picture>
+<img src="docs/screenshots/history-light.png" alt="Historia clínica">
 <p align="center"><b>Historia clínica</b>, exportable a PDF</p>
 </td>
 </tr>
 <tr>
 <td>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-admin-dark.png">
-  <img src="docs/screenshots/dashboard-admin-light.png" alt="Inicio de la administración">
-</picture>
+<img src="docs/screenshots/dashboard-admin-light.png" alt="Inicio de la administración">
 <p align="center"><b>Inicio de la administración</b></p>
 </td>
 <td>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reports-dark.png">
-  <img src="docs/screenshots/reports-light.png" alt="Informes con gráficos">
-</picture>
+<img src="docs/screenshots/reports-light.png" alt="Informes con gráficos">
 <p align="center"><b>Informes</b> con gráficos y descargas</p>
 </td>
 </tr>
 <tr>
 <td>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-dark.png">
-  <img src="docs/screenshots/settings-light.png" alt="Configuración de la clínica">
-</picture>
+<img src="docs/screenshots/settings-light.png" alt="Configuración de la clínica">
 <p align="center"><b>Configuración</b>: marca, horarios y reglas</p>
 </td>
 <td>
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-patient-dark.png">
-  <img src="docs/screenshots/dashboard-patient-light.png" alt="Inicio del paciente">
-</picture>
+<img src="docs/screenshots/dashboard-patient-light.png" alt="Inicio del paciente">
 <p align="center"><b>Inicio del paciente</b></p>
 </td>
 </tr>
@@ -173,7 +140,17 @@ Cada captura se ve en el tema de tu sistema (claro u oscuro).
   &nbsp;
   <img src="docs/screenshots/mobile-booking-light.png" alt="Pedido de turno en el celular" width="30%">
   &nbsp;
-  <img src="docs/screenshots/mobile-appointments-dark.png" alt="Turnos en el celular, tema oscuro" width="30%">
+  <img src="docs/screenshots/mobile-appointments-light.png" alt="Turnos en el celular" width="30%">
+</p>
+
+### Tema oscuro
+
+Cada persona elige su tema desde la app: claro, oscuro o el del sistema.
+
+<p align="center">
+  <img src="docs/screenshots/dashboard-patient-dark.png" alt="Inicio del paciente en tema oscuro" width="49%">
+  &nbsp;
+  <img src="docs/screenshots/reports-dark.png" alt="Informes en tema oscuro" width="49%">
 </p>
 
 ## Empezar en 5 minutos
@@ -181,8 +158,8 @@ Cada captura se ve en el tema de tu sistema (claro u oscuro).
 Solo necesitás [Docker](https://docs.docker.com/get-docker/).
 
 ```bash
-git clone https://github.com/tobiasesquivel/plataforma_integral_de_gestion_medica.git
-cd plataforma_integral_de_gestion_medica
+git clone https://github.com/tobiasesquivel/caretly.git
+cd caretly
 cp .env.example .env
 ```
 
