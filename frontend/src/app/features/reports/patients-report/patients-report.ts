@@ -17,6 +17,7 @@ import { ReportRange } from '../report-range/report-range';
         [rows]="rows(visits.value())"
         [chart]="visitsChart()"
         [empty]="!visits.value()?.length"
+        [stale]="visits.stale()"
       >
         @if (visits.value(); as points) {
           <app-line-chart #visitsChart [points]="points" color="var(--success)" />
@@ -32,6 +33,7 @@ import { ReportRange } from '../report-range/report-range';
         [rows]="rows(patients.value())"
         [chart]="patientsChart()"
         [empty]="!patients.value()?.length"
+        [stale]="patients.stale()"
       >
         @if (patients.value(); as points) {
           <app-bar-chart #patientsChart [points]="points" color="var(--sky)" />

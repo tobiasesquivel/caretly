@@ -19,6 +19,7 @@ import { ReportRange } from '../report-range/report-range';
         [rows]="rows(requested.value())"
         [chart]="requestedChart()"
         [empty]="!requested.value()?.length"
+        [stale]="requested.stale()"
       >
         @if (requested.value(); as points) {
           <app-bar-chart #requestedChart [points]="points" />
@@ -34,6 +35,7 @@ import { ReportRange } from '../report-range/report-range';
         [rows]="rows(completed.value())"
         [chart]="completedChart()"
         [empty]="!completed.value()?.length"
+        [stale]="completed.stale()"
       >
         @if (completed.value(); as points) {
           <app-bar-chart #completedChart [points]="points" color="var(--success)" />

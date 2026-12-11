@@ -106,7 +106,7 @@ describe('pagedList', () => {
     expect(calls.length).toBe(before);
   });
 
-  it('goes back to the first page when the filter changes', async () => {
+  it('keeps showing the previous filter until the new one answers, then goes to its first page', async () => {
     list.next();
     await settle();
     await answer({ items: rows('3', '4'), nextCursor: 'a4', total: 5 });
@@ -114,8 +114,80 @@ describe('pagedList', () => {
     filter.set('b');
     await settle();
     expect(lastCall()).toMatchObject({ filter: 'b', cursor: null });
+    expect([ids(), list.initialLoading(), list.replaced()]).toEqual([['3', '4'], false, false]);
+
     await answer({ items: rows('9'), nextCursor: null, total: 1 });
     expect([ids(), list.page(), list.from(), list.total()]).toEqual([['9'], 1, 1, 1]);
+    expect(list.replaced()).toBe(true);
+  });
+
+  it('shows the skeleton only before the first page ever arrives', async () => {
+    expect(list.initialLoading()).toBe(false);
+    filter.set('b');
+    await settle();
+    expect(list.initialLoading()).toBe(false);
+  });
+
+  it('dims the previous list only when the answer takes longer than 150 ms', async () => {
+    filter.set('b');
+    await settle();
+    expect(list.stale()).toBe(false);
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    TestBed.tick();
+    expect(list.stale()).toBe(false);
+
+    await new Promise((resolve) => setTimeout(resolve, 140));
+    TestBed.tick();
+    expect(list.stale()).toBe(true);
+
+    await answer({ items: rows('9'), nextCursor: null, total: 1 });
+    expect(list.stale()).toBe(false);
+  });
+
+  it('shows the last filter the user picked when answers come back out of order', async () => {
+    filter.set('b');
+    await settle();
+    const forB = lastCall();
+    filter.set('c');
+    await settle();
+    const forC = lastCall();
+    expect([forB.filter, forC.filter]).toEqual(['b', 'c']);
+
+    forC.reply.next({ items: rows('c1'), nextCursor: null, total: 1 });
+    forC.reply.complete();
+    await settle();
+    forB.reply.next({ items: rows('b1'), nextCursor: 'b1', total: 9 });
+    forB.reply.complete();
+    await settle();
+
+    expect([ids(), list.total(), list.hasNext()]).toEqual([['c1'], 1, false]);
+  });
+
+  it('ignores an answer for a filter the user already left', async () => {
+    filter.set('b');
+    await settle();
+    const forB = lastCall();
+    filter.set('c');
+    await settle();
+
+    forB.reply.next({ items: rows('b1'), nextCursor: null, total: 1 });
+    forB.reply.complete();
+    await settle();
+    expect(ids()).toEqual(['1', '2']);
+
+    await answer({ items: rows('c1'), nextCursor: null, total: 1 });
+    expect(ids()).toEqual(['c1']);
+  });
+
+  it('animates again after a row changes once the filter swap is done', async () => {
+    filter.set('b');
+    await settle();
+    await answer({ items: rows('9'), nextCursor: null, total: 1 });
+    expect(list.replaced()).toBe(true);
+
+    list.upsert({ id: '9' });
+    expect(list.replaced()).toBe(false);
   });
 
   it('lets the user go back from a page that came back empty', async () => {

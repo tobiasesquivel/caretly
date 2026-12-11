@@ -27,6 +27,7 @@ const STATUS_COLORS: Record<string, string> = {
         [rows]="rows(bySpecialty.value())"
         [chart]="bySpecialtyChart()"
         [empty]="!bySpecialty.value()?.length"
+        [stale]="bySpecialty.stale()"
       >
         @if (bySpecialty.value(); as points) {
           @if (points.length) {
@@ -46,6 +47,7 @@ const STATUS_COLORS: Record<string, string> = {
         [rows]="rows(statusPoints())"
         [chart]="byStatusChart()"
         [empty]="!statusPoints().length"
+        [stale]="byStatus.stale()"
       >
         @if (byStatus.value()) {
           <app-donut-chart

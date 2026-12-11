@@ -14,6 +14,7 @@ import { SurveyCard } from '../survey-card/survey-card';
       path="reports/survey"
       [range]="range.range()"
       [empty]="!survey.value()?.responses"
+      [stale]="survey.stale()"
     >
       @if (survey.value(); as s) {
         <app-survey-card [report]="s" />
@@ -31,5 +32,6 @@ export class SurveyReport {
   protected readonly survey = loader({
     params: () => this.range.range(),
     stream: ({ params }) => this.#api.survey(params),
+    keepPrevious: true,
   });
 }
