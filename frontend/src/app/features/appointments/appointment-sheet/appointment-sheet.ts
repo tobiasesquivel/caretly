@@ -60,6 +60,7 @@ export class AppointmentSheet {
   readonly appointment = input<Appointment | null>(null);
   readonly open = model(false);
   readonly changed = output<Appointment>();
+  readonly reverted = output<Appointment>();
 
   protected readonly mode = signal<Mode>('detail');
   protected readonly pending = signal(false);
@@ -208,6 +209,7 @@ export class AppointmentSheet {
       this.#toaster.success(this.#i18n.t(message));
     } catch (error) {
       this.changed.emit(original);
+      this.reverted.emit(original);
       const problem = toProblem(error);
       this.#toaster.error(this.#i18n.error(problem.code, problem.title));
     }

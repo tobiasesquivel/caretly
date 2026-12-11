@@ -56,7 +56,7 @@ import { Appointment } from '../api/appointment';
     </button>
   `,
   imports: [Avatar, Icon, LocalDatePipe, StatusPill, TranslatePipe],
-  host: { class: 'block' },
+  host: { class: 'block rounded-[14px]' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppointmentRow {

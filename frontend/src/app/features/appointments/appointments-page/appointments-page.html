@@ -67,6 +67,7 @@
           @for (appointment of group.items; track appointment.id) {
             <app-appointment-row
               [attr.data-flip]="appointment.id"
+              [appMarkChanged]="changes.keyFor(appointment.id)"
               [appointment]="appointment"
               [viewer]="session.role() ?? 'patient'"
               (open)="open($event)"
@@ -83,4 +84,5 @@
   [appointment]="selected()"
   [(open)]="sheetOpen"
   (changed)="onChanged($event)"
+  (reverted)="changes.clear()"
 />

@@ -14,8 +14,10 @@ import { debounced } from '../../../core/format/debounced';
 import { pagedList } from '../../../core/http/paged-list';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { ChangeMark } from '../../../core/motion/change-mark';
 import { Enter } from '../../../core/motion/enter';
 import { Flip } from '../../../core/motion/flip';
+import { MarkChanged } from '../../../core/motion/mark-changed';
 import { Session } from '../../../core/session/session';
 import { Button } from '../../../ui/button/button';
 import { EmptyState } from '../../../ui/empty-state/empty-state';
@@ -44,6 +46,7 @@ type StatusFilter = 'all' | AppointmentStatus;
     Enter,
     Flip,
     Icon,
+    MarkChanged,
     PageHeader,
     Pagination,
     RouterLink,
@@ -107,6 +110,7 @@ export class AppointmentsPage {
 
   protected readonly selected = signal<Appointment | null>(null);
   protected readonly sheetOpen = signal(false);
+  protected readonly changes = new ChangeMark(() => !this.sheetOpen());
 
   constructor() {
     effect(async () => {
@@ -131,7 +135,11 @@ export class AppointmentsPage {
   }
 
   protected onChanged(appointment: Appointment): void {
+    const before = this.list.items().find((a) => a.id === appointment.id);
     this.list.upsert(appointment);
+    if (before && before.status !== appointment.status) {
+      this.changes.mark(appointment.id, appointment.status);
+    }
     if (this.selected()?.id === appointment.id) {
       this.selected.set(appointment);
     }
