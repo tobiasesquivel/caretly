@@ -73,4 +73,4 @@ Una carpeta por caso de uso dentro de su feature: `Features/Scheduling/BookAppoi
 ### Tests
 
 - Vitest para lógica (servicios, pipes, utilidades) y componentes con estado.
-- Playwright para flujos completos contra la app levantada (`frontend/e2e/`).
+- Playwright para flujos completos (`frontend/e2e/`), contra una copia propia de la app que levanta `playwright.config.ts` ([docs/development.md](development.md#e2e)).

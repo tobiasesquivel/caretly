@@ -43,7 +43,9 @@ import { buildReportPdf } from './report-pdf';
           }
         </div>
       </header>
-      <div class="min-h-0 flex-1"><ng-content /></div>
+      <div class="min-h-0 flex-1 transition-opacity" [class.opacity-60]="stale()">
+        <ng-content />
+      </div>
     </section>
   `,
   imports: [Icon, Spinner, Tooltip, TranslatePipe],
@@ -62,6 +64,7 @@ export class ReportCard {
   readonly rows = input<[string, string][]>([]);
   readonly chart = input<{ element(): SVGSVGElement } | null | undefined>(null);
   readonly empty = input(false);
+  readonly stale = input(false);
   protected readonly busy = signal<string | null>(null);
   protected readonly actions = [
     { kind: 'xlsx', icon: 'download', label: 'common.exportExcel' },

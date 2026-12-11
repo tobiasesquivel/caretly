@@ -15,6 +15,7 @@ import { pagedList } from '../../../core/http/paged-list';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { ChangeMark } from '../../../core/motion/change-mark';
+import { Enter } from '../../../core/motion/enter';
 import { Flip } from '../../../core/motion/flip';
 import { MarkChanged } from '../../../core/motion/mark-changed';
 import { Session } from '../../../core/session/session';
@@ -42,6 +43,7 @@ type StatusFilter = 'all' | AppointmentStatus;
     AppointmentSheet,
     Button,
     EmptyState,
+    Enter,
     Flip,
     Icon,
     MarkChanged,

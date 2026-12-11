@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { pagedList } from '../../../core/http/paged-list';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { Enter } from '../../../core/motion/enter';
 import { Icon } from '../../../ui/icon/icon';
 import { Pagination } from '../../../ui/pagination/pagination';
 import { Range, ReportsApi } from '../reports-api';
@@ -20,8 +21,8 @@ import { Range, ReportsApi } from '../reports-api';
             <th class="px-2 py-2 font-medium">IP</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-line">
-          @if (list.loading() && list.items().length === 0) {
+        <tbody class="divide-y divide-line transition-opacity" [class.opacity-60]="list.stale()">
+          @if (list.initialLoading()) {
             @for (n of [1, 2, 3, 4, 5]; track n) {
               <tr>
                 <td colspan="5" class="px-2 py-2.5"><div class="skeleton h-4 w-full"></div></td>
@@ -29,7 +30,7 @@ import { Range, ReportsApi } from '../reports-api';
             }
           }
           @for (e of list.items(); track e.id) {
-            <tr class="enter">
+            <tr [appEnter]="!list.replaced()">
               <td class="tabular px-2 py-2.5 whitespace-nowrap text-ink-2">
                 {{ e.occurredAt | localDate: 'dateTime' }}
               </td>
@@ -60,7 +61,7 @@ import { Range, ReportsApi } from '../reports-api';
     </div>
     <app-pagination class="mt-4" [list]="list" [anchor]="top" />
   `,
-  imports: [Icon, LocalDatePipe, Pagination, TranslatePipe],
+  imports: [Enter, Icon, LocalDatePipe, Pagination, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginsCard {

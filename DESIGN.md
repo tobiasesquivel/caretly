@@ -127,6 +127,7 @@ Reglas:
 ## Estados y UX
 
 - **Carga:** skeleton con la forma final. Nunca un spinner de página. Un botón que envía muestra un indicador dentro y conserva su ancho.
+- **Cambio de filtro, pestaña, búsqueda o rango:** la lista o el gráfico que ya se ve queda quieto hasta que llegan los datos nuevos (= `keepPreviousData` de TanStack Query) y se reemplaza de una vez, sin animación de entrada de filas ni de secciones. Si la respuesta tarda más de 150 ms, el contenido viejo se atenúa (`opacity-60`). El skeleton sale solo la primera vez que se entra a la pantalla. Si dos pedidos se cruzan, gana el último filtro elegido. Las animaciones de alta, baja y cambio de grupo de una fila siguen igual. En código: `pagedList` (`initialLoading`, `stale`, `replaced`) y `loader({ keepPrevious: true })`.
 - **UI optimista:** aceptar, rechazar, cancelar, calificar, cambiar estado de usuario y guardar configuración se ven aplicados al instante. Si el servidor falla, el cambio vuelve atrás con un toast que explica por qué.
 - **Deshacer en vez de confirmar:** acciones reversibles (deshabilitar un usuario, desactivar una especialidad) se hacen ya y ofrecen "Deshacer" 5 segundos. Acciones irreversibles (cancelar un turno, rechazarlo) piden el motivo en una hoja, que ya funciona como confirmación.
 - **Errores:** cerca de donde ocurrieron. Validación en línea por campo; errores del servidor en el formulario con el texto del `code` traducido; errores de red en toast con "Reintentar".

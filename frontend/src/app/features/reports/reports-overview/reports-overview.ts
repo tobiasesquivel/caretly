@@ -33,6 +33,7 @@ import { ReportsApi } from '../reports-api';
       [rows]="rows(byDay.value())"
       [chart]="byDayChart()"
       [empty]="!byDay.value()?.length"
+      [stale]="byDay.stale()"
     >
       @if (byDay.value(); as points) {
         <app-line-chart #byDayChart [points]="points" [label]="'reports.byDay' | t" />
@@ -55,6 +56,7 @@ export class ReportsOverview {
   protected readonly survey = loader({
     params: () => this.range.range(),
     stream: ({ params }) => this.#api.survey(params),
+    keepPrevious: true,
   });
   protected readonly rows = reportRows;
 
