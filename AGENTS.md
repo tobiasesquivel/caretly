@@ -1,10 +1,12 @@
-# Plataforma Integral de Gestión Médica
+# Caretly
 
 Instrucciones para agentes de IA que trabajan en este repo. `CLAUDE.md` importa este archivo: es la única fuente. Si una regla cambia, cambia acá.
 
 ## Qué es
 
-Un producto para clínicas: turnos, agenda de profesionales, historia clínica, encuestas, informes y configuración de la clínica. Lo usan tres roles: paciente, especialista y administrador.
+**Caretly** es un producto para clínicas: turnos, agenda de profesionales, historia clínica, encuestas, informes y configuración de la clínica. Lo usan tres roles: paciente, especialista y administrador.
+
+Caretly es la marca que ve la gente (README, título de la app, pie de la bienvenida). Adentro del código el nombre interno sigue siendo `Clinica` (namespaces `Clinica.*`, base `clinica`, claves `clinica.*` del navegador): no lo cambies sin un ADR ([decisión](docs/decisions.tsv) del 2026-12-11).
 
 - **Backend:** ASP.NET Core 10, monolito modular, PostgreSQL. Vertical slices dentro de features que funcionan como módulos profundos ([ADR-0001](docs/adr/0001-monolito-modular-sin-bus.md), [ADR-0002](docs/adr/0002-vertical-slices-y-modulos-profundos.md)). Sin broker, sin gateway: un solo proceso.
 - **Frontend:** Angular 22 zoneless con signals, Signal Forms y Tailwind v4 ([ADR-0004](docs/adr/0004-frontend-angular-signals-tailwind.md)). Diseño blanco primero con azul clínico, tema oscuro opcional ([DESIGN.md](DESIGN.md)).

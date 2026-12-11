@@ -24,7 +24,7 @@ async function toSlots(page) {
   await page.locator('[role="listbox"] [role="option"]:not([disabled])').first().waitFor();
 }
 
-const desktop = [
+const pages = [
   { name: 'welcome', route: '/' },
   { name: 'login', route: '/ingresar' },
   { name: 'dashboard-patient', as: 'patient', route: '/app' },
@@ -35,8 +35,16 @@ const desktop = [
   { name: 'history', as: 'patient', route: '/app/mi-historia' },
   { name: 'reports', as: 'admin', route: '/app/informes' },
   { name: 'settings', as: 'admin', route: '/app/configuracion' },
-].flatMap((shot) =>
-  ['light', 'dark'].map((theme) => ({ ...shot, theme, file: `${shot.name}-${theme}` })),
+];
+
+const darkSamples = new Set(['dashboard-patient', 'reports']);
+
+const desktop = pages.flatMap((shot) =>
+  (darkSamples.has(shot.name) ? ['light', 'dark'] : ['light']).map((theme) => ({
+    ...shot,
+    theme,
+    file: `${shot.name}-${theme}`,
+  })),
 );
 
 const mobile = [
@@ -48,7 +56,7 @@ const mobile = [
     theme: 'light',
     then: toSlots,
   },
-  { file: 'mobile-appointments-dark', as: 'patient', route: '/app/turnos', theme: 'dark' },
+  { file: 'mobile-appointments-light', as: 'patient', route: '/app/turnos', theme: 'light' },
 ];
 
 const browser = await chromium.launch({

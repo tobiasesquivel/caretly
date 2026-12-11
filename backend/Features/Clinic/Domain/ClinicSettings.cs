@@ -8,7 +8,7 @@ internal sealed class ClinicSettings : IVersioned
 
     public int Id { get; private set; } = SingletonId;
 
-    public string Name { get; set; } = "Clínica Online";
+    public string Name { get; set; } = "Mi clínica";
 
     public string? Tagline { get; set; } = "Tu salud, a un toque.";
 

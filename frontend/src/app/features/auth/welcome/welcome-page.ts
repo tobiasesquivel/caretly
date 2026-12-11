@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { CatalogApi } from '../../../core/catalog/catalog-api';
 import { Clinic } from '../../../core/clinic/clinic';
 import { I18n } from '../../../core/i18n/i18n';
+import { productName } from '../../../core/product-name';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
 import { Session } from '../../../core/session/session';
 import { ClinicMark } from '../../../layout/clinic-mark/clinic-mark';
@@ -23,6 +24,7 @@ export class WelcomePage {
   readonly #i18n = inject(I18n);
   protected readonly clinic = inject(Clinic);
   protected readonly session = inject(Session);
+  protected readonly productName = productName;
   protected readonly specialties = loader({ stream: () => this.#catalog.specialties() });
 
   protected readonly hours = computed(() => {

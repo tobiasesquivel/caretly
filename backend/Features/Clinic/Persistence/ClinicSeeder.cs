@@ -26,6 +26,11 @@ internal sealed class ClinicSeeder(ClinicDbContext db, IConfiguration configurat
 
         if (configuration.GetValue("Demo:Enabled", false))
         {
+            if (configuration["Clinic:Name"] is not { Length: > 0 })
+            {
+                settings.Name = "Clínica del Parque";
+            }
+
             settings.Address = "Av. Corrientes 1234, CABA";
             settings.Phone = "+54 11 4000-1234";
             settings.Email = "turnos@clinica.local";

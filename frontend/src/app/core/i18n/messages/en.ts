@@ -39,7 +39,7 @@ export const en: MessageShape<typeof es> = {
     details: 'Details',
     menu: 'Menu',
     skipToContent: 'Skip to content',
-    poweredBy: 'Integrated Medical Management Platform',
+    poweredBy: 'Powered by {product}',
   },
   nav: {
     home: 'Home',
