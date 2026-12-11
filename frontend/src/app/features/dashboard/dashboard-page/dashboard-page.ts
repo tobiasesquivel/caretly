@@ -10,7 +10,9 @@ import { toProblem } from '../../../core/http/api-problem';
 import { Page } from '../../../core/http/page';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { ChangeMark } from '../../../core/motion/change-mark';
 import { Flip } from '../../../core/motion/flip';
+import { MarkChanged } from '../../../core/motion/mark-changed';
 import { Session } from '../../../core/session/session';
 import { Toaster } from '../../../core/toast/toaster';
 import { Avatar } from '../../../ui/avatar/avatar';
@@ -44,6 +46,7 @@ interface PendingSpecialist {
     Icon,
     LineChart,
     LocalDatePipe,
+    MarkChanged,
     NumberRoll,
     RelativeTimePipe,
     RouterLink,
@@ -132,6 +135,7 @@ export class DashboardPage {
 
   protected readonly selected = signal<Appointment | null>(null);
   protected readonly sheetOpen = signal(false);
+  protected readonly changes = new ChangeMark(() => !this.sheetOpen());
   readonly #patched = signal<Map<string, Appointment>>(new Map());
   protected readonly upcomingItems = computed(() =>
     (this.upcoming.value()?.items ?? [])
@@ -146,6 +150,10 @@ export class DashboardPage {
   }
 
   protected onChanged(appointment: Appointment): void {
+    const before = this.upcomingItems().find((a) => a.id === appointment.id);
+    if (before && before.status !== appointment.status) {
+      this.changes.mark(appointment.id, appointment.status);
+    }
     this.#patched.update((map) => new Map(map).set(appointment.id, appointment));
     this.selected.set(appointment);
     this.summary.reload();

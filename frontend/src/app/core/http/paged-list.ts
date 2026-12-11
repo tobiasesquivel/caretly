@@ -1,6 +1,7 @@
 import { Signal, WritableSignal, computed, linkedSignal, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, map, tap } from 'rxjs';
+import { afterDelay } from '../format/after-delay';
 import { Page } from './page';
 import { PagedMemory } from './paged-memory';
 
@@ -19,6 +20,9 @@ const FIRST: Stop[] = [{ cursor: null, offset: 0 }];
 export interface PagedList<T extends Identified> {
   items: Signal<T[]>;
   loading: Signal<boolean>;
+  initialLoading: Signal<boolean>;
+  stale: Signal<boolean>;
+  replaced: Signal<boolean>;
   error: Signal<unknown>;
   from: Signal<number>;
   to: Signal<number>;
@@ -48,18 +52,32 @@ export function pagedList<T extends Identified, P>(options: {
   });
   const overrides = signal<Map<string, T>>(new Map());
 
+  const replaced = signal(false);
+
   const resource = rxResource({
     params: () => ({ key: key(), value: options.params(), stops: wanted() }),
     stream: ({ params }) =>
       options.load(params.value, params.stops[params.stops.length - 1].cursor).pipe(
         map((page): PagedMemory<T> => ({ key: params.key, stops: params.stops, page })),
-        tap((loaded) => last.set(loaded)),
+        tap({
+          next: (loaded) => {
+            const previous = last();
+            replaced.set(previous !== undefined && previous.key !== loaded.key);
+            last.set(loaded);
+          },
+          error: () => {
+            if (last()?.key !== params.key) {
+              last.set(undefined);
+            }
+          },
+        }),
       ),
   });
 
+  const busy = resource.isLoading;
   const shown = computed(() => {
     const loaded = last();
-    return loaded?.key === key() ? loaded : undefined;
+    return loaded?.key === key() || busy() ? loaded : undefined;
   });
   const stops = computed(() => shown()?.stops ?? FIRST);
   const offset = computed(() => stops()[stops().length - 1].offset);
@@ -75,11 +93,20 @@ export function pagedList<T extends Identified, P>(options: {
     });
   });
 
-  const loading = computed(() => resource.isLoading() && shown()?.stops !== wanted());
+  const loading = computed(() => {
+    const current = shown();
+    return busy() && (current?.key !== key() || current.stops !== wanted());
+  });
 
   return {
     items,
     loading,
+    initialLoading: computed(() => loading() && !last()),
+    stale: afterDelay(
+      computed(() => loading() && !!last()),
+      150,
+    ),
+    replaced: replaced.asReadonly(),
     error: resource.error,
     from: computed(() => (items().length ? offset() + 1 : 0)),
     to: computed(() => offset() + items().length),
@@ -104,6 +131,7 @@ export function pagedList<T extends Identified, P>(options: {
       wanted.set(stops().slice(0, -1));
     },
     upsert(item: T) {
+      replaced.set(false);
       overrides.update((patches) => new Map(patches).set(item.id, item));
     },
     reload() {

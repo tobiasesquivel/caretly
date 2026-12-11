@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { loader } from '../../../core/http/loader';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
@@ -21,6 +28,8 @@ import { PageHeader } from '../../../ui/page-header/page-header';
 import { Appointment, AppointmentsApi } from '../../appointments';
 import { PatientOption, SpecialistCard } from '../api/booking-models';
 import { BookingApi } from '../api/booking-api';
+
+const SUMMARY_HOLD_MS = 320;
 
 type Step = 'patient' | 'specialty' | 'specialist' | 'time' | 'confirm' | 'done';
 
@@ -89,6 +98,11 @@ export class BookingPage {
       null
     );
   });
+  protected readonly chosenInDay = computed(() => {
+    const time = this.time();
+    return time && this.selectedDay()?.slots.some((s) => s.startsAt === time) ? time : null;
+  });
+  #advance: ReturnType<typeof setTimeout> | undefined;
   protected readonly minutes = computed(
     () =>
       this.specialist()?.specialties.find((s) => s.specialtyId === this.specialty()?.id)?.minutes ??
@@ -96,7 +110,12 @@ export class BookingPage {
       0,
   );
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.#advance));
+  }
+
   protected go(step: Step): void {
+    clearTimeout(this.#advance);
     const from = this.steps().indexOf(this.step());
     const to = this.steps().indexOf(step);
     this.direction.set(to >= from ? 'forward' : 'back');
@@ -137,7 +156,8 @@ export class BookingPage {
 
   protected chooseTime(startsAt: string): void {
     this.time.set(startsAt);
-    this.go('confirm');
+    clearTimeout(this.#advance);
+    this.#advance = setTimeout(() => this.go('confirm'), SUMMARY_HOLD_MS);
   }
 
   protected async confirm(): Promise<void> {

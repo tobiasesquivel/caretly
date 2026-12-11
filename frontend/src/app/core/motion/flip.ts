@@ -1,4 +1,11 @@
-import { Directive, ElementRef, afterEveryRender, inject } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  afterEveryRender,
+  booleanAttribute,
+  inject,
+  input,
+} from '@angular/core';
 import { prefersReducedMotion } from './reduced-motion';
 import { spring } from './spring';
 
@@ -7,6 +14,7 @@ export class Flip {
   readonly #host = inject<ElementRef<HTMLElement>>(ElementRef);
   #positions = new Map<string, LayoutPosition>();
   #first = true;
+  readonly animate = input(true, { alias: 'appFlip', transform: booleanAttribute });
 
   constructor() {
     afterEveryRender({
@@ -14,19 +22,19 @@ export class Flip {
         const container = this.#host.nativeElement;
         const items = Array.from(container.querySelectorAll<HTMLElement>(':scope > [data-flip]'));
         const next = new Map<string, LayoutPosition>();
-        const reduce = prefersReducedMotion();
+        const still = prefersReducedMotion() || !this.animate();
         for (const item of items) {
           const key = item.dataset['flip']!;
           const position = layoutPosition(container, item);
           next.set(key, position);
           const before = this.#positions.get(key);
-          if (reduce) {
+          if (still) {
             continue;
           }
           if (before) {
             const dx = before.x - position.x;
             const dy = before.y - position.y;
-            if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            if (Math.abs(dx) >= 2 || Math.abs(dy) >= 2) {
               item.animate(
                 [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
                 { ...spring('smooth'), composite: 'add' },
