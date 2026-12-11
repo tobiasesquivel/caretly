@@ -609,10 +609,6 @@
   view-transition-name: none !important;
 }
 
-:root[data-theme-switch] .account-popover:popover-open {
-  view-transition-name: account-menu !important;
-}
-
 :root[data-theme-switch]::view-transition {
   pointer-events: none;
 }
@@ -626,8 +622,12 @@
 }
 
 :root[data-theme-switch]::view-transition-new(*) {
-  animation: fade-in 240ms ease both;
+  animation: none;
   mix-blend-mode: normal;
+}
+
+:root[data-theme-switch='fade']::view-transition-new(*) {
+  animation: fade-in 240ms ease both;
 }
 
 :root[data-theme-instant] *,

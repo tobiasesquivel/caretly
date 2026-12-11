@@ -12,9 +12,10 @@
     <div>
       <p class="eyebrow mb-2">{{ 'theme.title' | t }}</p>
       <app-segmented
+        #themeControl
         [options]="themes()"
         [value]="theme.mode()"
-        (valueChange)="setTheme($event)"
+        (valueChange)="theme.set($event, themeControl.optionElement($event))"
         size="sm"
         [stretch]="true"
         [label]="'theme.title' | t"

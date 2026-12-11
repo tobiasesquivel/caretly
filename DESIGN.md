@@ -70,12 +70,13 @@ Reglas:
 - **Entradas:** `@starting-style` para aparecer (opacidad 0, `translateY(8px)`, `blur(6px)`). Las listas entran escalonadas 30 ms por ítem, máximo 8 ítems escalonados, solo con opacidad y desplazamiento: el blur queda para elementos sueltos (la página, un aviso), porque varias tarjetas con blur a la vez obligan a la GPU a redibujarlas en cada frame.
 - **Fondo de hojas:** la hoja oscurece el fondo sin blur, como las hojas de iOS. El blur de pantalla completa era lo único caro medido al abrirla.
 - **Cambio de ruta:** View Transitions de Angular (`withViewTransitions`). El contenido sale con fade corto (120 ms) y entra con desplazamiento de 12 px y blur, con `smooth`. La barra lateral queda quieta (`view-transition-name` propio).
+- **Cambio de tema:** el tema nuevo se expande en círculo desde la opción tocada (Claro, Oscuro o Sistema) hasta cubrir la pantalla, con `smooth`. Es una view transition: `clip-path: circle()` sobre la imagen nueva de la página y de cada popover u hoja abierta, así el menú queda visible y se pinta con el mismo círculo. Si el tema cambia sin botón (lo cambió el sistema), fundido de 240 ms.
 - **Layout:** cuando una fila se mueve de grupo (turno pasa de "Pendientes" a "Aceptados"), la directiva `flip` anima su posición con WAAPI desde donde estaba.
 - **Indicadores deslizantes:** el pill de segmented controls, tabs y selector de días se mueve con `snappy`, nunca salta.
 - **Números:** contadores y totales cambian con rueda de dígitos (`number-roll`), cada dígito con `snappy`.
 - **Interrupción:** toda animación se puede interrumpir. Las transiciones CSS lo hacen solas; las de WAAPI leen la posición actual antes de arrancar la nueva.
-- **Medición:** `node frontend/scripts/motion.mjs [--mobile]` mide frames y layout shift de cada interacción clave con la GPU real, en primera visita y en caliente; `node frontend/scripts/tour.mjs` recorre cada pantalla por rol, tema y tamaño y reporta CLS, desbordes horizontales y errores de consola. Los dos leen `BASE_URL`.
-- **Movimiento reducido:** con `prefers-reduced-motion` todo pasa a fundido de 150 ms sin desplazamientos, sin blur y sin rueda de dígitos.
+- **Medición:** `node frontend/scripts/motion.mjs [--mobile]` mide frames y layout shift de cada interacción clave con la GPU real, en primera visita y en caliente; `node frontend/scripts/tour.mjs` recorre cada pantalla por rol, tema y tamaño y reporta CLS, desbordes horizontales y errores de consola. `node frontend/scripts/theme-switch.mjs` prueba el cambio de tema en escritorio, móvil, movimiento reducido y sin View Transitions, con capturas a mitad del círculo y frames medidos. Los tres leen `BASE_URL`.
+- **Movimiento reducido:** con `prefers-reduced-motion` todo pasa a fundido de 150 ms sin desplazamientos, sin blur y sin rueda de dígitos; el cambio de tema es instantáneo.
 
 ## Componentes (`frontend/src/app/ui/`)
 
