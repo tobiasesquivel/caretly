@@ -1,3 +1,4 @@
+import { isDevMode } from '@angular/core';
 import { Routes } from '@angular/router';
 import { guestGuard } from './core/session/guest-guard';
 import { roleGuard } from './core/session/role-guard';
@@ -9,6 +10,17 @@ export const routes: Routes = [
     pathMatch: 'full',
     loadComponent: () => import('./features/auth').then((m) => m.WelcomePage),
   },
+  ...(isDevMode()
+    ? [
+        {
+          path: 'prototipo/logo',
+          loadComponent: () =>
+            import('./layout/clinic-mark/prototype/logo-prototype-page').then(
+              (m) => m.LogoPrototypePage,
+            ),
+        },
+      ]
+    : []),
   {
     path: '',
     canMatch: [guestGuard],
