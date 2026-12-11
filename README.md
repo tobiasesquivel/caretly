@@ -1,6 +1,9 @@
 <div align="center">
 
-<img src="frontend/public/favicon.svg" width="72" height="72" alt="">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/caretly-mark-dark.svg">
+  <img src="docs/brand/caretly-mark-light.svg" width="72" height="72" alt="Logo de Caretly">
+</picture>
 
 # Caretly
 
