@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { latestCode } from './support';
+import { latestCode, useSpanish } from './support';
 
 test('a new patient registers, confirms the email code and lands in the app', async ({ page }) => {
   const stamp = Date.now();
   const email = `e2e.${stamp}@example.com`;
+  await useSpanish(page);
   await page.goto('/registro');
   await page.getByRole('link', { name: /Soy paciente/ }).click();
   await page.getByLabel('Nombre').fill('Prueba');

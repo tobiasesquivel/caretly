@@ -1,7 +1,20 @@
 import { expect, test } from '@playwright/test';
 import { signIn } from './support';
 
-test('a specialist confirms a pending appointment from the list', async ({ page }) => {
+test('a specialist confirms a pending appointment from the list', async ({ browser, page }) => {
+  const patient = await browser.newPage();
+  await signIn(patient, 'ana.garcia@demo.clinica');
+  await patient.goto('/app/pedir-turno');
+  await patient.getByRole('button', { name: /Pediatría/ }).click();
+  await patient.getByRole('button', { name: /Martín Gómez/ }).click();
+  const day = patient.locator('[role=option]:not([disabled])').last();
+  await day.click();
+  await expect(day).toHaveAttribute('aria-selected', 'true');
+  await patient.locator('button.tabular:not([disabled])').last().click();
+  await patient.getByRole('button', { name: 'Confirmar turno' }).click();
+  await expect(patient.getByRole('heading', { name: '¡Turno pedido!' })).toBeVisible();
+  await patient.close();
+
   await signIn(page, 'martin.gomez@demo.clinica');
   await page.getByRole('link', { name: 'Turnos' }).first().click();
   await page.getByRole('radio', { name: 'Pendiente' }).click();
