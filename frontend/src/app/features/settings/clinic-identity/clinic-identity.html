@@ -4,15 +4,12 @@
     <h2 class="title mb-5">{{ 'settings.brand' | t }}</h2>
     <div class="mb-5 flex items-center gap-4">
       <span
-        class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl text-white shadow-raised"
-        [style.background]="m.brandColor"
+        class="grid size-16 shrink-0 place-items-center overflow-hidden rounded-2xl shadow-raised"
       >
         @if (m.logoUrl; as logo) {
           <img [src]="logo" alt="" class="size-full object-cover" width="64" height="64" />
         } @else {
-          <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true">
-            <path d="M27 12h10v15h15v10H37v15H27V37H12V27h15z" fill="currentColor" />
-          </svg>
+          <app-brand-mark [size]="64" [accent]="m.brandColor" />
         }
       </span>
       <div class="flex flex-wrap gap-2">

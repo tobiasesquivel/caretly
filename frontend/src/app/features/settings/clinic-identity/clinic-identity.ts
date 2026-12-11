@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { BrandMark } from '../../../ui/brand-mark/brand-mark';
 import { Button } from '../../../ui/button/button';
 import { Field } from '../../../ui/field/field';
 import { Icon } from '../../../ui/icon/icon';
@@ -20,7 +21,7 @@ const SWATCHES = [
 @Component({
   selector: 'app-clinic-identity',
   templateUrl: './clinic-identity.html',
-  imports: [Button, Field, FormField, Icon, TranslatePipe],
+  imports: [BrandMark, Button, Field, FormField, Icon, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClinicIdentity {

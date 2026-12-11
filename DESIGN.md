@@ -10,6 +10,15 @@ Cómo se ve, se mueve y se comporta la interfaz. Los valores viven en `frontend/
 4. **Nada salta.** Las cargas reservan el espacio final con skeletons; los números usan cifras tabulares; las imágenes tienen tamaño fijo. Cero layout shift.
 5. **Configurable sin romperse.** El color de marca lo elige la clínica; todos los tonos derivados salen de él con `color-mix`, así cualquier azul, verde o violeta se ve bien en claro y en oscuro.
 
+## Marca
+
+- **Logo de Caretly:** una C gruesa sobre un cuadrado de esquinas redondeadas color `ink`, con un punto `brand` que cierra el círculo (el turno que se completa). Salió del prototipo de cinco variantes (rama `prototipo/logo-caretly`); Tobi eligió esta.
+- **Tema:** el cuadrado es `ink` y la C es `canvas`, así que en oscuro se invierte sola (cuadrado claro, C oscura). El punto siempre es `brand`.
+- **Color de la clínica:** dentro de la app el punto usa `--brand`, entonces sigue el color que elige la clínica. Los archivos estáticos (favicon, ícono de Apple) usan el azul por defecto `#0A6CF1`, porque se cargan antes que la configuración de la clínica.
+- **Logo propio:** si la clínica sube un logo, se muestra ese en lugar de la marca, en la app y en el PDF.
+- **Dónde vive:** `ui/brand-mark` (componente y forma). La usan `app-clinic-mark` (landing, barra lateral, barra de celular, ingreso y registro), la vista previa de Configuración y el PDF de la historia clínica. Los correos no llevan logo: solo el nombre de la clínica.
+- **Favicon:** `favicon.svg` trae un `@media (prefers-color-scheme: dark)` adentro que invierte los colores, así se ve en pestañas claras y oscuras. `favicon.ico` (32 px) y `apple-touch-icon.png` (180 px, fondo `ink` y 20 px de margen) son el respaldo y se regeneran con `node frontend/scripts/icons.mjs`.
+
 ## Color
 
 Los nombres son semánticos: un componente nunca usa un color crudo.
@@ -104,6 +113,7 @@ Reglas:
 | `captcha` | Desafío de la clínica con botón para pedir otro. |
 | `image-picker` | Elegir, recortar al cuadrado y achicar una imagen antes de subirla. |
 | `icon` | Set de íconos SVG en línea (trazo 1.75, 24 px). |
+| `brand-mark` | Logo de Caretly en SVG en línea: cuadrado `ink`, C `canvas` y punto `brand` (o el color que se le pase). |
 
 ## Estados y UX
 
