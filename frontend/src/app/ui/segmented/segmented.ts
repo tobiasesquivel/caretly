@@ -76,6 +76,11 @@ export class Segmented<T extends string = string> {
     });
   }
 
+  optionElement(value: T): HTMLElement | undefined {
+    const index = this.options().findIndex((o) => o.value === value);
+    return this.buttons()[index]?.nativeElement;
+  }
+
   protected select(value: T): void {
     this.value.set(value);
   }
