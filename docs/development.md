@@ -97,7 +97,6 @@ Para levantar otra copia (otro worktree, otro agente) sin pisar la primera, cada
 | Mailpit (web y SMTP) | `MAILPIT_UI_PORT`, `MAILPIT_SMTP_PORT` | `8025`, `1025` |
 | Backend | `ASPNETCORE_URLS`, `ConnectionStrings__Clinica`, `Smtp__Port` | `http://localhost:8080`, base en `5432`, SMTP en `1025` |
 | Proxy de `ng serve` | `API_URL` | `http://localhost:8080` |
-| E2E y `tools/verify.mjs` | `BASE_URL`, `MAILPIT_URL` | `http://localhost:4300`, `http://localhost:8025` |
 
 Con `docker compose -p <otro-nombre>` la segunda base y su Mailpit quedan en contenedores y volúmenes propios. El puerto de `ng serve` se cambia con `npm start -- --port 4400`.
 
@@ -105,7 +104,7 @@ Con `docker compose -p <otro-nombre>` la segunda base y su Mailpit quedan en con
 
 ```bash
 node tools/verify.mjs           # build, tests, formato
-node tools/verify.mjs --e2e     # además Playwright contra la app levantada
+node tools/verify.mjs --e2e     # además Playwright, en una copia aislada de la app
 ```
 
 Imprime `PASS` o `FAIL` por etapa; las etapas están en [AGENTS.md](../AGENTS.md#verificación). Para correr una etapa sola:
@@ -117,7 +116,25 @@ Imprime `PASS` o `FAIL` por etapa; las etapas están en [AGENTS.md](../AGENTS.md
 | Formato del frontend | `cd frontend && npm run format:check` (arreglar: `npm run format`) |
 | Build del frontend | `cd frontend && npm run build` |
 | Tests del frontend | `cd frontend && npm test` |
-| E2E | con backend y frontend levantados: `cd frontend && npx playwright install chromium` (una vez) y `npm run e2e` |
+| E2E | `cd frontend && npx playwright install chromium` (una vez) y `npm run e2e` (detalle abajo) |
+
+### E2E
+
+Los tests de punta a punta (`frontend/e2e/`) no usan tu app de desarrollo ni tu base. `npm run e2e` (o `node tools/verify.mjs --e2e`) levanta una copia propia, corre los tests y la baja:
+
+| Pieza | Puerto | Cómo |
+|---|---|---|
+| PostgreSQL | 5451 | `docker compose -p clinica-e2e` con el mismo `compose.yaml`: contenedor y volumen propios, borrados al empezar y al terminar |
+| Mailpit (web y SMTP) | 8051 y 1051 | El mismo proyecto de Compose. El registro lee el código de verificación de acá |
+| API | 8151 | `dotnet build` a `artifacts/e2e/api-bin` y `dotnet Clinica.dll` en `Development`, con la demo |
+| Web | 4351 | `ng serve --port 4351` con `API_URL` apuntando a la API de arriba |
+
+- Cada corrida arranca con la base vacía: migra y carga la demo de nuevo, por eso tarda más en arrancar que la app de desarrollo ya levantada.
+- La API se compila a su propia carpeta, así que no choca con una API que corre desde `bin/` o desde otra carpeta, ni la frena.
+- Necesita Docker, y que esos cinco puertos estén libres. Si alguno está ocupado, la corrida falla al arrancar y no corre ningún test: nunca reutiliza una app que encuentra en esos puertos.
+- Dos corridas de e2e a la vez en la misma máquina (por ejemplo, desde dos worktrees) chocan por los puertos y el nombre del proyecto de Compose. Corré una por vez.
+- Si una corrida se corta a la mitad, la próxima borra lo que quedó. Para bajarlo a mano: `docker compose -p clinica-e2e down -v`.
+- La configuración vive en `frontend/playwright.config.ts` (puertos y servidores) y `frontend/scripts/e2e-stack.mjs` (base, Mailpit y API).
 
 Los informes de Playwright y las capturas de verificación quedan en `artifacts/`, que git ignora.
 
