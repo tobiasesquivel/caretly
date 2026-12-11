@@ -78,6 +78,6 @@ Desde la raíz del repo. La guía completa está en [docs/development.md](docs/d
 3. `frontend-format`: Prettier.
 4. `frontend-build`: build de producción de Angular.
 5. `frontend-tests`: Vitest.
-6. `e2e` (solo con `--e2e`): Playwright contra la app levantada.
+6. `e2e` (solo con `--e2e`): Playwright contra una copia propia de la app que levanta y baja sola: base y Mailpit descartables (`docker compose -p clinica-e2e`, necesita Docker), API en 8151 y web en 4351. No usa ni frena la app de desarrollo ni escribe en su base. Igual corre solo desde `frontend` con `npm run e2e`.
 
 Un cambio de UI además se prueba en el navegador con la skill `verificar-clinica`: capturas en `artifacts/` y, si hay movimiento, una medición de frames.

@@ -244,7 +244,7 @@ cd frontend && npm install && npm start          # web en :4300
 Verificación completa (build, tests de integración, formato, build y tests del frontend):
 
 ```bash
-node tools/verify.mjs          # agregá --e2e para correr Playwright
+node tools/verify.mjs          # agregá --e2e para correr Playwright en una copia aislada
 ```
 
 En desarrollo, la referencia interactiva de la API está en <http://localhost:8080/api/docs>. Todo lo demás (migraciones, cuentas de la demo, problemas comunes) está en [docs/development.md](docs/development.md).
