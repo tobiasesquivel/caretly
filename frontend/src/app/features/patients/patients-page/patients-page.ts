@@ -4,6 +4,7 @@ import { debounced } from '../../../core/format/debounced';
 import { LocalDatePipe } from '../../../core/format/local-date-pipe';
 import { pagedList } from '../../../core/http/paged-list';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { Enter } from '../../../core/motion/enter';
 import { Avatar } from '../../../ui/avatar/avatar';
 import { EmptyState } from '../../../ui/empty-state/empty-state';
 import { Icon } from '../../../ui/icon/icon';
@@ -30,7 +31,7 @@ import { PatientsApi } from '../patients-api';
       />
     </label>
 
-    @if (list.loading() && list.items().length === 0) {
+    @if (list.initialLoading()) {
       <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
         @for (n of [1, 2, 3, 4, 5, 6]; track n) {
           <div class="card h-[188px] p-5">
@@ -46,7 +47,7 @@ import { PatientsApi } from '../patients-api';
         }
       </div>
     } @else if (list.items().length === 0) {
-      <div class="card">
+      <div class="card transition-opacity" [class.opacity-60]="list.stale()">
         <app-empty-state
           icon="users"
           [heading]="'patients.emptyTitle' | t"
@@ -55,13 +56,14 @@ import { PatientsApi } from '../patients-api';
       </div>
     } @else {
       <div
-        class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3"
-        [class.opacity-60]="list.loading()"
+        class="grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-2 xl:grid-cols-3"
+        [class.opacity-60]="list.stale()"
       >
         @for (p of list.items(); track p.id; let i = $index) {
           <a
             [routerLink]="['/app/pacientes', p.id]"
-            class="card pressable enter group flex flex-col p-5 transition-shadow hover:shadow-raised"
+            [appEnter]="!list.replaced()"
+            class="card pressable group flex flex-col p-5 transition-shadow hover:shadow-raised"
             [style.--i]="i"
           >
             <span class="flex items-center gap-3">
@@ -99,6 +101,7 @@ import { PatientsApi } from '../patients-api';
   imports: [
     Avatar,
     EmptyState,
+    Enter,
     Icon,
     LocalDatePipe,
     PageHeader,

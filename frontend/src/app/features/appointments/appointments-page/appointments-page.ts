@@ -14,6 +14,7 @@ import { debounced } from '../../../core/format/debounced';
 import { pagedList } from '../../../core/http/paged-list';
 import { I18n } from '../../../core/i18n/i18n';
 import { TranslatePipe } from '../../../core/i18n/translate-pipe';
+import { Enter } from '../../../core/motion/enter';
 import { Flip } from '../../../core/motion/flip';
 import { Session } from '../../../core/session/session';
 import { Button } from '../../../ui/button/button';
@@ -40,6 +41,7 @@ type StatusFilter = 'all' | AppointmentStatus;
     AppointmentSheet,
     Button,
     EmptyState,
+    Enter,
     Flip,
     Icon,
     PageHeader,

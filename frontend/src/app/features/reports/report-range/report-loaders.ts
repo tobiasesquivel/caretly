@@ -8,13 +8,21 @@ import { ReportRange } from './report-range';
 export function reportPoints(kind: string): Loader<ChartPoint[]> {
   const api = inject(ReportsApi);
   const range = inject(ReportRange);
-  return loader({ params: () => range.range(), stream: ({ params }) => api.points(kind, params) });
+  return loader({
+    params: () => range.range(),
+    stream: ({ params }) => api.points(kind, params),
+    keepPrevious: true,
+  });
 }
 
 export function reportDays(kind: string): Loader<DatePoint[]> {
   const api = inject(ReportsApi);
   const range = inject(ReportRange);
-  return loader({ params: () => range.range(), stream: ({ params }) => api.days(kind, params) });
+  return loader({
+    params: () => range.range(),
+    stream: ({ params }) => api.days(kind, params),
+    keepPrevious: true,
+  });
 }
 
 export function reportRows(points: ChartPoint[] | DatePoint[] | undefined): [string, string][] {

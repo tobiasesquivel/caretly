@@ -33,7 +33,7 @@
 />
 
 <div #top class="scroll-mt-20"></div>
-@if (list.loading() && list.items().length === 0) {
+@if (list.initialLoading()) {
   <div class="card divide-y divide-line p-2">
     @for (n of [1, 2, 3, 4, 5]; track n) {
       <div class="flex items-center gap-4 p-3.5">
@@ -47,7 +47,7 @@
     }
   </div>
 } @else if (list.items().length === 0) {
-  <div class="card">
+  <div class="card transition-opacity" [class.opacity-60]="list.stale()">
     <app-empty-state
       icon="calendar"
       [heading]="'appointments.emptyTitle' | t"
@@ -59,11 +59,11 @@
     </app-empty-state>
   </div>
 } @else {
-  <div class="space-y-6 transition-opacity duration-200" [class.opacity-60]="list.loading()">
+  <div class="space-y-6 transition-opacity duration-200" [class.opacity-60]="list.stale()">
     @for (group of groups(); track group.key) {
-      <section class="enter">
+      <section [appEnter]="!list.replaced()">
         <h2 class="mb-2 px-1 text-[13px] font-semibold text-ink-2">{{ group.label }}</h2>
-        <div class="card p-1.5" appFlip>
+        <div class="card p-1.5" [appFlip]="!list.replaced()">
           @for (appointment of group.items; track appointment.id) {
             <app-appointment-row
               [attr.data-flip]="appointment.id"

@@ -27,7 +27,7 @@
 <app-segmented class="mb-6" [options]="statuses()" [(value)]="status" size="sm" />
 
 <div #top class="scroll-mt-20"></div>
-@if (list.loading() && list.items().length === 0) {
+@if (list.initialLoading()) {
   <div class="card divide-y divide-line p-1.5">
     @for (n of [1, 2, 3, 4, 5, 6]; track n) {
       <div class="flex items-center gap-3 p-3">
@@ -41,9 +41,15 @@
     }
   </div>
 } @else if (list.items().length === 0) {
-  <div class="card"><app-empty-state icon="users" [heading]="'users.emptyTitle' | t" /></div>
+  <div class="card transition-opacity" [class.opacity-60]="list.stale()">
+    <app-empty-state icon="users" [heading]="'users.emptyTitle' | t" />
+  </div>
 } @else {
-  <div class="card p-1.5 transition-opacity" [class.opacity-60]="list.loading()" appFlip>
+  <div
+    class="card p-1.5 transition-opacity"
+    [class.opacity-60]="list.stale()"
+    [appFlip]="!list.replaced()"
+  >
     @for (user of list.items(); track user.id) {
       <div [attr.data-flip]="user.id" class="row-link flex items-center gap-3 p-3">
         <button
