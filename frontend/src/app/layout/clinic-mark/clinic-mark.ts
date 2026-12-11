@@ -11,14 +11,9 @@ import { BrandMark } from '../../ui/brand-mark/brand-mark';
       <app-brand-mark [size]="36" />
     }
     @if (showName()) {
-      <span class="min-w-0">
-        <span class="block truncate text-[15px] leading-tight font-semibold tracking-tight">{{
-          clinic.name()
-        }}</span>
-        @if (showTagline() && clinic.settings()?.tagline; as tagline) {
-          <span class="block truncate text-[12px] text-ink-3">{{ tagline }}</span>
-        }
-      </span>
+      <span class="min-w-0 truncate text-[15px] leading-tight font-semibold tracking-tight">{{
+        clinic.name()
+      }}</span>
     }
   `,
   imports: [BrandMark],
@@ -28,5 +23,4 @@ import { BrandMark } from '../../ui/brand-mark/brand-mark';
 export class ClinicMark {
   protected readonly clinic = inject(Clinic);
   readonly showName = input(true);
-  readonly showTagline = input(false);
 }
