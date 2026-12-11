@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { Clinic } from '../../core/clinic/clinic';
+import { BrandMark } from '../../ui/brand-mark/brand-mark';
 
 @Component({
   selector: 'app-clinic-mark',
@@ -7,13 +8,7 @@ import { Clinic } from '../../core/clinic/clinic';
     @if (clinic.settings()?.logoUrl; as logo) {
       <img [src]="logo" alt="" class="size-9 rounded-[10px] object-cover" width="36" height="36" />
     } @else {
-      <span
-        class="grid size-9 place-items-center rounded-[10px] bg-brand text-brand-ink shadow-[0_2px_8px_color-mix(in_oklab,var(--brand)_40%,transparent)]"
-      >
-        <svg viewBox="0 0 64 64" width="20" height="20" aria-hidden="true">
-          <path d="M27 12h10v15h15v10H37v15H27V37H12V27h15z" fill="currentColor" />
-        </svg>
-      </span>
+      <app-brand-mark [size]="36" />
     }
     @if (showName()) {
       <span class="min-w-0">
@@ -26,6 +21,7 @@ import { Clinic } from '../../core/clinic/clinic';
       </span>
     }
   `,
+  imports: [BrandMark],
   host: { class: 'flex min-w-0 items-center gap-2.5' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,4 +1,5 @@
 import { ClinicSettings } from '../../../core/clinic/clinic-settings';
+import { brandMarkShape } from '../../../ui/brand-mark/brand-mark-shape';
 import { ClinicalHistory } from '../patients-api';
 
 interface PdfText {
@@ -32,15 +33,9 @@ export async function buildHistoryPdf(
   ];
   let y = margin;
 
-  const logo = clinic?.logoUrl ? await toDataUrl(clinic.logoUrl) : null;
+  const logo = clinic?.logoUrl ? await toDataUrl(clinic.logoUrl) : await brandMarkDataUrl(brand);
   if (logo) {
     doc.addImage(logo, 'PNG', margin, y, 40, 40);
-  } else {
-    doc.setFillColor(...rgb);
-    doc.roundedRect(margin, y, 40, 40, 10, 10, 'F');
-    doc.setFillColor(255, 255, 255);
-    doc.rect(margin + 17, y + 9, 6, 22, 'F');
-    doc.rect(margin + 9, y + 17, 22, 6, 'F');
   }
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
@@ -155,6 +150,26 @@ async function toDataUrl(url: string): Promise<string | null> {
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
     canvas.getContext('2d')!.drawImage(bitmap, 0, 0);
+    return canvas.toDataURL('image/png');
+  } catch {
+    return null;
+  }
+}
+
+async function brandMarkDataUrl(accent: string): Promise<string | null> {
+  const { viewBox, radius, arc, stroke, dot } = brandMarkShape;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${viewBox} ${viewBox}">` +
+    `<rect width="${viewBox}" height="${viewBox}" rx="${radius}" fill="#0B1220"/>` +
+    `<path d="${arc}" fill="none" stroke="#F5F7FA" stroke-width="${stroke}" stroke-linecap="round"/>` +
+    `<circle cx="${dot.cx}" cy="${dot.cy}" r="${dot.r}" fill="${accent}"/></svg>`;
+  try {
+    const image = new Image();
+    image.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    canvas.getContext('2d')!.drawImage(image, 0, 0, 256, 256);
     return canvas.toDataURL('image/png');
   } catch {
     return null;
