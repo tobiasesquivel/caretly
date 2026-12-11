@@ -31,7 +31,7 @@
           class="blur-in text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-[60px]"
           style="animation-delay: 60ms"
         >
-          {{ 'welcome.title' | t }}
+          {{ 'welcome.title' | t: { clinic: clinic.name() } }}
         </h1>
         <p
           class="blur-in mt-5 max-w-lg text-[17px] leading-relaxed text-ink-2"

@@ -96,9 +96,9 @@ export const es = {
     system: 'Sistema',
   },
   welcome: {
-    title: 'Tu salud, organizada.',
+    title: 'Pedí tu turno en {clinic}.',
     subtitle:
-      'Pedí turnos en segundos, seguí tu historia clínica y recibí recordatorios. Todo en un solo lugar.',
+      'Elegí profesional y horario sin llamar, seguí tu historia clínica y recibí un recordatorio antes de cada consulta.',
     signIn: 'Ingresar',
     createAccount: 'Crear cuenta',
     specialtiesTitle: 'Especialidades',

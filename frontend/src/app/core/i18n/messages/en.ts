@@ -99,9 +99,9 @@ export const en: MessageShape<typeof es> = {
     system: 'System',
   },
   welcome: {
-    title: 'Your health, organized.',
+    title: 'Book your visit at {clinic}.',
     subtitle:
-      'Book appointments in seconds, follow your medical history, and get reminders. All in one place.',
+      'Pick a professional and a time without calling, follow your medical history, and get a reminder before every visit.',
     signIn: 'Sign in',
     createAccount: 'Create account',
     specialtiesTitle: 'Specialties',
