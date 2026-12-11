@@ -729,6 +729,35 @@
   animation: collapse-out 220ms var(--ease-out-soft) both;
 }
 
+.fade-leave {
+  animation: fade-out 150ms var(--ease-out-soft) both;
+}
+
+@keyframes banner-out {
+  to {
+    opacity: 0;
+    block-size: 0;
+    margin-block: 0;
+    padding-block: 0;
+  }
+}
+
+.banner-leave {
+  overflow: clip;
+  animation: banner-out 200ms var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-leave,
+  .item-leave {
+    animation-name: fade-out;
+  }
+
+  .banner-leave {
+    animation: none;
+  }
+}
+
 dialog.sheet {
   position: fixed;
   inset: auto 0 0 0;
@@ -743,18 +772,26 @@ dialog.sheet {
   color: var(--ink);
   box-shadow: var(--shadow-overlay);
   translate: 0 100%;
+  pointer-events: none;
   transition:
-    translate var(--duration-smooth) var(--ease-spring-smooth),
-    overlay var(--duration-smooth) allow-discrete,
-    display var(--duration-smooth) allow-discrete;
+    translate var(--duration-snappy) var(--ease-spring-snappy),
+    overlay var(--duration-snappy),
+    display var(--duration-snappy);
+  transition-behavior: allow-discrete;
 }
 
-dialog.sheet[open] {
+dialog.sheet[open]:not([data-closing]) {
   translate: 0 0;
+  pointer-events: auto;
+  transition:
+    translate var(--duration-smooth) var(--ease-spring-smooth),
+    overlay var(--duration-smooth),
+    display var(--duration-smooth);
+  transition-behavior: allow-discrete;
 }
 
 @starting-style {
-  dialog.sheet[open] {
+  dialog.sheet[open]:not([data-closing]) {
     translate: 0 100%;
   }
 }
@@ -762,17 +799,23 @@ dialog.sheet[open] {
 dialog.sheet::backdrop {
   background: rgb(8 11 18 / 0);
   transition:
-    background 300ms var(--ease-out-soft),
-    overlay 300ms allow-discrete,
-    display 300ms allow-discrete;
+    background 200ms var(--ease-out-soft),
+    overlay 200ms,
+    display 200ms;
+  transition-behavior: allow-discrete;
 }
 
-dialog.sheet[open]::backdrop {
+dialog.sheet[open]:not([data-closing])::backdrop {
   background: rgb(8 11 18 / 0.38);
+  transition:
+    background 300ms var(--ease-out-soft),
+    overlay 300ms,
+    display 300ms;
+  transition-behavior: allow-discrete;
 }
 
 @starting-style {
-  dialog.sheet[open]::backdrop {
+  dialog.sheet[open]:not([data-closing])::backdrop {
     background: rgb(8 11 18 / 0);
   }
 }
@@ -787,21 +830,29 @@ dialog.sheet[open]::backdrop {
     border-radius: 22px;
     translate: none;
     opacity: 0;
-    scale: 0.96;
+    scale: 0.98;
+    transition:
+      opacity 150ms var(--ease-out-soft),
+      scale 150ms var(--ease-out-soft),
+      overlay 150ms,
+      display 150ms;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.sheet[open]:not([data-closing]) {
+    translate: none;
+    opacity: 1;
+    scale: 1;
     transition:
       opacity 200ms var(--ease-out-soft),
       scale var(--duration-snappy) var(--ease-spring-snappy),
-      overlay 250ms allow-discrete,
-      display 250ms allow-discrete;
-  }
-
-  dialog.sheet[open] {
-    opacity: 1;
-    scale: 1;
+      overlay 250ms,
+      display 250ms;
+    transition-behavior: allow-discrete;
   }
 
   @starting-style {
-    dialog.sheet[open] {
+    dialog.sheet[open]:not([data-closing]) {
       opacity: 0;
       scale: 0.96;
     }
@@ -809,18 +860,31 @@ dialog.sheet[open]::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  dialog.sheet {
+  dialog.sheet,
+  dialog.sheet[open]:not([data-closing]) {
     translate: none;
     scale: none;
     transition:
       opacity 150ms linear,
-      overlay 150ms allow-discrete,
-      display 150ms allow-discrete;
+      overlay 150ms,
+      display 150ms;
+    transition-behavior: allow-discrete;
+  }
+
+  dialog.sheet {
     opacity: 0;
   }
 
-  dialog.sheet[open] {
+  dialog.sheet[open]:not([data-closing]) {
     opacity: 1;
+  }
+
+  @starting-style {
+    dialog.sheet[open]:not([data-closing]) {
+      translate: none;
+      scale: none;
+      opacity: 0;
+    }
   }
 }
 
@@ -856,22 +920,31 @@ dialog.sheet[open]::backdrop {
 .account-popover {
   position: fixed;
   inset: auto auto 76px 16px;
+  z-index: 60;
   opacity: 0;
-  scale: 0.96;
-  translate: 0 6px;
+  scale: 0.98;
   transform-origin: bottom left;
+  pointer-events: none;
   transition:
-    opacity 180ms var(--ease-out-soft),
-    scale var(--duration-snappy) var(--ease-spring-snappy),
-    translate var(--duration-snappy) var(--ease-spring-snappy),
-    overlay 200ms allow-discrete,
-    display 200ms allow-discrete;
+    opacity 150ms var(--ease-out-soft),
+    scale 150ms var(--ease-out-soft),
+    overlay 150ms,
+    display 150ms;
+  transition-behavior: allow-discrete;
 }
 
 .account-popover:popover-open {
   opacity: 1;
   scale: 1;
   translate: 0 0;
+  pointer-events: auto;
+  transition:
+    opacity 180ms var(--ease-out-soft),
+    scale var(--duration-snappy) var(--ease-spring-snappy),
+    translate var(--duration-snappy) var(--ease-spring-snappy),
+    overlay 200ms,
+    display 200ms;
+  transition-behavior: allow-discrete;
 }
 
 @starting-style {
@@ -879,6 +952,26 @@ dialog.sheet[open]::backdrop {
     opacity: 0;
     scale: 0.96;
     translate: 0 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-popover,
+  .account-popover:popover-open {
+    scale: none;
+    translate: none;
+    transition:
+      opacity 150ms linear,
+      overlay 150ms,
+      display 150ms;
+    transition-behavior: allow-discrete;
+  }
+
+  @starting-style {
+    .account-popover:popover-open {
+      scale: none;
+      translate: none;
+    }
   }
 }
 

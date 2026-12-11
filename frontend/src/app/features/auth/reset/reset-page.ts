@@ -40,6 +40,7 @@ import { AuthApi } from '../api/auth-api';
         @if (error(); as message) {
           <p
             class="appear mb-4 flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+            animate.leave="banner-leave"
             role="alert"
           >
             <app-icon name="alert" [size]="18" class="mt-px" />{{ message }}

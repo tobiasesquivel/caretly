@@ -212,6 +212,7 @@
                 <button
                   type="button"
                   (click)="removeNewName(name)"
+                  animate.leave="item-leave"
                   class="pressable pop inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-3.5 text-sm font-medium text-brand-ink"
                 >
                   {{ name }}<app-icon name="x" [size]="14" />
@@ -242,7 +243,9 @@
             </div>
             <p class="mt-1.5 min-h-[18px] text-[12.5px]">
               @if (attempted() && specialtiesMissing()) {
-                <span class="appear text-danger">{{ 'errors.Specialist.NoSpecialties' | t }}</span>
+                <span class="appear text-danger" animate.leave="fade-leave">{{
+                  'errors.Specialist.NoSpecialties' | t
+                }}</span>
               }
             </p>
             <app-field
@@ -307,6 +310,7 @@
         @if (error(); as message) {
           <p
             class="appear mt-4 flex items-start gap-2 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+            animate.leave="banner-leave"
             role="alert"
           >
             <app-icon name="alert" [size]="18" class="mt-px" />{{ message }}

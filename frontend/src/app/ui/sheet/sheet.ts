@@ -2,11 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   effect,
   input,
   model,
+  signal,
+  untracked,
   viewChild,
 } from '@angular/core';
+import { settled } from '../../core/motion/settled';
 import { TranslatePipe } from '../../core/i18n/translate-pipe';
 import { Icon } from '../icon/icon';
 
@@ -24,27 +28,65 @@ export class Sheet {
   readonly dismissible = input(true);
 
   protected readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  readonly #leaving = signal(false);
+  protected readonly mounted = computed(() => this.open() || this.#leaving());
   #drag: Drag | null = null;
+  #shown = false;
+  #run = 0;
 
   constructor() {
     effect(() => {
+      const open = this.open();
       const dialog = this.dialog().nativeElement;
-      if (this.open() && !dialog.open) {
-        dialog.showModal();
-      } else if (!this.open() && dialog.open) {
-        dialog.close();
-      }
+      untracked(() => (open ? this.#show(dialog) : this.#hide(dialog)));
     });
   }
 
   protected onClose(): void {
-    this.open.set(false);
+    if (!this.dialog().nativeElement.open) {
+      this.open.set(false);
+    }
   }
 
   protected onCancel(event: Event): void {
-    if (!this.dismissible()) {
+    if (event.cancelable) {
       event.preventDefault();
+      if (this.dismissible()) {
+        this.open.set(false);
+      }
     }
+  }
+
+  #show(dialog: HTMLDialogElement): void {
+    this.#run++;
+    this.#shown = true;
+    this.#leaving.set(false);
+    delete dialog.dataset['closing'];
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+  }
+
+  async #hide(dialog: HTMLDialogElement): Promise<void> {
+    if (!this.#shown) {
+      return;
+    }
+    const run = ++this.#run;
+    this.#leaving.set(true);
+    if (globalThis.CSS?.supports?.('overlay', 'auto')) {
+      delete dialog.dataset['closing'];
+      dialog.close();
+    } else if (dialog.open) {
+      dialog.dataset['closing'] = '';
+    }
+    await settled(dialog);
+    if (run !== this.#run) {
+      return;
+    }
+    delete dialog.dataset['closing'];
+    dialog.close();
+    this.#shown = false;
+    this.#leaving.set(false);
   }
 
   protected onBackdrop(event: MouseEvent): void {
@@ -107,9 +149,13 @@ export class Sheet {
     const velocity = elapsed > 0 ? ((last.y - first.y) / elapsed) * 1000 : 0;
     const projected = drag.offset + project(velocity);
     const dialog = this.dialog().nativeElement;
+    const dismiss = event.type === 'pointerup' && (projected > drag.height / 2 || velocity > 900);
+    if (dismiss) {
+      dialog.dataset['closing'] = '';
+    }
     dialog.style.transition = '';
     dialog.style.translate = '';
-    if (event.type === 'pointerup' && (projected > drag.height / 2 || velocity > 900)) {
+    if (dismiss) {
       this.open.set(false);
     }
   };

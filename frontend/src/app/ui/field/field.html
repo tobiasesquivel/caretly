@@ -10,10 +10,12 @@
   </label>
 }
 <ng-content />
-<p class="mt-1.5 mb-1.5 min-h-[18px] text-[12.5px] leading-[18px]" aria-live="polite">
+<p class="mt-1.5 mb-1.5 grid min-h-[18px] text-[12.5px] leading-[18px]" aria-live="polite">
   @if (error(); as message) {
-    <span class="appear block text-danger">{{ message }}</span>
+    <span class="appear col-start-1 row-start-1 text-danger" animate.leave="fade-leave">{{
+      message
+    }}</span>
   } @else if (hint()) {
-    <span class="block text-ink-3">{{ hint() }}</span>
+    <span class="col-start-1 row-start-1 text-ink-3" animate.leave="fade-leave">{{ hint() }}</span>
   }
 </p>

@@ -97,7 +97,7 @@ export class UserSheet {
   readonly user = input<UserRow | null>(null);
   readonly open = model(false);
   protected readonly profile = loader({
-    params: () => (this.open() ? this.user()?.id : undefined),
+    params: () => this.user()?.id,
     stream: ({ params }) => this.#api.user(params!),
   });
 

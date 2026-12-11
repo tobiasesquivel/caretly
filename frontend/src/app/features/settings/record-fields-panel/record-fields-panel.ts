@@ -72,7 +72,7 @@ import { SettingsApi } from '../settings-api';
             [stretch]="true"
           />
           @if (kind() === 'number' || kind() === 'range') {
-            <div class="appear mb-3 grid grid-cols-3 gap-2">
+            <div class="appear mb-3 grid grid-cols-3 gap-2" animate.leave="banner-leave">
               <label
                 ><span class="mb-1 block text-[12px] text-ink-2">{{ 'settings.min' | t }}</span
                 ><input

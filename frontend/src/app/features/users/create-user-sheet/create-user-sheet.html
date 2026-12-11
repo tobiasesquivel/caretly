@@ -67,6 +67,7 @@
     @if (error(); as message) {
       <p
         class="appear mb-3 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger"
+        animate.leave="banner-leave"
         role="alert"
       >
         {{ message }}
