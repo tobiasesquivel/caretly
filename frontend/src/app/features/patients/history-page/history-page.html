@@ -9,14 +9,57 @@
   </a>
 }
 
-@if (history.isLoading() && !history.value()) {
-  <div class="card mb-8 flex items-center gap-4 p-6">
-    <div class="skeleton size-20 rounded-full"></div>
-    <div class="flex-1 space-y-2.5">
-      <div class="skeleton h-7 w-56"></div>
-      <div class="skeleton h-4 w-72"></div>
+@if (history.error()) {
+  <div class="card"><app-empty-state icon="lock" [heading]="'errors.History.Forbidden' | t" /></div>
+} @else {
+  <header class="card blur-in mb-8 p-5 sm:p-7">
+    <div class="flex flex-wrap items-center gap-5">
+      @if (person(); as p) {
+        <app-avatar
+          [appShared]="sharedKey()"
+          sharedPart="avatar"
+          [src]="p.avatarUrl"
+          [name]="p.fullName"
+          [size]="76"
+        />
+      } @else {
+        <div class="skeleton size-[76px] shrink-0 rounded-full"></div>
+      }
+      <div class="min-w-0 flex-1 basis-48">
+        <p class="eyebrow">{{ (mine() ? 'history.mine' : 'history.title') | t }}</p>
+        @if (person(); as p) {
+          <h1 class="mt-0.5 text-[28px] leading-tight font-semibold tracking-[-0.022em]">
+            <span [appShared]="sharedKey()" sharedPart="name" class="block w-fit max-w-full">{{
+              p.fullName
+            }}</span>
+          </h1>
+        } @else {
+          <div class="skeleton mt-0.5 h-[35px] w-56 max-w-full"></div>
+        }
+        @if (history.value(); as h) {
+          <p class="tabular mt-1 text-[14px] text-ink-2">
+            {{ 'history.nationalId' | t: { value: h.patient.nationalId } }} ·
+            {{ 'history.age' | t: { count: age() }
+            }}{{ h.patient.insurance ? ' · ' + h.patient.insurance : '' }}
+          </p>
+        } @else {
+          <div class="skeleton mt-1 h-[21px] w-72 max-w-full"></div>
+        }
+      </div>
+      <button
+        appButton
+        variant="secondary"
+        [pending]="exporting()"
+        [disabled]="!history.value()"
+        (click)="exportPdf()"
+      >
+        <app-icon name="download" [size]="18" />{{ 'common.downloadPdf' | t }}
+      </button>
     </div>
-  </div>
+  </header>
+}
+
+@if (history.isLoading() && !history.value()) {
   @for (n of [1, 2, 3]; track n) {
     <div class="card mb-3 h-36 p-5">
       <div class="skeleton h-5 w-40"></div>
@@ -24,29 +67,7 @@
       <div class="skeleton mt-2 h-4 w-2/3"></div>
     </div>
   }
-} @else if (history.error()) {
-  <div class="card"><app-empty-state icon="lock" [heading]="'errors.History.Forbidden' | t" /></div>
 } @else if (history.value(); as h) {
-  <header class="card blur-in mb-8 p-5 sm:p-7">
-    <div class="flex flex-wrap items-center gap-5">
-      <app-avatar [src]="h.patient.avatarUrl" [name]="h.patient.fullName" [size]="76" />
-      <div class="min-w-0 flex-1">
-        <p class="eyebrow">{{ (mine() ? 'history.mine' : 'history.title') | t }}</p>
-        <h1 class="mt-0.5 text-[28px] leading-tight font-semibold tracking-[-0.022em]">
-          {{ h.patient.fullName }}
-        </h1>
-        <p class="tabular mt-1 text-[14px] text-ink-2">
-          {{ 'history.nationalId' | t: { value: h.patient.nationalId } }} ·
-          {{ 'history.age' | t: { count: age() }
-          }}{{ h.patient.insurance ? ' · ' + h.patient.insurance : '' }}
-        </p>
-      </div>
-      <button appButton variant="secondary" [pending]="exporting()" (click)="exportPdf()">
-        <app-icon name="download" [size]="18" />{{ 'common.downloadPdf' | t }}
-      </button>
-    </div>
-  </header>
-
   @if (h.entries.length === 0) {
     <div class="card">
       <app-empty-state

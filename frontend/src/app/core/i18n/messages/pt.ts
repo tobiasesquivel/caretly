@@ -98,6 +98,10 @@ export const pt: MessageShape<typeof es> = {
     dark: 'Escuro',
     system: 'Sistema',
   },
+  haptics: {
+    title: 'Vibração',
+    hint: 'Vibra ao agendar uma consulta e ao verificar um código.',
+  },
   welcome: {
     title: 'Marque sua consulta em {clinic}.',
     subtitle:

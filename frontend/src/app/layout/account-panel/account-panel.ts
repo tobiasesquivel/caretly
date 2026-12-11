@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Haptics } from '../../core/haptics/haptics';
 import { I18n } from '../../core/i18n/i18n';
 import { LANGUAGES, Language } from '../../core/i18n/language';
 import { TranslatePipe } from '../../core/i18n/translate-pipe';
@@ -10,11 +11,12 @@ import { Avatar } from '../../ui/avatar/avatar';
 import { Icon } from '../../ui/icon/icon';
 import { SegmentOption } from '../../ui/segmented/segment-option';
 import { Segmented } from '../../ui/segmented/segmented';
+import { Switch } from '../../ui/switch/switch';
 
 @Component({
   selector: 'app-account-panel',
   templateUrl: './account-panel.html',
-  imports: [Avatar, Icon, RouterLink, Segmented, TranslatePipe],
+  imports: [Avatar, Icon, RouterLink, Segmented, Switch, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccountPanel {
@@ -22,6 +24,7 @@ export class AccountPanel {
   protected readonly session = inject(Session);
   protected readonly theme = inject(Theme);
   protected readonly i18n = inject(I18n);
+  protected readonly haptics = inject(Haptics);
   readonly navigated = output<void>();
   readonly preferencesOnly = input(false);
 
