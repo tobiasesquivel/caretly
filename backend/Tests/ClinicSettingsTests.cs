@@ -1,5 +1,10 @@
 using System.Net;
+using Clinica.Features.Clinic;
+using Clinica.Features.Clinic.Persistence;
 using Clinica.Tests.Support;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Clinica.Tests;
 
@@ -40,5 +45,69 @@ public sealed class ClinicSettingsTests(ClinicaFixture fixture)
 
         Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
         Assert.Equal("Clinic.Conflict", await stale.ErrorCodeAsync());
+    }
+
+    [Fact]
+    public async Task The_demo_renames_a_clinic_still_saved_with_the_old_demo_name()
+    {
+        await harness.StartAsync();
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var scope = harness.Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+        var settings = await db.Settings.SingleAsync(cancellationToken);
+        var (name, tagline) = (settings.Name, settings.Tagline);
+        settings.Name = "Clínica Online";
+        settings.Tagline = "Tu salud, a un toque.";
+        await db.SaveChangesAsync(cancellationToken);
+        var demo = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Demo:Enabled"] = "true" })
+            .Build();
+
+        try
+        {
+            await new ClinicSeeder(db, demo).SeedAsync(cancellationToken);
+            await new ClinicSeeder(db, demo).SeedAsync(cancellationToken);
+
+            var current = await (await harness.NewClient().GetAsync("/api/v1/clinic")).ReadJsonAsync();
+            Assert.Equal("Clínica del Parque", current["name"]!.GetValue<string>());
+            Assert.Null(current["tagline"]);
+        }
+        finally
+        {
+            settings.Name = name;
+            settings.Tagline = tagline;
+            await db.SaveChangesAsync(cancellationToken);
+            scope.ServiceProvider.GetRequiredService<ClinicModule>().Invalidate();
+        }
+    }
+
+    [Fact]
+    public async Task Without_the_demo_a_clinic_named_like_the_old_demo_keeps_its_name()
+    {
+        await harness.StartAsync();
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var scope = harness.Factory.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ClinicDbContext>();
+        var settings = await db.Settings.SingleAsync(cancellationToken);
+        var name = settings.Name;
+        settings.Name = "Clínica Online";
+        await db.SaveChangesAsync(cancellationToken);
+        var production = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Demo:Enabled"] = "false" })
+            .Build();
+
+        try
+        {
+            await new ClinicSeeder(db, production).SeedAsync(cancellationToken);
+
+            var current = await (await harness.NewClient().GetAsync("/api/v1/clinic")).ReadJsonAsync();
+            Assert.Equal("Clínica Online", current["name"]!.GetValue<string>());
+        }
+        finally
+        {
+            settings.Name = name;
+            await db.SaveChangesAsync(cancellationToken);
+            scope.ServiceProvider.GetRequiredService<ClinicModule>().Invalidate();
+        }
     }
 }

@@ -99,9 +99,9 @@ export const pt: MessageShape<typeof es> = {
     system: 'Sistema',
   },
   welcome: {
-    title: 'Sua saúde, organizada.',
+    title: 'Marque sua consulta em {clinic}.',
     subtitle:
-      'Agende consultas em segundos, acompanhe seu histórico clínico e receba lembretes. Tudo em um só lugar.',
+      'Escolha profissional e horário sem ligar, acompanhe seu histórico clínico e receba um lembrete antes de cada consulta.',
     signIn: 'Entrar',
     createAccount: 'Criar conta',
     specialtiesTitle: 'Especialidades',

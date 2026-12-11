@@ -4,6 +4,7 @@ import { Service, computed, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { firstValueFrom } from 'rxjs';
 import { I18n } from '../i18n/i18n';
+import { productName } from '../product-name';
 import { ClinicSettings } from './clinic-settings';
 
 const BRAND_KEY = 'clinica.brand';
@@ -31,7 +32,7 @@ export class Clinic {
       const root = this.#document.documentElement;
       root.style.setProperty('--brand', settings.brandColor);
       root.style.setProperty('--brand-ink', this.#inkFor(settings.brandColor));
-      this.#title.setTitle(settings.name);
+      this.#title.setTitle(`${settings.name} · ${productName}`);
       this.#i18n.useDefault(settings.defaultLanguage);
       try {
         localStorage.setItem(BRAND_KEY, settings.brandColor);
