@@ -888,6 +888,121 @@ dialog.sheet[open]:not([data-closing])::backdrop {
   }
 }
 
+.slot-summary-time {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.35em) scale(0.9);
+  transform-origin: left center;
+  transition:
+    opacity 150ms var(--ease-out-soft),
+    transform var(--duration-snappy) var(--ease-spring-snappy);
+}
+
+.slot-summary-time[data-shown] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease-out-soft),
+    transform var(--duration-snappy) var(--ease-spring-snappy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot-summary-time,
+  .slot-summary-time[data-shown] {
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+}
+
+@property --scroll-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-edge::before,
+  .scroll-edge::after {
+    content: '';
+    display: block;
+    position: sticky;
+    z-index: 1;
+    height: 12px;
+    margin-inline: calc(-1 * var(--scroll-edge-inset, 0px));
+    pointer-events: none;
+    opacity: 0;
+    animation: scroll-edge-show linear both;
+    animation-timeline: scroll();
+  }
+
+  .scroll-edge::before {
+    top: 0;
+    margin-bottom: -12px;
+    border-top: 1px solid var(--line-strong);
+    background: linear-gradient(var(--scroll-edge-shadow), transparent);
+    animation-range: 0 24px;
+  }
+
+  .scroll-edge::after {
+    bottom: 0;
+    margin-top: -12px;
+    border-bottom: 1px solid var(--line-strong);
+    background: linear-gradient(to top, var(--scroll-edge-shadow), transparent);
+    animation-direction: reverse;
+    animation-range: calc(100% - 24px) 100%;
+  }
+
+  .scroll-fade-x {
+    --scroll-fade-size: 1.5rem;
+    scroll-padding-inline: var(--scroll-fade-size);
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--scroll-fade-start) 100% no-repeat
+        no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--scroll-fade-end) 100% no-repeat
+        no-clip;
+    animation:
+      scroll-fade-start linear both,
+      scroll-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 var(--scroll-fade-size),
+      calc(100% - var(--scroll-fade-size)) 100%;
+  }
+}
+
+:root {
+  --scroll-edge-shadow: rgb(15 23 42 / 0.06);
+}
+
+:root[data-theme='dark'] {
+  --scroll-edge-shadow: rgb(0 0 0 / 0.35);
+}
+
+@keyframes scroll-edge-show {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scroll-fade-start {
+  to {
+    --scroll-fade-start: var(--scroll-fade-size);
+  }
+}
+
+@keyframes scroll-fade-end {
+  from {
+    --scroll-fade-end: var(--scroll-fade-size);
+  }
+}
+
 .chart-draw {
   stroke-dasharray: 1;
   stroke-dashoffset: 0;

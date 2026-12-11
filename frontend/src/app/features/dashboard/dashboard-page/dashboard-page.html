@@ -132,6 +132,7 @@
         <app-appointment-row
           class="enter"
           [style.--i]="i"
+          [appMarkChanged]="changes.keyFor(appointment.id)"
           [appointment]="appointment"
           [viewer]="session.role() ?? 'patient'"
           (open)="open($event)"
@@ -147,6 +148,7 @@
   [appointment]="selected()"
   [(open)]="sheetOpen"
   (changed)="onChanged($event)"
+  (reverted)="changes.clear()"
 />
 
 @if (session.role() === 'admin' && visiblePending().length) {

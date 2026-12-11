@@ -203,7 +203,7 @@
         } @else {
           <h2 class="eyebrow mb-3">{{ 'booking.chooseDay' | t }}</h2>
           <div
-            class="scroll-x -mx-4 px-4 pb-2 sm:mx-0 sm:px-0"
+            class="scroll-x scroll-fade-x -mx-4 px-4 pb-2 sm:mx-0 sm:px-0"
             role="listbox"
             [attr.aria-label]="'booking.chooseDay' | t"
           >
@@ -235,7 +235,15 @@
           </div>
 
           @if (selectedDay(); as d) {
-            <h2 class="eyebrow mt-6 mb-3">{{ d.date | localDate: 'long' : true }}</h2>
+            <h2 class="eyebrow mt-6 mb-3 [text-wrap:wrap]">
+              {{ d.date | localDate: 'long' : true
+              }}<span
+                class="slot-summary-time tabular"
+                [attr.data-shown]="chosenInDay() ? '' : null"
+                [attr.aria-hidden]="chosenInDay() ? null : 'true'"
+                >&nbsp;·&nbsp;{{ chosenInDay() ?? d.slots[0]?.startsAt | localDate: 'time' }}</span
+              >
+            </h2>
             @for (key of [d.date]; track key) {
               <div class="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
                 @for (slot of d.slots; track slot.startsAt; let i = $index) {
