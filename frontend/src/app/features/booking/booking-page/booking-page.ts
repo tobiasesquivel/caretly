@@ -3,11 +3,12 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
 import { loader } from '../../../core/http/loader';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
 import { CatalogApi } from '../../../core/catalog/catalog-api';
 import { Specialty } from '../../../core/catalog/specialty';
@@ -112,6 +113,19 @@ export class BookingPage {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => clearTimeout(this.#advance));
+    const preferred = inject(ActivatedRoute).snapshot.queryParamMap.get('especialidad');
+    if (preferred) {
+      const select = effect(() => {
+        const options = this.specialties.value();
+        if (!options || (this.isAdmin() && !this.patient())) return;
+        const match = options.find((s) => s.id === preferred && s.specialistCount > 0);
+        if (match) {
+          this.specialty.set(match);
+          this.step.set('specialist');
+        }
+        select.destroy();
+      });
+    }
   }
 
   protected go(step: Step): void {

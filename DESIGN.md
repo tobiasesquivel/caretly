@@ -41,7 +41,7 @@ Los nombres son semánticos: un componente nunca usa un color crudo.
 
 - **Estados de turno:** `pending` = warning, `accepted` = brand, `completed` = success, `cancelled` = ink-3 (gris), `rejected` = danger. Siempre con texto, nunca solo color.
 - **Contraste:** texto sobre `surface` cumple WCAG AA (4.5:1). `ink-3` solo para texto no esencial.
-- **Tema:** claro, oscuro o sistema. Se guarda por persona en el navegador y se aplica antes del primer pintado (script inline en `index.html`), así no hay destello.
+- **Tema:** claro en la primera visita, incluso si el dispositivo está en oscuro. La persona puede elegir claro, oscuro o sistema. La elección se guarda en el navegador y se aplica antes del primer pintado (script inline en `index.html`), así no hay destello.
 - **Color de marca de la clínica:** `--brand` se reemplaza en `:root` al cargar `GET /clinic`. El texto sobre brand es blanco; si la clínica elige un color muy claro, el frontend calcula el contraste y usa `ink`.
 
 ## Tipografía

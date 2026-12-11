@@ -52,6 +52,16 @@ describe('Theme', () => {
     };
   }
 
+  it('defaults to light until a preference is chosen', () => {
+    localStorage.removeItem('clinica.theme');
+    const theme = TestBed.inject(Theme);
+    TestBed.tick();
+
+    expect(theme.mode()).toBe('light');
+    expect(root.dataset['theme']).toBe('light');
+    expect(localStorage.getItem('clinica.theme')).toBeNull();
+  });
+
   it('switches instantly with transitions off when view transitions are missing', () => {
     const theme = TestBed.inject(Theme);
     TestBed.tick();

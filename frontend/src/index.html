@@ -18,7 +18,7 @@
     <script>
       (function () {
         try {
-          var mode = localStorage.getItem('clinica.theme') || 'system';
+          var mode = localStorage.getItem('clinica.theme') || 'light';
           var dark =
             mode === 'dark' ||
             (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);

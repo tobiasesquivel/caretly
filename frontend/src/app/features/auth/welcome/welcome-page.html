@@ -1,199 +1,411 @@
-<div class="relative min-h-dvh overflow-hidden">
-  <header
-    class="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8"
+<div
+  class="min-h-dvh bg-surface [--brand-strong:oklch(from_var(--brand)_min(l,0.48)_c_h)] dark:[--brand-strong:oklch(from_var(--brand)_max(l,0.75)_c_h)]"
+  id="inicio"
+  tabindex="-1"
+>
+  <a
+    href="#contenido"
+    (click)="jump($event, 'contenido')"
+    class="sr-only z-50 rounded-xl bg-brand px-4 py-2 text-brand-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >{{ 'common.skipToContent' | t }}</a
   >
-    <app-clinic-mark />
-    <nav class="flex items-center gap-2">
-      @if (session.signedIn()) {
-        <a appButton routerLink="/app" size="sm"
-          >{{ 'nav.home' | t }}<app-icon name="arrow-right" [size]="16"
-        /></a>
-      } @else {
+
+  <header
+    class="mx-auto flex min-h-17 max-w-[1344px] items-center justify-between gap-2 px-4 sm:px-8 lg:min-h-21 lg:gap-6 xl:px-12"
+  >
+    <a
+      href="#inicio"
+      (click)="jump($event, 'inicio')"
+      class="flex min-h-11 min-w-0 items-center gap-2 sm:gap-3"
+    >
+      <app-clinic-mark [showName]="false" class="shrink-0" />
+      <span
+        class="line-clamp-2 wrap-anywhere text-base leading-tight font-semibold tracking-[-0.04em] sm:text-xl"
+        >{{ clinic.name() }}</span
+      >
+    </a>
+    <nav class="hidden shrink-0 items-center gap-6 text-sm font-medium lg:flex xl:gap-8">
+      @for (link of links(); track link.id) {
         <a
-          appButton
-          routerLink="/registro"
-          variant="ghost"
-          size="sm"
-          class="hidden sm:inline-flex"
-          >{{ 'welcome.createAccount' | t }}</a
+          [href]="'#' + link.id"
+          (click)="jump($event, link.id)"
+          class="pressable py-3 transition-colors hover:text-brand-strong"
+          >{{ link.label | t }}</a
         >
-        <a appButton routerLink="/ingresar" size="sm">{{ 'welcome.signIn' | t }}</a>
       }
     </nav>
+    <div class="flex shrink-0 items-center gap-2 sm:gap-6">
+      @if (!session.signedIn() && canRegister()) {
+        <a
+          routerLink="/registro"
+          class="pressable hidden py-3 text-sm font-medium hover:text-brand-strong sm:block"
+          >{{ 'welcome.createAccount' | t }}</a
+        >
+      }
+      <a
+        [routerLink]="session.signedIn() ? '/app' : '/ingresar'"
+        class="pressable flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-surface transition-colors hover:bg-ink/85 sm:px-6"
+      >
+        <app-icon
+          [name]="session.signedIn() ? 'home' : 'user'"
+          [size]="17"
+          class="max-sm:hidden!"
+        />
+        {{ (session.signedIn() ? 'nav.home' : 'welcome.signIn') | t }}
+      </a>
+      <button
+        type="button"
+        class="pressable -mr-2 grid size-11 place-items-center rounded-full hover:bg-sunken lg:hidden"
+        (click)="menuOpen.set(true)"
+        [attr.aria-label]="'common.menu' | t"
+        aria-haspopup="dialog"
+      >
+        <app-icon name="menu" [size]="24" />
+      </button>
+    </div>
   </header>
 
-  <main class="relative z-10" style="view-transition-name: page">
-    <section
-      class="mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-5 pt-8 pb-16 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:pt-16 lg:pb-24"
-    >
-      <div>
-        <h1
-          class="blur-in text-[44px] leading-[1.02] font-semibold tracking-[-0.035em] sm:text-[60px]"
-          style="animation-delay: 60ms"
-        >
-          {{ 'welcome.title' | t: { clinic: clinic.name() } }}
-        </h1>
-        <p
-          class="blur-in mt-5 max-w-lg text-[17px] leading-relaxed text-ink-2"
-          style="animation-delay: 140ms"
-        >
-          {{ clinic.settings()?.tagline || ('welcome.subtitle' | t) }}
-          @if (clinic.settings()?.tagline) {
-            <span class="mt-2 block">{{ 'welcome.subtitle' | t }}</span>
-          }
-        </p>
-        <div class="blur-in mt-8 flex flex-wrap gap-3" style="animation-delay: 220ms">
-          <a appButton routerLink="/registro" size="lg">{{ 'welcome.createAccount' | t }}</a>
-          <a appButton routerLink="/ingresar" size="lg" variant="secondary">{{
-            'welcome.signIn' | t
-          }}</a>
-        </div>
-      </div>
+  <app-sheet [(open)]="menuOpen" [heading]="'common.menu' | t">
+    <nav class="grid divide-y divide-line text-lg font-medium">
+      @for (link of links(); track link.id) {
+        <a
+          [href]="'#' + link.id"
+          (click)="jump($event, link.id)"
+          class="flex items-center justify-between py-4 hover:text-brand-strong"
+          >{{ link.label | t }}<app-icon name="chevron-right"
+        /></a>
+      }
+      @if (!session.signedIn() && canRegister()) {
+        <a routerLink="/registro" class="flex items-center justify-between py-4 text-brand-strong"
+          >{{ 'welcome.createAccount' | t }}<app-icon name="arrow-right"
+        /></a>
+      }
+    </nav>
+  </app-sheet>
 
-      <div class="mx-auto w-full max-w-[440px]" aria-hidden="true">
-        <div class="card blur-in p-5 shadow-raised" style="animation-delay: 180ms">
-          <div class="flex items-center justify-between">
-            <span class="eyebrow">{{ 'dashboard.next' | t }}</span>
-            <app-status-pill status="accepted" />
-          </div>
-          <p class="mt-3 text-[22px] font-semibold tracking-tight">{{ preview() }}</p>
-          <p class="tabular text-[15px] text-ink-2">10:30 · 30 min</p>
-          <div class="mt-4 flex items-center gap-3 border-t border-line pt-4">
-            <app-avatar name="Lucía Fernández" [size]="40" />
-            <div>
-              <p class="text-[15px] font-semibold">Dra. Lucía Fernández</p>
-              <p class="text-[13px] text-ink-2">Cardiología</p>
-            </div>
+  <main id="contenido" tabindex="-1" style="view-transition-name: page">
+    <section class="relative isolate overflow-hidden bg-sky-soft dark:bg-canvas">
+      <picture
+        class="absolute inset-x-0 bottom-0 -z-10 h-[clamp(17rem,75vw,24rem)] md:inset-0 md:h-full"
+      >
+        <source media="(max-width: 767px)" srcset="/welcome/consultation-mobile.webp" />
+        <img
+          src="/welcome/consultation.webp"
+          alt=""
+          width="1983"
+          height="793"
+          fetchpriority="high"
+          class="size-full object-cover object-[center_25%] [mask-image:linear-gradient(to_bottom,transparent,black_15%)] md:object-[60%_top] md:[mask-image:linear-gradient(to_right,transparent,black_68%)] dark:brightness-85 dark:md:[mask-image:linear-gradient(to_right,transparent_32%,black_75%)]"
+        />
+      </picture>
+      <div
+        class="relative mx-auto flex max-w-[1344px] flex-col justify-center px-4 pt-10 pb-[calc(clamp(17rem,75vw,24rem)+1rem)] sm:px-8 md:min-h-[clamp(30rem,min(40vw,57svh),42rem)] md:py-14 xl:px-12"
+      >
+        <div class="md:w-[52%] md:max-lg:[&_p]:max-w-[92%]">
+          <p
+            class="enter mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-brand-strong uppercase lg:mb-6"
+          >
+            <app-icon name="activity" [size]="24" [stroke]="2" />{{ 'welcome.portal' | t }}
+          </p>
+          <h1
+            class="enter text-[clamp(2rem,9.8vw,3.75rem)] leading-[1.04] font-semibold tracking-[-0.06em] text-pretty wrap-anywhere md:text-[clamp(2.25rem,4.75vw,4.5rem)]"
+            style="--i: 2"
+          >
+            {{ 'welcome.title' | t }}
+            <span
+              class="block text-[color:oklch(from_var(--brand)_min(l,0.56)_c_h)] dark:text-brand-strong"
+              >{{ clinic.name() }}</span
+            >
+          </h1>
+          <p
+            class="enter mt-4 max-w-[29rem] wrap-anywhere text-base leading-relaxed text-ink/75 lg:mt-6 lg:text-lg"
+            style="--i: 4"
+          >
+            {{ clinic.settings()?.tagline || ('welcome.subtitle' | t) }}
+          </p>
+          <div
+            class="enter mt-6 flex flex-wrap gap-3 max-sm:[&>a]:grow max-sm:[&>a]:px-3 max-sm:[&>a]:text-sm lg:mt-8"
+            style="--i: 6"
+          >
+            @if (session.role() !== 'specialist') {
+              <a
+                routerLink="/app/pedir-turno"
+                class="pressable flex min-h-13 items-center justify-center gap-2 rounded-full bg-brand px-5 text-base font-semibold text-brand-ink shadow-raised transition-colors hover:bg-brand-hover lg:px-7"
+              >
+                <app-icon name="calendar-plus" [size]="20" />{{ 'nav.book' | t }}
+              </a>
+            }
+            <a
+              routerLink="/app/turnos"
+              class="pressable group flex min-h-13 items-center justify-center gap-3 rounded-full border border-line-strong bg-surface/75 px-5 text-base font-semibold transition-colors hover:bg-surface lg:px-7"
+            >
+              {{ 'welcome.myAppointments' | t }}
+              <app-icon
+                name="arrow-right"
+                [size]="18"
+                class="transition-transform duration-300 ease-out-soft motion-safe:group-hover:translate-x-1"
+              />
+            </a>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-      <div class="grid grid-cols-1 gap-8 sm:grid-cols-3">
-        @for (
-          feature of [
-            {
-              icon: 'calendar-plus',
-              title: 'welcome.featureBookTitle',
-              text: 'welcome.featureBookText',
-            },
-            {
-              icon: 'clipboard',
-              title: 'welcome.featureHistoryTitle',
-              text: 'welcome.featureHistoryText',
-            },
-            { icon: 'star', title: 'welcome.featureCareTitle', text: 'welcome.featureCareText' },
-          ];
-          track feature.icon;
-          let i = $index
-        ) {
-          <article class="enter border-t border-line-strong pt-5" [style.--i]="i">
-            <h3 class="flex items-center gap-2 text-[17px] font-semibold tracking-tight">
-              <app-icon [name]="feature.icon" [size]="18" class="text-brand" />{{
-                feature.title | t
-              }}
-            </h3>
-            <p class="mt-1.5 text-sm text-ink-2">{{ feature.text | t }}</p>
-          </article>
+        @if (clinic.settings()?.address; as address) {
+          <a
+            [href]="mapLink()"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="material pressable absolute right-4 bottom-4 flex max-w-[calc(100%-2rem)] items-center gap-3 rounded-2xl border border-surface/60 px-4 py-3 text-sm shadow-raised hover:bg-surface sm:right-8 sm:bottom-8 md:max-w-[40%] xl:right-12"
+          >
+            <app-icon name="pin" class="text-brand-strong" [size]="22" />
+            <span class="min-w-0">
+              <span class="block truncate font-semibold">{{ address }}</span>
+              <span class="text-xs text-ink-2">{{ 'welcome.directions' | t }}</span>
+            </span>
+            <app-icon name="arrow-right" class="ml-2 -rotate-45" [size]="18" />
+          </a>
         }
       </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-5 pb-16 sm:px-8">
-      <h2 class="text-[28px] font-semibold tracking-[-0.022em]">
-        {{ 'welcome.specialtiesTitle' | t }}
-      </h2>
-      <p class="mt-1.5 text-ink-2">{{ 'welcome.specialtiesSubtitle' | t }}</p>
-      <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+    <section
+      id="especialidades"
+      tabindex="-1"
+      class="mx-auto max-w-[1344px] px-4 py-10 sm:px-8 lg:py-12 xl:px-12"
+    >
+      <div class="mb-6 flex min-h-11 items-center justify-between gap-3 lg:mb-8">
+        <h2 class="text-2xl font-semibold tracking-[-0.045em] sm:text-4xl">
+          {{ 'welcome.specialtiesTitle' | t }}
+        </h2>
+        @if (!atStart() || !atEnd()) {
+          <div class="flex gap-2">
+            @for (direction of [-1, 1]; track direction) {
+              <button
+                type="button"
+                class="pressable grid size-11 place-items-center rounded-full border border-line-strong transition-colors hover:bg-sunken disabled:opacity-35"
+                [disabled]="direction < 0 ? atStart() : atEnd()"
+                (click)="slide(direction)"
+                [attr.aria-label]="(direction < 0 ? 'common.previous' : 'common.next') | t"
+                aria-controls="areas"
+              >
+                <app-icon name="arrow-right" [class.rotate-180]="direction < 0" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <div
+        #rail
+        id="areas"
+        (scroll)="updateEdges()"
+        [attr.aria-busy]="specialties.isLoading()"
+        class="scroll-x relative -m-1 grid h-60 scroll-px-1 auto-cols-[calc(50%-6px)] grid-flow-col gap-3 p-1 sm:auto-cols-[calc((100%-2rem)/3)] sm:gap-4 lg:auto-cols-[calc((100%-4rem)/5)]"
+      >
         @if (specialties.isLoading()) {
           @for (n of [1, 2, 3, 4, 5]; track n) {
-            <div class="card h-[118px] p-4">
-              <div class="skeleton size-[22px] rounded-md"></div>
-              <div class="skeleton mt-4 h-4 w-3/4"></div>
-            </div>
+            <div class="skeleton h-full rounded-card"></div>
           }
         }
-        @for (specialty of specialties.value() ?? []; track specialty.id; let i = $index) {
-          <div class="card enter flex h-[118px] flex-col p-4" [style.--i]="i">
-            <app-icon [name]="specialty.icon" [size]="22" class="text-ink-2" />
-            <p class="mt-auto text-[15px] leading-snug font-semibold">{{ specialty.name }}</p>
+        @for (card of cards(); track card.id; let i = $index) {
+          @let bookable = card.specialistCount > 0 && session.role() !== 'specialist';
+          <a
+            [routerLink]="bookable ? card.link : null"
+            [style.--i]="i"
+            class="enter relative flex h-full min-h-0 snap-start flex-col items-start rounded-card border border-line bg-canvas p-4 transition-colors sm:p-5"
+            [class.group]="bookable"
+            [class.pressable]="bookable"
+            [class.hover:bg-brand-soft]="bookable"
+            [class.cursor-default]="!bookable"
+          >
+            @if (bookable) {
+              <app-icon
+                name="arrow-right"
+                [size]="19"
+                class="absolute top-4 right-4 -rotate-45 text-ink-2 transition-transform duration-300 ease-out-soft group-hover:text-brand-strong motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+              />
+            }
+            @if (card.image) {
+              <img
+                width="96"
+                height="96"
+                alt=""
+                [src]="card.image"
+                class="size-20 object-contain transition-transform duration-500 ease-smooth sm:size-24 motion-safe:group-hover:scale-105"
+              />
+            } @else {
+              <app-icon
+                [name]="card.icon"
+                [size]="56"
+                class="h-20 items-center text-brand-strong sm:h-24"
+              />
+            }
+            <span
+              class="mt-4 line-clamp-2 max-w-full shrink-0 text-base leading-tight font-semibold tracking-tight wrap-anywhere hyphens-auto sm:text-lg sm:leading-tight"
+              >{{ card.name }}</span
+            >
+            <span class="mt-1 line-clamp-3 text-sm text-ink-2 wrap-anywhere sm:line-clamp-2">{{
+              card.specialistCount === 0
+                ? ('welcome.unavailable' | t)
+                : card.description ||
+                  ('booking.specialistsCount' | t: { count: card.specialistCount })
+            }}</span>
+          </a>
+        }
+        @if (!specialties.isLoading() && !cards().length) {
+          <div
+            class="absolute inset-1 flex flex-col items-center justify-center gap-3 rounded-card bg-canvas text-center text-ink-2"
+          >
+            @if (specialties.error()) {
+              <p>{{ 'welcome.loadError' | t }}</p>
+              <button
+                type="button"
+                class="pressable flex min-h-11 items-center gap-2 font-medium text-brand-strong"
+                (click)="specialties.reload()"
+              >
+                <app-icon name="refresh" />{{ 'common.retry' | t }}
+              </button>
+            } @else {
+              <p>{{ 'welcome.empty' | t }}</p>
+            }
           </div>
         }
+      </div>
+    </section>
+
+    <section id="portal" tabindex="-1" class="bg-canvas">
+      <div
+        class="mx-auto grid max-w-[1344px] gap-8 px-4 py-12 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:py-20 xl:px-12"
+      >
+        <img
+          src="/welcome/portal.webp"
+          loading="lazy"
+          alt=""
+          width="1100"
+          height="880"
+          class="aspect-5/4 w-full rounded-3xl object-cover object-[40%_35%] sm:max-lg:aspect-2/1 lg:h-full lg:min-h-0"
+        />
+        <div class="self-center">
+          <h2
+            #benefit
+            class="max-w-xl text-4xl leading-[1.08] font-semibold tracking-[-0.05em] sm:text-5xl"
+          >
+            @for (word of benefitWords(); track $index) {
+              <span
+                class="motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-out-soft motion-reduce:opacity-100!"
+                [style.transition-delay.ms]="$index * 45"
+                [class.opacity-30]="!revealed()"
+                >{{ word + ' ' }}</span
+              >
+            }
+          </h2>
+          <div class="mt-8 divide-y divide-line">
+            @for (
+              item of [
+                {
+                  icon: 'calendar',
+                  title: 'welcome.featureBookTitle',
+                  text: 'welcome.featureBookText',
+                },
+                {
+                  icon: 'clipboard',
+                  title: 'welcome.featureHistoryTitle',
+                  text: 'welcome.featureHistoryText',
+                },
+                {
+                  icon: 'star',
+                  title: 'welcome.featureCareTitle',
+                  text: 'welcome.featureCareText',
+                },
+              ];
+              track item.icon
+            ) {
+              <article class="flex gap-4 py-5 first:pt-0 last:pb-0">
+                <app-icon [name]="item.icon" class="text-brand-strong" [size]="24" />
+                <div>
+                  <h3 class="text-lg font-semibold tracking-tight">{{ item.title | t }}</h3>
+                  <p class="mt-1 text-base text-ink-2">{{ item.text | t }}</p>
+                </div>
+              </article>
+            }
+          </div>
+          <a
+            [routerLink]="session.signedIn() ? '/app' : canRegister() ? '/registro' : '/ingresar'"
+            class="pressable mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-brand px-6 font-semibold text-brand-ink hover:bg-brand-hover"
+          >
+            {{
+              (session.signedIn()
+                ? 'nav.home'
+                : canRegister()
+                  ? 'welcome.createAccount'
+                  : 'welcome.signIn'
+              ) | t
+            }}<app-icon name="arrow-right" [size]="18" />
+          </a>
+        </div>
       </div>
     </section>
 
     @if (clinic.settings(); as settings) {
-      <section class="mx-auto grid grid-cols-1 max-w-6xl gap-4 px-5 pb-20 sm:px-8 lg:grid-cols-2">
-        <div class="card p-6">
-          <h2 class="flex items-center gap-2 text-[17px] font-semibold">
-            <app-icon name="clock" class="text-brand" />{{ 'welcome.hours' | t }}
-          </h2>
-          <dl class="mt-4 divide-y divide-line">
+      <div
+        class="mx-auto grid max-w-[1344px] gap-10 px-4 py-12 sm:px-8 md:grid-cols-2 lg:gap-16 lg:py-20 xl:px-12"
+      >
+        <section id="horarios" tabindex="-1" class="scroll-mt-8">
+          <h2 class="text-2xl font-semibold tracking-tight">{{ 'welcome.hours' | t }}</h2>
+          <dl class="mt-5 max-w-lg divide-y divide-line">
             @for (row of hours(); track row.day) {
-              <div class="flex justify-between py-2.5 text-[15px]">
+              <div class="flex justify-between py-3">
                 <dt class="text-ink-2">{{ row.name }}</dt>
-                <dd class="tabular font-medium">
-                  @if (row.row.isOpen) {
-                    {{ row.row.opens }} – {{ row.row.closes }}
-                  } @else {
-                    <span class="text-ink-3">{{ 'welcome.closed' | t }}</span>
-                  }
-                </dd>
+                <dd class="tabular font-medium">{{ row.range || ('welcome.closed' | t) }}</dd>
               </div>
             }
           </dl>
-        </div>
-        <div class="card p-6">
-          <h2 class="flex items-center gap-2 text-[17px] font-semibold">
-            <app-icon name="building" class="text-brand" />{{ 'welcome.contact' | t }}
-          </h2>
-          <ul class="mt-4 space-y-3.5 text-[15px]">
-            @if (settings.address) {
-              <li class="flex items-start gap-3">
-                <app-icon name="pin" class="text-ink-3" />{{ settings.address }}
-              </li>
-            }
-            @if (settings.phone) {
-              <li class="flex items-start gap-3">
-                <app-icon name="phone" class="text-ink-3" /><a
+        </section>
+        @if (hasContact()) {
+          <section id="contacto" tabindex="-1" class="min-w-0 scroll-mt-8">
+            <h2 class="text-2xl font-semibold tracking-tight">{{ 'welcome.contact' | t }}</h2>
+            <address class="mt-5 flex flex-col items-start text-base wrap-anywhere not-italic">
+              @if (settings.address) {
+                <a
+                  class="flex items-center gap-3 py-3 hover:text-brand-strong"
+                  [href]="mapLink()"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  ><app-icon name="pin" class="text-brand-strong" />{{ settings.address }}</a
+                >
+              }
+              @if (settings.phone) {
+                <a
+                  class="flex items-center gap-3 py-3 hover:text-brand-strong"
                   [href]="'tel:' + settings.phone"
-                  class="hover:text-brand"
-                  >{{ settings.phone }}</a
+                  ><app-icon name="phone" class="text-brand-strong" />{{ settings.phone }}</a
                 >
-              </li>
-            }
-            @if (settings.email) {
-              <li class="flex items-start gap-3">
-                <app-icon name="mail" class="text-ink-3" /><a
+              }
+              @if (settings.email) {
+                <a
+                  class="flex items-center gap-3 py-3 hover:text-brand-strong"
                   [href]="'mailto:' + settings.email"
-                  class="hover:text-brand"
-                  >{{ settings.email }}</a
+                  ><app-icon name="mail" class="text-brand-strong" />{{ settings.email }}</a
                 >
-              </li>
-            }
-            @if (settings.website) {
-              <li class="flex items-start gap-3">
-                <app-icon name="globe" class="text-ink-3" /><a
+              }
+              @if (settings.website) {
+                <a
+                  class="flex items-center gap-3 py-3 hover:text-brand-strong"
                   [href]="settings.website"
                   target="_blank"
-                  rel="noopener"
-                  class="hover:text-brand"
-                  >{{ settings.website }}</a
+                  rel="noopener noreferrer"
+                  ><app-icon name="globe" class="text-brand-strong" />{{ settings.website }}</a
                 >
-              </li>
-            }
-          </ul>
-        </div>
-      </section>
+              }
+            </address>
+          </section>
+        }
+      </div>
     }
   </main>
 
-  <footer class="relative z-10 border-t border-line">
+  <footer class="border-t border-line">
     <div
-      class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-[13px] text-ink-3 sm:px-8"
+      class="mx-auto flex max-w-[1344px] flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-ink-2 sm:px-8 xl:px-12"
     >
-      <span>© {{ clinic.name() }}</span>
+      <span class="wrap-anywhere">© {{ clinic.name() }}</span>
       <span>{{ 'common.poweredBy' | t: { product: productName } }}</span>
     </div>
   </footer>
